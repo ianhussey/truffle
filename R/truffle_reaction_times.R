@@ -5,11 +5,15 @@
 #'
 #' @param n Integer; number of RTs.
 #' @param shift Nondecision-time shift in ms (default 200).
-#' @param meanlog Mean of the lognormal on the log scale (default 5.5).
-#' @param sdlog  SD of the lognormal on the log scale (default 0.35).
+#' @param meanlog Mean of the lognormal on the log scale (default 7).
+#' @param sdlog  SD of the lognormal on the log scale (default 0.30).
 #' @param seed Optional integer for reproducibility.
 #'
 #' @return Numeric vector of reaction times (ms).
+#' @examples
+#' rts <- truffle_reaction_times(10, seed = 42)
+#' rts
+#' summary(rts)
 #' @export
 #' @importFrom stats rlnorm
 truffle_reaction_times <- function(

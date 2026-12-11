@@ -12,18 +12,16 @@
 #' @param replacement_value An integer to insert as the impossible value (default: 99).
 #'
 #' @return A modified data frame where a random proportion of values in
-#'   columns beginning with `"X"` have been replaced with `value`.
+#'   columns beginning with `"X"` have been replaced with `replacement_value`.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' df <- data.frame(
 #'   id = 1:5,
 #'   X1 = sample(1:5, 5, replace = TRUE),
 #'   X2 = sample(1:5, 5, replace = TRUE)
 #' )
-#' dirt_impossible_values(df, prop = 0.2, value = 99)
-#' }
+#' dirt_impossible_values(df, prop = 0.2, replacement_value = 99)
 #'
 #' @export
 #' @importFrom dplyr across mutate where

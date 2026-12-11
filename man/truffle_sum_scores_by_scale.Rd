@@ -43,3 +43,16 @@ based on item naming conventions (e.g., X1_item1, X1_item2, ...).
 It can handle missingness and optional prorating, and appends the
 resulting columns to the input data frame.
 }
+\examples{
+dat <- data.frame(
+  id = 1:3,
+  X1_item1 = c(1, 2, 3),
+  X1_item2 = c(2, NA, 4),
+  X2_item1 = c(5, 4, 3),
+  X2_item2 = c(4, 4, 2)
+)
+truffle_sum_scores_by_scale(dat)
+
+# Without prorating, and with counts of answered items
+truffle_sum_scores_by_scale(dat, prorate = FALSE, add_counts = TRUE)
+}

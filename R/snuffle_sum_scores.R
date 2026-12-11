@@ -201,7 +201,6 @@
 #' If `id_col` is supplied, the function aborts on duplicate IDs.
 #'
 #' @examples
-#' \dontrun{
 #' dat <- tibble::tibble(
 #'   id = 1:3,
 #'   bfi_1 = c(1, 2, 6),  # 6 is invalid -> NA
@@ -210,7 +209,6 @@
 #' )
 #'
 #' snuffle_sum_scores(dat, "bfi_", min = 1, max = 5, id_col = "id")
-#' }
 #'
 #' @export
 #' @importFrom rlang %||%

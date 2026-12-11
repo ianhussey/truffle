@@ -65,7 +65,6 @@ The selection is independent across columns. Coercion to character preserves
 \code{NA} as \code{NA_character_} while other tokens are inserted as strings.
 }
 \examples{
-\dontrun{
 set.seed(1)
 df <- data.frame(id = 1:6,
                  X1 = sample(1:5, 6, TRUE),
@@ -79,7 +78,6 @@ clean <- dirt_missingness(df, prop = 0.2, dirtier = FALSE)
 messy <- dirt_missingness(df, prop = 0.2, dirtier = TRUE,
                           pool = c(NA, "NA", -99, ""),  # customize as needed
                           seed = 42)
-}
 
 }
 \seealso{

@@ -22,11 +22,9 @@
 #'   If `id` is absent, `age` and `gender` are moved to the front.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' df <- data.frame(id = 1:5)
 #' truffle_demographics(df, gender_probs = c(male = .4, female = .6))
-#' }
 #'
 #' @export
 #' @importFrom dplyr mutate relocate

@@ -17,7 +17,6 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(1)
 #' dat <- data.frame(
 #'   id = 1:3,
@@ -27,7 +26,6 @@
 #' )
 #' bad <- dirt_colnames(dat, prop = 0.6, seed = 123)
 #' attr(bad, "name_map")
-#' }
 dirt_colnames <- function(
   .data,
   prop = 0.25,

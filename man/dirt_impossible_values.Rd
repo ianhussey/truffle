@@ -17,7 +17,7 @@ to replace (default: 0.05).}
 }
 \value{
 A modified data frame where a random proportion of values in
-columns beginning with \code{"X"} have been replaced with \code{value}.
+columns beginning with \code{"X"} have been replaced with \code{replacement_value}.
 }
 \description{
 This function replaces a proportion of entries in integer columns
@@ -26,14 +26,12 @@ This can be used to simulate data entry errors or invalid responses
 in teaching datasets.
 }
 \examples{
-\dontrun{
 set.seed(123)
 df <- data.frame(
   id = 1:5,
   X1 = sample(1:5, 5, replace = TRUE),
   X2 = sample(1:5, 5, replace = TRUE)
 )
-dirt_impossible_values(df, prop = 0.2, value = 99)
-}
+dirt_impossible_values(df, prop = 0.2, replacement_value = 99)
 
 }

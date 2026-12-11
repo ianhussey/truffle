@@ -15,13 +15,14 @@ generator and the package README and vignette for worked examples:
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://github.com/ianhussey/truffle}
   \item \doi{10.5281/zenodo.21441764}
   \item Report bugs at \url{https://github.com/ianhussey/truffle/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID})
+\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
 
 }
 \keyword{internal}

@@ -18,6 +18,18 @@
 #' @importFrom utils head
 #' @return A data.frame equal to `.data` with sum-score columns (and optionally
 #'   count columns) appended at the end.
+#' @examples
+#' dat <- data.frame(
+#'   id = 1:3,
+#'   X1_item1 = c(1, 2, 3),
+#'   X1_item2 = c(2, NA, 4),
+#'   X2_item1 = c(5, 4, 3),
+#'   X2_item2 = c(4, 4, 2)
+#' )
+#' truffle_sum_scores_by_scale(dat)
+#'
+#' # Without prorating, and with counts of answered items
+#' truffle_sum_scores_by_scale(dat, prorate = FALSE, add_counts = TRUE)
 #' @export
 truffle_sum_scores_by_scale <- function(
   .data,
