@@ -42,7 +42,6 @@
 #' \code{NA} as \code{NA_character_} while other tokens are inserted as strings.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(1)
 #' df <- data.frame(id = 1:6,
 #'                  X1 = sample(1:5, 6, TRUE),
@@ -56,7 +55,6 @@
 #' messy <- dirt_missingness(df, prop = 0.2, dirtier = TRUE,
 #'                           pool = c(NA, "NA", -99, ""),  # customize as needed
 #'                           seed = 42)
-#' }
 #'
 #' @seealso \code{\link[missMethods]{delete_MCAR}}, \code{\link[tidyselect]{starts_with}}
 #' @export

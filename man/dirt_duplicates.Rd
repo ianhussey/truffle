@@ -25,10 +25,8 @@ the resulting data will be sorted by \code{id}. It is useful for
 demonstrating data cleaning steps such as deduplication.
 }
 \examples{
-\dontrun{
 set.seed(123)
 df <- data.frame(id = 1:10, score = rnorm(10))
 dirt_duplicates(df, prop = 0.2)
-}
 
 }

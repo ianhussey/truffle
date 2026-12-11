@@ -11,9 +11,9 @@ truffle_reaction_times(n, shift = 200, meanlog = 7, sdlog = 0.3, seed = NULL)
 
 \item{shift}{Nondecision-time shift in ms (default 200).}
 
-\item{meanlog}{Mean of the lognormal on the log scale (default 5.5).}
+\item{meanlog}{Mean of the lognormal on the log scale (default 7).}
 
-\item{sdlog}{SD of the lognormal on the log scale (default 0.35).}
+\item{sdlog}{SD of the lognormal on the log scale (default 0.30).}
 
 \item{seed}{Optional integer for reproducibility.}
 }
@@ -23,4 +23,9 @@ Numeric vector of reaction times (ms).
 \description{
 Generates plausible, right-skewed reaction times using a lognormal
 distribution plus a constant nondecision-time shift.
+}
+\examples{
+rts <- truffle_reaction_times(10, seed = 42)
+rts
+summary(rts)
 }

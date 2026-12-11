@@ -63,7 +63,6 @@ A single common \verb{[min, max]} is assumed across all selected items.
 If \code{id_col} is supplied, the function aborts on duplicate IDs.
 }
 \examples{
-\dontrun{
 dat <- tibble::tibble(
   id = 1:3,
   bfi_1 = c(1, 2, 6),  # 6 is invalid -> NA
@@ -72,6 +71,5 @@ dat <- tibble::tibble(
 )
 
 snuffle_sum_scores(dat, "bfi_", min = 1, max = 5, id_col = "id")
-}
 
 }

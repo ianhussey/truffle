@@ -13,17 +13,18 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' library(readr)
 #' dat <- data.frame(
 #'   id = 1:3,
 #'   score = c(10, 20, 15)
 #' )
 #' messy <- dirt_header_rows(dat)
-#' write_lines(messy, "messy.csv")
-#' # To re-import:
-#' read_csv("messy.csv", skip = 2)
-#' }
+#' messy
+#'
+#' # Write to a temporary file, then re-import by skipping the header rows
+#' path <- tempfile(fileext = ".csv")
+#' writeLines(messy, path)
+#' read.csv(path, skip = 2)
+#' unlink(path)
 dirt_header_rows <- function(
   .data,
   headers = c("Study: depression RCT", "Data collected: 2025-08-17")
@@ -32,6 +33,7 @@ dirt_header_rows <- function(
 
   # write main data to CSV string
   tmp <- tempfile(fileext = ".csv")
+  on.exit(unlink(tmp), add = TRUE)
   readr::write_csv(.data, tmp)
   csv_body <- readr::read_lines(tmp)
 

@@ -20,13 +20,9 @@
 #' A data frame equal to \code{dat} but with an additional column named \code{col}.
 #'
 #' @examples
-#' \dontrun{
-#' library(dplyr)
-#'
 #' dat <- data.frame(id = 1:5)
 #' dirt_untidy(dat)
 #' dirt_untidy(dat, col = "trial_id")
-#' }
 #'
 #' @export
 #' @importFrom dplyr mutate n row_number

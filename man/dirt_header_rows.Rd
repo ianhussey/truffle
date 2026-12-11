@@ -24,15 +24,16 @@ When written to disk, these rows will appear before the actual header row,
 requiring the use of \code{readr::read_csv(skip = n)} to import cleanly.
 }
 \examples{
-\dontrun{
-library(readr)
 dat <- data.frame(
   id = 1:3,
   score = c(10, 20, 15)
 )
 messy <- dirt_header_rows(dat)
-write_lines(messy, "messy.csv")
-# To re-import:
-read_csv("messy.csv", skip = 2)
-}
+messy
+
+# Write to a temporary file, then re-import by skipping the header rows
+path <- tempfile(fileext = ".csv")
+writeLines(messy, path)
+read.csv(path, skip = 2)
+unlink(path)
 }

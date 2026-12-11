@@ -14,11 +14,9 @@
 #' @return A data frame equal to `.data` with additional duplicated rows appended.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' df <- data.frame(id = 1:10, score = rnorm(10))
 #' dirt_duplicates(df, prop = 0.2)
-#' }
 #'
 #' @export
 #' @importFrom dplyr bind_rows arrange

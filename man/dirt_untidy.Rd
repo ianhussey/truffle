@@ -31,12 +31,8 @@ to create the column.
 }
 }
 \examples{
-\dontrun{
-library(dplyr)
-
 dat <- data.frame(id = 1:5)
 dirt_untidy(dat)
 dirt_untidy(dat, col = "trial_id")
-}
 
 }

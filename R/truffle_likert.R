@@ -41,7 +41,6 @@
 #'     and \code{models} (base and means=0).
 #'
 #' @examples
-#' \dontrun{
 #' # Cross-sectional, three factors, scalar r among latents
 #' dat_cs <- truffle_likert(
 #'   study_design = "crosssectional",
@@ -90,7 +89,6 @@
 #'   approx_d_between_groups = c(X2_latent = 0.2, X1_latent = 0.5, X3_latent = 0.1),
 #'   seed = 42
 #' )
-#' }
 #'
 #' @export
 #' @importFrom lavaan simulateData
