@@ -12,7 +12,7 @@
 #' @param replacement_value An integer to insert as the impossible value (default: 99).
 #'
 #' @return A modified data frame where a random proportion of values in
-#'   columns beginning with `"X"` have been replaced with `value`.
+#'   columns beginning with `"X"` have been replaced with `replacement_value`.
 #'
 #' @examples
 #' set.seed(123)

@@ -11,6 +11,12 @@
 #' @param unit Character suffix to append (default: " ms").
 #'
 #' @return A data frame with the specified columns converted to character.
+#' @examples
+#' dat <- data.frame(id = 1:3, rt = c(512, 1234, 23456))
+#' dirt_numbers(dat, cols = "rt")
+#'
+#' # European-style separators and a different unit
+#' dirt_numbers(dat, cols = "rt", big_mark = ".", unit = "ms")
 #' @export
 #' @importFrom dplyr mutate across all_of
 #' @importFrom tidyselect all_of

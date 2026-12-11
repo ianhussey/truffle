@@ -7,7 +7,7 @@
 #' @param .data A data.frame or tibble.
 #' @param headers Character vector of header rows to prepend (e.g., dates, notes).
 #'
-#' @return A character matrix that can be written to disk with `readr::write_lines()`
+#' @return A character vector that can be written to disk with `readr::write_lines()`
 #'   or a similar function. Each header row is one line of text, followed by the CSV data.
 #' @importFrom readr read_lines write_csv
 #' @export

@@ -12,7 +12,7 @@ dirt_untidy(.data, col = "block_trial")
 \item{col}{A string giving the name of the new column (default: \code{"block_trial"}).}
 }
 \value{
-A data frame equal to \code{dat} but with an additional column named \code{col}.
+A data frame equal to \code{.data} but with an additional column named \code{col}.
 }
 \description{
 This helper function adds a new column (by default called \code{"block_trial"})

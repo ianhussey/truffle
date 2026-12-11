@@ -158,6 +158,12 @@ Possible extensions:
 
 ## Installation
 
+Once it is on CRAN, you can install truffle with:
+
+```r
+install.packages("truffle")
+```
+
 You can install the development version from GitHub with:
 
 ```r

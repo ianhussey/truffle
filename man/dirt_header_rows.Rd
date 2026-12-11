@@ -15,7 +15,7 @@ dirt_header_rows(
 \item{headers}{Character vector of header rows to prepend (e.g., dates, notes).}
 }
 \value{
-A character matrix that can be written to disk with \code{readr::write_lines()}
+A character vector that can be written to disk with \code{readr::write_lines()}
 or a similar function. Each header row is one line of text, followed by the CSV data.
 }
 \description{

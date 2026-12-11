@@ -17,7 +17,7 @@
 #'   to create the column.
 #'
 #' @return
-#' A data frame equal to \code{dat} but with an additional column named \code{col}.
+#' A data frame equal to \code{.data} but with an additional column named \code{col}.
 #'
 #' @examples
 #' dat <- data.frame(id = 1:5)

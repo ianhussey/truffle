@@ -17,7 +17,7 @@ to replace (default: 0.05).}
 }
 \value{
 A modified data frame where a random proportion of values in
-columns beginning with \code{"X"} have been replaced with \code{value}.
+columns beginning with \code{"X"} have been replaced with \code{replacement_value}.
 }
 \description{
 This function replaces a proportion of entries in integer columns
