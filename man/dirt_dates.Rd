@@ -14,7 +14,8 @@ dirt_dates(
   probs = NULL,
   p_outside = 0,
   p_ambiguous = 0,
-  p_tz_shift = 0
+  p_tz_shift = 0,
+  n_formats = NULL
 )
 }
 \arguments{
@@ -44,6 +45,11 @@ cannot be read from the value alone. Default 0.}
 shortly before or after midnight with a UTC offset, so that the date
 changes when converted to UTC (e.g., \code{"2024-03-04T23:30:00-05:00"}).
 Default 0.}
+
+\item{n_formats}{Optional number of formats to draw at random for this
+dataset (from those with non-zero probability), so different datasets
+mix different formats. The formats used are recorded in the attribute
+\code{"date_formats"}. Default \code{NULL} (all formats).}
 }
 \value{
 A data frame equal to \code{.data} with the new messy date column

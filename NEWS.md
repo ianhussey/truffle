@@ -1,3 +1,23 @@
+# truffle 0.7.0
+
+* Different dirt in every dataset, so a cleaning script written once does
+  not solve the next exercise:
+  * `dirt_demographics()` gains `gender_coding` (words, letters, numbers,
+    German, or `"random"`) and `typos = "generated"` (new misspellings by
+    random edits instead of a fixed list);
+  * `dirt_missingness(pool = "random")` draws 2 to 4 missing codes per
+    dataset from a larger pool;
+  * `dirt_dates()` gains `n_formats`, to use a random subset of formats;
+  * `dirt_untidy()` gains `pattern`, including `"random"`, for the
+    block/trial format;
+  * `dirt_header_rows()` gains `headers = "random"` and `seed`;
+  * `dirt_impossible_values(replacement_value = "random")` draws 2 or 3
+    kinds of impossible value per dataset.
+  The choices are recorded in attributes.
+* New `dirt_log()` collects the records left by `dirt_` functions (name
+  maps, duplicates, true dates, careless rows, checks, codings, and so on)
+  into one list.
+
 # truffle 0.6.0
 
 * New dirt types:

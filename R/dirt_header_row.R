@@ -5,7 +5,11 @@
 #' requiring the use of `readr::read_csv(skip = n)` to import cleanly.
 #'
 #' @param .data A data.frame or tibble.
-#' @param headers Character vector of header rows to prepend (e.g., dates, notes).
+#' @param headers Character vector of header rows to prepend (e.g., dates,
+#'   notes), or `"random"` to draw 1 to 4 lines (sometimes including a blank
+#'   line) per dataset, so the number of lines to skip differs between
+#'   datasets.
+#' @param seed Optional integer seed for reproducibility.
 #'
 #' @return A character vector that can be written to disk with `readr::write_lines()`
 #'   or a similar function. Each header row is one line of text, followed by the CSV data.
@@ -29,9 +33,22 @@
 #' unlink(path)
 dirt_header_rows <- function(
   .data,
-  headers = c("Study: depression RCT", "Data collected: 2025-08-17")
+  headers = c("Study: depression RCT", "Data collected: 2025-08-17"),
+  seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
+  if (!is.null(seed)) {
+    set.seed(seed)
+  }
+  if (identical(headers, "random")) {
+    pool <- c(
+      paste("Exported:", format(as.Date("2025-08-17") + sample(0:120, 1))),
+      "Study: wellbeing intervention", "Lab PC 3", "DO NOT SHARE",
+      "Data collection: spring term", "Version 2 of the survey",
+      "Notes: see codebook", "Responses", ""
+    )
+    headers <- sample(pool, sample(1:4, 1))
+  }
 
   # write main data to CSV string
   tmp <- tempfile(fileext = ".csv")
@@ -41,5 +58,6 @@ dirt_header_rows <- function(
 
   # prepend headers
   out <- c(headers, csv_body)
-  return(out)
+  attr(out, "header_lines") <- length(headers)
+  out
 }

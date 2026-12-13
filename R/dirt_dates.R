@@ -19,6 +19,10 @@
 #'   shortly before or after midnight with a UTC offset, so that the date
 #'   changes when converted to UTC (e.g., `"2024-03-04T23:30:00-05:00"`).
 #'   Default 0.
+#' @param n_formats Optional number of formats to draw at random for this
+#'   dataset (from those with non-zero probability), so different datasets
+#'   mix different formats. The formats used are recorded in the attribute
+#'   `"date_formats"`. Default `NULL` (all formats).
 #' @param probs Optional named probabilities for formats. Names must be from:
 #'   \code{c("iso","ymd_slash","dmy_slash","mdy_slash","dmy_dot","mon_d_yyyy","d_mon_yyyy","iso_datetime")}.
 #'
@@ -51,7 +55,8 @@ dirt_dates <- function(
   probs = NULL,
   p_outside = 0,
   p_ambiguous = 0,
-  p_tz_shift = 0
+  p_tz_shift = 0,
+  n_formats = NULL
 ) {
   stopifnot(is.data.frame(.data))
   n <- nrow(.data)
@@ -103,6 +108,15 @@ dirt_dates <- function(
     paste0(hh, ":", mm, ":", ss)
   }
 
+  if (!is.null(n_formats)) {
+    avail <- fmts[p > 0]
+    if (n_formats < 1 || n_formats > length(avail)) {
+      stop("`n_formats` must be between 1 and ", length(avail), ".")
+    }
+    keep <- sample(avail, n_formats)
+    p[!fmts %in% keep] <- 0
+    p <- p / sum(p)
+  }
   fmt_pick <- sample(fmts, n, replace = TRUE, prob = p)
   out <- character(n)
 
@@ -136,14 +150,14 @@ dirt_dates <- function(
 
   # draw the extra dirt after the original steps, so existing seeds give the
   # same data when these options are off
-  pick_rows <- function(p, exclude) {
+  pick_rows <- function(prop, exclude) {
     pool <- setdiff(which(out != ""), exclude)
-    k <- min(length(pool), round(p * n))
+    k <- min(length(pool), round(prop * n))
     if (k <= 0) return(integer(0))
     pool[sample.int(length(pool), k)]
   }
-  for (p in list(p_outside, p_ambiguous, p_tz_shift)) {
-    if (!is.numeric(p) || length(p) != 1L || p < 0 || p > 1) {
+  for (pp in list(p_outside, p_ambiguous, p_tz_shift)) {
+    if (!is.numeric(pp) || length(pp) != 1L || pp < 0 || pp > 1) {
       stop("`p_outside`, `p_ambiguous` and `p_tz_shift` must be in [0, 1].")
     }
   }
@@ -192,6 +206,7 @@ dirt_dates <- function(
   true_dates[out == ""] <- NA
   res <- dplyr::mutate(.data, !!nm := out)
   attr(res, "true_dates") <- true_dates
+  attr(res, "date_formats") <- fmts[p > 0]
   res
 }
 

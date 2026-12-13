@@ -6,13 +6,19 @@
 \usage{
 dirt_header_rows(
   .data,
-  headers = c("Study: depression RCT", "Data collected: 2025-08-17")
+  headers = c("Study: depression RCT", "Data collected: 2025-08-17"),
+  seed = NULL
 )
 }
 \arguments{
 \item{.data}{A data.frame or tibble.}
 
-\item{headers}{Character vector of header rows to prepend (e.g., dates, notes).}
+\item{headers}{Character vector of header rows to prepend (e.g., dates,
+notes), or \code{"random"} to draw 1 to 4 lines (sometimes including a blank
+line) per dataset, so the number of lines to skip differs between
+datasets.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
 A character vector that can be written to disk with \code{readr::write_lines()}

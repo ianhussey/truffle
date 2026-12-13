@@ -22,7 +22,11 @@ dirt_impossible_values(
 (default: 0.03).}
 
 \item{replacement_value}{A value, or a vector of values to sample from
-(default: 99). Ignored when \code{n_levels} is given.}
+(default: 99), or \code{"random"} to draw 2 or 3 kinds of impossible value per
+dataset from: 0, -1, \code{n_levels + 1}, a doubled key press (\code{n_levels * 11}),
+a half value (e.g. 3.5), 99 and 999. \code{"random"} uses \code{n_levels}, or
+each column's observed maximum. Ignored when \code{n_levels} is given
+without \code{"random"}.}
 
 \item{cols}{Optional character vector of columns to modify. If \code{NULL}
 (default), columns matching \code{col_pattern} are used.}

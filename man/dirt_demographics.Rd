@@ -13,6 +13,8 @@ dirt_demographics(
   p_age_typo = 0.02,
   p_birth_year = 0.02,
   year = 2025L,
+  gender_coding = c("words", "letters", "numbers", "german", "random"),
+  typos = c("fixed", "generated"),
   seed = NULL
 )
 }
@@ -41,10 +43,24 @@ replaced by the matching birth year. Default 0.02.}
 \item{year}{Integer. The year of data collection, used to compute birth
 years. Default 2025.}
 
+\item{gender_coding}{How genders are written: \code{"words"} (default:
+\code{male}, \code{female}, \code{nonbinary}), \code{"letters"} (\code{M}, \code{F}, \code{X}),
+\code{"numbers"} (\code{1}, \code{2}, \code{3}), \code{"german"} (\verb{männlich}, \code{weiblich},
+\code{divers}), or \code{"random"} to pick one of these per dataset, so a recode
+written for one dataset does not fit the next.}
+
+\item{typos}{How misspellings are made: \code{"fixed"} (default) samples from a
+short fixed list per gender, which is the same in every dataset;
+\code{"generated"} creates new ones by random letter swaps, drops,
+doublings, replacements, case and spacing changes, so each dataset has
+different variants. Codings other than \code{"words"} always use
+\code{"generated"}.}
+
 \item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
-\code{.data} with character columns \code{age} and \code{gender}. If \code{.data} has
+\code{.data} with character columns \code{age} and \code{gender}. The attribute
+\code{"demographics"} records the gender coding used. If \code{.data} has
 an \code{id} column, the columns are ordered \code{id}, \code{age}, \code{gender}, then the
 rest; otherwise \code{age} and \code{gender} come first.
 }
