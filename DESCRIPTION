@@ -1,6 +1,6 @@
 Package: truffle
 Title: Messy Data with Known Effects for Teaching Data Wrangling
-Version: 0.9.6
+Version: 0.9.7
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
            role = c("aut", "cre", "cph"),
@@ -43,11 +43,9 @@ Imports:
     latent2likert,
     lavaan,
     missMethods,
-    purrr,
     readr,
     rlang,
     stats,
-    stringr,
     tibble,
     tidyr,
     tidyselect,

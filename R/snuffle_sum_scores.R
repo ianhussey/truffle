@@ -17,10 +17,11 @@
 #' @return Invisibly returns `NULL`; called for its side effects (validation).
 #' @keywords internal
 .check_numeric_integer_like <- function(df, context = "Likert items") {
-  if (!all(purrr::map_lgl(df, is.numeric))) {
+  if (!all(vapply(df, is.numeric, logical(1)))) {
     rlang::abort(paste0("Non-numeric values detected in ", context, "."))
   }
-  bad_vars <- names(df)[!purrr::map_lgl(df, ~ all(is.na(.x) | .x == floor(.x)))]
+  bad_vars <- names(df)[!vapply(df, function(x) all(is.na(x) | x == floor(x)),
+                                 logical(1))]
   if (length(bad_vars) > 0L) {
     rlang::abort(paste0(
       "Non-integer values detected in ",
@@ -46,9 +47,9 @@
   stopifnot(is.logical(regex), length(regex) == 1)
 
   vars <- if (regex) {
-    names(.data)[stringr::str_detect(names(.data), id)]
+    names(.data)[grepl(id, names(.data), perl = TRUE)]
   } else {
-    names(.data)[stringr::str_starts(names(.data), id)]
+    names(.data)[grepl(paste0("^(?:", id, ")"), names(.data), perl = TRUE)]
   }
 
   if (length(vars) == 0L) {
@@ -80,11 +81,11 @@
     ))
 
   n_imp <- rowSums(imp_mat)
-  imp_list <- purrr::pmap_chr(imp_mat, function(...) {
-    row_vals <- c(...)
-    bads <- names(row_vals)[row_vals]
+  imp_mat <- as.data.frame(imp_mat)
+  imp_list <- vapply(seq_len(nrow(imp_mat)), function(i) {
+    bads <- names(imp_mat)[unlist(imp_mat[i, , drop = TRUE])]
     if (length(bads) == 0L) "" else paste(bads, collapse = ", ")
-  })
+  }, character(1))
 
   list(n_imp = n_imp, imp_items = imp_list)
 }
@@ -280,7 +281,7 @@ snuffle_sum_scores <- function(
   vars_to_reverse <- character(0)
   if (!is.null(reverse)) {
     if (reverse_regex) {
-      vars_to_reverse <- vars[stringr::str_detect(vars, reverse)]
+      vars_to_reverse <- vars[grepl(reverse, vars, perl = TRUE)]
     } else {
       vars_to_reverse <- intersect(vars, reverse)
     }

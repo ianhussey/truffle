@@ -187,3 +187,17 @@ test_that("reaction-time exercises are graded by id and trial", {
   expect_equal(g2$results$statistic,
                c("n_participants", "effect_ms", "d_z", "t", "p"))
 })
+
+test_that("truffle_exercise without a seed leaves the random state alone", {
+  set.seed(10)
+  truffle_exercise(n_per_condition = 10)
+  after_ex <- stats::runif(1)
+  set.seed(10)
+  sample.int(1e6, 1)
+  expect_identical(after_ex, stats::runif(1))
+  # and two calls without a seed give different exercises
+  set.seed(1)
+  a <- truffle_exercise(n_per_condition = 10)
+  b <- truffle_exercise(n_per_condition = 10)
+  expect_false(identical(a$seed, b$seed))
+})
