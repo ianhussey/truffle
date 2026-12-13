@@ -112,7 +112,7 @@ change defaults, so data generated from a seed on another computer can
 differ. To grade students' work later, save the exercise or its answer
 key (e.g. with [`saveRDS()`](https://rdrr.io/r/base/readRDS.html);
 [`truffle_exercise()`](https://ianhussey.github.io/truffle/reference/truffle_exercise.md)
-writes `solution/key.rds`) rather than relying on regenerating it, and
+writes `instructor/key.rds`) rather than relying on regenerating it, and
 compare `versions` with the installed versions when you do regenerate.
 
 ## See also

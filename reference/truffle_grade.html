@@ -17,7 +17,7 @@ key's scales) are from the correct ones."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,7 +134,7 @@ choice.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a careless one: the dirty data with only the column names fixed</span></span></span>
 <span class="r-in"><span><span class="va">attempt</span> <span class="op">&lt;-</span> <span class="va">ex</span><span class="op">$</span><span class="va">dirty</span></span></span>
-<span class="r-in"><span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span><span class="op">$</span><span class="va">name_map</span></span></span>
+<span class="r-in"><span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="va">ex</span><span class="op">)</span><span class="op">$</span><span class="va">name_map</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">map</span><span class="op">$</span><span class="va">old</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span>, <span class="va">map</span><span class="op">$</span><span class="va">new</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">truffle_grade</span><span class="op">(</span><span class="va">attempt</span>, <span class="va">ex</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rows: 83 rows submitted, 80 expected</span>

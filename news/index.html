@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,13 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.8" id="truffle-098">truffle 0.9.8<a class="anchor" aria-label="anchor" href="#truffle-098"></a></h2>
+<ul><li>Exercises keep what students get apart from what the instructor keeps. <code>truffle_exercise(dir = )</code> writes two folders: <code>student/</code> (<code>data.csv</code>, <code>brief.md</code>, <code>codebook.csv</code>) to hand out, and <code>instructor/</code> (<code>solution.csv</code>, <code>key.rds</code> and the whole exercise as <code>exercise.rds</code>). With <code>student_ids</code>, each has one subfolder per student (<code>student/anna/</code>, <code>instructor/anna/</code>), so the whole <code>student/</code> folder can be handed out.</li>
+<li>
+<code>ex$dirty</code> is now plain data without attributes; before, its attributes held the answer key and the record of the dirt (careless responders, duplicates, test rows). The record is in <code>ex$log</code>, and <code>dirt_log(ex)</code> returns it.</li>
+<li>The brief no longer gives the seed, which would let students regenerate the solution. With <code>student_ids</code> it names the student instead.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.7" id="truffle-097">truffle 0.9.7<a class="anchor" aria-label="anchor" href="#truffle-097"></a></h2>
 <ul><li>

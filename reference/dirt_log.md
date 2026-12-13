@@ -24,7 +24,10 @@ dirt_log(.data)
 
   A data frame (or the character vector returned by
   [`dirt_header_rows()`](https://ianhussey.github.io/truffle/reference/dirt_header_rows.md))
-  that has passed through `dirt_` functions.
+  that has passed through `dirt_` functions, or an exercise from
+  [`truffle_exercise()`](https://ianhussey.github.io/truffle/reference/truffle_exercise.md),
+  whose `dirty` data carry no attributes and whose record is kept in its
+  `log`.
 
 ## Value
 

@@ -30,15 +30,22 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "easy",
 ex
 #> <truffle exercise> design: between, difficulty: easy, seed: 2024
 #>   dirty: 103 rows x 20 columns; solution: 100 rows x 20 columns
-#>   files: data.csv, brief.md, codebook.csv, solution.csv, key.rds 
+#>   for students: /tmp/RtmpPKo1dt/practice/student/data.csv, /tmp/RtmpPKo1dt/practice/student/brief.md, /tmp/RtmpPKo1dt/practice/student/codebook.csv 
+#>   for the instructor: /tmp/RtmpPKo1dt/practice/instructor/solution.csv, /tmp/RtmpPKo1dt/practice/instructor/key.rds, /tmp/RtmpPKo1dt/practice/instructor/exercise.rds 
 #> Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).
 list.files(dir, recursive = TRUE)
-#> [1] "brief.md"              "codebook.csv"          "data.csv"             
-#> [4] "solution/key.rds"      "solution/solution.csv"
+#> [1] "instructor/exercise.rds" "instructor/key.rds"     
+#> [3] "instructor/solution.csv" "student/brief.md"       
+#> [5] "student/codebook.csv"    "student/data.csv"
 ```
 
-The student gets `data.csv`, `brief.md` and `codebook.csv`. The
-`solution` folder is for the instructor.
+The `student` folder holds everything the students get: `data.csv`,
+`brief.md` and `codebook.csv`. The `instructor` folder holds the
+solution, the answer key and the whole exercise (`exercise.rds`); keep
+it to yourself. The answers are not hidden anywhere in the student
+files: `ex$dirty` and `data.csv` are plain data, and the brief does not
+give the seed (which would regenerate the solution). The record of the
+dirt is in `ex$log` (or `dirt_log(ex)`).
 
 ``` r
 
@@ -48,7 +55,7 @@ cat(ex$brief, sep = "\n")
 #> Participants were randomly assigned to one of 2 conditions (placebo, drug) and answered 2 questionnaires (X1 with 8 items; X2 with 8 items).
 #> The data are messy. Clean them so that they match the codebook, then analyze them.
 #> 
-#> Difficulty: easy. Exercise seed: 2024.
+#> Difficulty: easy.
 #> 
 #> ## Steps
 #> 
@@ -111,7 +118,7 @@ restored:
 ``` r
 
 attempt <- ex$dirty
-map <- dirt_log(attempt)$name_map
+map <- dirt_log(ex)$name_map
 names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, ex)
 #> Rows: 103 rows submitted, 100 expected
@@ -161,17 +168,15 @@ Finally, it compares the main results (sum scores computed from the
 answer key, Cohen’s d, the t-test and Cronbach’s alpha) with those from
 the solution.
 
-An instructor who regenerates a student’s exercise from its seed can
-grade the student’s cleaned file in the same way. The same seed gives
-the same data only with the same versions of truffle and lavaan, which
-the answer key records in `versions`, so also keep the files that
-[`truffle_exercise()`](https://ianhussey.github.io/truffle/reference/truffle_exercise.md)
-writes to the `solution` folder (including `key.rds`):
+To grade a student’s cleaned file later, read the exercise back from the
+`instructor` folder. Regenerating it from the seed also works, but the
+same seed gives the same data only with the same versions of truffle and
+lavaan (recorded in the answer key as `versions`), so keep the
+`instructor` folder:
 
 ``` r
 
-ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
-                       seed = 2024, student_ids = "anna")$anna
+ex <- readRDS("exercise_1/instructor/anna/exercise.rds")
 truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
 ```
 
@@ -211,7 +216,7 @@ cat(rt$brief, sep = "\n")
 #> Each participant did 30 trials in each of two conditions (repeat, switch), in random order. There is one row per trial.
 #> The data are messy. Clean them so that they match the codebook, then analyze them.
 #> 
-#> Difficulty: medium. Exercise seed: 2024.
+#> Difficulty: medium.
 #> 
 #> ## Steps
 #> 
@@ -231,7 +236,7 @@ effect on correct trials between 150 and 2500 ms:
 ``` r
 
 attempt <- rt$dirty
-map <- dirt_log(attempt)$name_map
+map <- dirt_log(rt)$name_map
 names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, rt)
 #> Rows: 1827 rows submitted, 1800 expected

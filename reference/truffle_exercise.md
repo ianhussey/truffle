@@ -4,9 +4,8 @@ Generates a complete data-cleaning exercise in one call: clean data, a
 dirty version from
 [`dirt_preset()`](https://ianhussey.github.io/truffle/reference/dirt_preset.md),
 the ideally cleaned solution, the answer key, a written brief and a
-codebook. Optionally writes the files a student receives (the dirty
-data, the brief and the codebook) to a folder, with the solution in a
-separate subfolder.
+codebook. Optionally writes the files to a folder, keeping what students
+get apart from what the instructor keeps (see `dir`).
 
 ## Usage
 
@@ -57,13 +56,21 @@ truffle_exercise(
 
 - dir:
 
-  Optional folder to write the files to (one subfolder per student when
-  `student_ids` is given). The folder is created if needed.
+  Optional folder to write the files to, created if needed. It gets two
+  subfolders: `student/`, with only what students get (`data.csv`,
+  `brief.md` and `codebook.csv`), and `instructor/`, with the solution
+  (`solution.csv`), the answer key (`key.rds`) and the whole exercise
+  (`exercise.rds`, for grading with
+  [`truffle_grade()`](https://ianhussey.github.io/truffle/reference/truffle_grade.md)
+  later). With `student_ids`, each of the two has one subfolder per
+  student, e.g. `student/anna/` and `instructor/anna/`, so the whole
+  `student/` folder can be handed out.
 
 - seed:
 
   Integer seed. Default `NULL` draws one, which is stored in the result
-  so the exercise can be regenerated.
+  so the exercise can be regenerated; the global random state is then
+  left as it was after drawing it.
 
 - ...:
 
@@ -77,12 +84,16 @@ truffle_exercise(
 
 ## Value
 
-A list of class `"truffle_exercise"` with `dirty`, `solution`, `key`
-(see
+A list of class `"truffle_exercise"` with `dirty` (a plain data frame
+without attributes, so it carries none of the answers), `solution`,
+`key` (see
 [`truffle_key()`](https://ianhussey.github.io/truffle/reference/truffle_key.md)),
+`log` (the record of the dirt, see
+[`dirt_log()`](https://ianhussey.github.io/truffle/reference/dirt_log.md)),
 `brief` (character lines), `codebook` (a data frame), `design`,
-`difficulty`, `seed` and `files` (the paths written, if any). With
-`student_ids`, a named list of these, one per student.
+`difficulty`, `seed`, `student_id` and `files` (the paths written, if
+any). With `student_ids`, a named list of these, one per student. The
+brief does not give the seed, because the seed regenerates the solution.
 
 ## Details
 
@@ -210,7 +221,7 @@ cat(pp$brief, sep = "\n")
 #> Participants were randomly assigned to one of 2 conditions (control, treatment) and answered 1 questionnaire (X1 with 7 items) twice: before (pre) and after (post) the intervention.
 #> The data are messy. Clean them so that they match the codebook, then analyze them.
 #> 
-#> Difficulty: easy. Exercise seed: 1.
+#> Difficulty: easy.
 #> 
 #> ## Steps
 #> 
@@ -235,11 +246,12 @@ head(rt$dirty)
 dir <- file.path(tempdir(), "exercise")
 exs <- truffle_exercise(n_per_condition = 40, seed = 1,
                         student_ids = c("anna", "ben"), dir = dir)
-list.files(dir, recursive = TRUE)
-#>  [1] "anna/brief.md"              "anna/codebook.csv"         
-#>  [3] "anna/data.csv"              "anna/solution/key.rds"     
-#>  [5] "anna/solution/solution.csv" "ben/brief.md"              
-#>  [7] "ben/codebook.csv"           "ben/data.csv"              
-#>  [9] "ben/solution/key.rds"       "ben/solution/solution.csv" 
+list.files(dir, recursive = TRUE)  # hand out only dir/student/
+#>  [1] "instructor/anna/exercise.rds" "instructor/anna/key.rds"     
+#>  [3] "instructor/anna/solution.csv" "instructor/ben/exercise.rds" 
+#>  [5] "instructor/ben/key.rds"       "instructor/ben/solution.csv" 
+#>  [7] "student/anna/brief.md"        "student/anna/codebook.csv"   
+#>  [9] "student/anna/data.csv"        "student/ben/brief.md"        
+#> [11] "student/ben/codebook.csv"     "student/ben/data.csv"        
 unlink(dir, recursive = TRUE)
 ```
