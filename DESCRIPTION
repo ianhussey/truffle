@@ -1,6 +1,6 @@
 Package: truffle
 Title: Messy Data with Known Effects for Teaching Data Wrangling
-Version: 0.9.9
+Version: 0.9.10
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
            role = c("aut", "cre", "cph"),
@@ -39,7 +39,6 @@ Depends:
     R (>= 4.1.0)
 Imports:
     dplyr,
-    ggplot2,
     latent2likert,
     lavaan,
     missMethods,
@@ -52,6 +51,7 @@ Imports:
     tools,
     utils
 Suggests:
+    ggplot2,
     knitr,
     rmarkdown,
     spelling,
