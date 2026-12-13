@@ -8,13 +8,20 @@ This is a new submission.
 - Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran` Status OK (without the PDF
   manual and remote URL checks)
 - GitHub Actions: macOS, Windows, and Ubuntu (R-devel, release, oldrel-1)
-- win-builder (x86_64-w64-mingw32), R-devel, via `devtools::check_win_devel()`
+- win-builder (Windows), R-devel (2026-12-10 r91053): 1 NOTE (see below)
+- win-builder (Windows), R-release
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note.
 
-The one NOTE is the standard "New submission" flag.
+The one NOTE is from the CRAN incoming feasibility check:
+
+* "New submission".
+* "Possibly misspelled words in DESCRIPTION: Cronbach's, Hussey, Likert". These
+  are spelled correctly: Cronbach's alpha is a standard reliability statistic,
+  Hussey is the author's surname (in the reference), and Likert is a standard
+  type of rating scale.
 
 ## Notes for the reviewer
 
