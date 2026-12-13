@@ -79,3 +79,21 @@ test_that("truffle_likert validates study_design and n_items", {
     regexp = NULL
   )
 })
+
+test_that("response_shift creates floor and ceiling effects without using random numbers", {
+  base <- truffle_likert(n_per_condition = 200, n_items = 4, n_levels = 5, seed = 1)
+  low <- truffle_likert(n_per_condition = 200, n_items = 4, n_levels = 5, seed = 1,
+                        response_shift = -1.5)
+  high <- truffle_likert(n_per_condition = 200, n_items = 4, n_levels = 5, seed = 1,
+                         response_shift = 1.5)
+  expect_lt(mean(low$X1_item1), mean(base$X1_item1) - 1)
+  expect_gt(mean(high$X1_item1), mean(base$X1_item1) + 1)
+  expect_gt(mean(low$X1_item1 == 1), .4)
+  expect_null(truffle_key(base)$targets$response_shift)
+  expect_equal(truffle_key(low)$targets$response_shift, -1.5)
+  # same seed, same random draws: shifting never lowers a response
+  expect_true(all(low$X1_item1 <= base$X1_item1))
+  expect_error(truffle_likert(n_items = c(3, 3), response_shift = c(1, 2, 3)),
+               "response_shift")
+})
+
