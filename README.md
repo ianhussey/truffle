@@ -181,7 +181,7 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
 truffle_grade(cleaned, ex)
 ```
 
-See `vignette("exercises", package = "truffle")` for a worked solution.
+See `vignette("exercises", package = "truffle")` for details. The package contains no worked solutions to exercises, so students can't find and reuse them.
 
 ## Installation
 
