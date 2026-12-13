@@ -1,3 +1,14 @@
+# truffle 0.9.11
+
+* The Shiny app (`shiny/`, not part of the installed package) is rebuilt
+  on `truffle_exercise()`. It offers all four designs and three
+  difficulties, an optional student id, and either a random study or one
+  set by hand. It shows the brief, codebook and messy data, and gives two
+  downloads: the student files and, separately, the instructor files. The old
+  app put the clean data in the same download as the messy data, labeled
+  millisecond completion times as seconds, and doubled the sample size of
+  experiments.
+
 # truffle 0.9.10
 
 * `ggplot2` moved from Imports to Suggests: it is only used for the item
