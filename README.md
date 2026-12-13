@@ -24,27 +24,57 @@ Users can then be set the challenge to properly wrangle the dataset to remove th
 
 Note that the package is intentionally narrow: it is designed for a specific use-case in my teaching. The `truffle_` functions generate between-groups experiments (two or more conditions, equal or unequal group sizes, optionally with scales modeled on common questionnaires and age as a covariate) single-group cross-sectional data, pre-post and mixed designs (`truffle_prepost()`, e.g. a 2x2 RCT), and trial-level reaction time tasks (`truffle_rt_trials()`). `response_shift` adds floor and ceiling effects.
 
-## Existing R packages
+## Five-minute start for instructors
 
-Other packages exist to cover some of these features, but none fit mine and not all in the one place. For example:
+Install the package (see [Installation](#installation)), then make an exercise. One call gives you a messy dataset with a known answer, a brief and a codebook for the students, and the cleaned solution and answer key for you:
 
-Data generation/simulation:
+```r
+library(truffle)
 
-- [{lavaan}](https://lavaan.ugent.be/) :  Used internally by {truffle} to generate observed variables from latent models, allowing you to generate data with specific population Cronbach's alpha values, M, SD, associations, etc. {lavaan} is quite focused on non-experimental design. You can generate separate datasets that systematically differ in their means, as I have done in {truffle}, but it's not the most common use-case that {lavaan} caters to. 
-- [{latent2likert}](https://latent2likert.lalovic.io/) : Used internally by {truffle} to convert continuous observed variables to Likert with minimal distortion.
-- [{faux}](https://debruine.github.io/faux/) : Can also be used to generate multilevel data for correlational or experimental designs, but not both at the same time, at least in the way I wanted. Maybe I'm wrong - {faux} is definitely worth a look. Also contains functions for converting continuous data to Likert with minimal distortion.
-- [{fabricatr}](https://declaredesign.org/r/fabricatr/), part of the {declaredesign} packages : A very interesting set of packages that I have not fully gotten my head around, despite Dorothy Bishop's encouragement that more people do so. 
-- [{wakefield}](https://github.com/trinker/wakefield) : A popular package for generating simulated data, {wakefield} is particularly useful for generating common demographic and psychological data columns, but also repeated measures and time series data. However, it's not orientated towards multilevel structures, as far as I understand.  
+ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
+                       seed = 2024, dir = "exercise_1")
+```
 
-Adding mess, dirt, and data processing challenges:
+1. **Hand out** `exercise_1/data.csv`, `exercise_1/brief.md` and `exercise_1/codebook.csv`. Keep the `exercise_1/solution/` folder to yourself.
+2. **Choose the study design**: `design = "between"` (the default: an experiment with two or three conditions), `"crosssectional"` (a survey; the task ends in correlations), `"prepost"` (a randomized pre-post design) or `"rt"` (a reaction-time experiment with one row per trial).
+3. **Choose the difficulty**: `"easy"` (messy demographics, impossible values, missing-value codes, duplicates, ruined column names), `"medium"` (plus careless responders, attention and manipulation checks, mixed date and number formats, and note lines above the header) or `"hard"` (plus data missing not at random, merged columns, text labels, test rows, and a semicolon-delimited Latin-1 file with decimal commas).
+4. **Give every student their own version** with `student_ids = c("anna", "ben", ...)`. Each new seed is a new study, so students can practice as often as they like.
+5. **Grade** a student's cleaned data against the solution. The report lists wrongly kept or dropped rows, missing columns, wrong cells, and how far their main results are from the correct ones:
 
-- {wakefield} and {fabricatr} :  As well as generating data, both packages also allow you to add problems. 
-- [{messy}](https://github.com/nrennie/messy) : A cool package for adding messiness to existing data. However, I wanted to make much, much more mess.
-- [{toddler}](https://github.com/rbcavanaugh/toddler) : Very well named and adds even more mess than {messy}, but I wanted even more chaos.
+```r
+cleaned <- read.csv("anna_cleaned.csv")
+truffle_grade(cleaned, ex)
+```
 
+Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the solution files rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See `vignette("exercises", package = "truffle")` for more.
 
+## What is in the package
 
-## Usage
+- `truffle_` functions generate data with known effects: item-level Likert data for between-groups, cross-sectional and pre-post designs (`truffle_likert()`, `truffle_prepost()`), trial-level reaction times (`truffle_rt_trials()`), and demographics (`truffle_demographics()`). Each attaches an answer key (`truffle_key()`) with the generating parameters and the results a correct analysis gives.
+- `dirt_` functions add one kind of mess each, and `dirt_preset()` applies a sensible mix at one of three difficulties. `dirt_log()` records what each step did.
+- `truffle_exercise()` and `truffle_grade()` turn these into exercises and grade them.
+- `snuffle_` functions help students find the truffles, e.g. `snuffle_sum_scores()`.
+
+All functions follow the same argument conventions (`prop`, `p_*`, `cols`, `col_pattern`, and `seed` last), described in `?truffle`.
+
+## Installation
+
+Once it is on CRAN, you can install truffle with:
+
+```r
+install.packages("truffle")
+```
+
+You can install the development version from GitHub with:
+
+```r
+# install.packages("remotes")
+remotes::install_github("ianhussey/truffle")
+```
+
+## Build your own dataset
+
+The exercises are built from two families of functions, which give fine control over a dataset. `vignette("truffle", package = "truffle")` walks through them.
 
 Generate data for the following experiment design (between groups factorial design with two groups):
 
@@ -168,35 +198,27 @@ Most `dirt_` functions have options, off by default, that make the mess closer t
 - Options such as `dirt_demographics(gender_coding = "random", typos = "generated")`, `dirt_missingness(pool = "random")`, `dirt_dates(n_formats = 3)`, `dirt_untidy(pattern = "random")` and `dirt_header_rows(headers = "random")` draw different dirt for every dataset, so students can practice repeatedly. `dirt_log()` collects what each dirt step did.
 - `write_dirty()` writes files with notes above and below the data, `;` delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.
 
-See the vignette for a worked example.
+See `vignette("truffle", package = "truffle")` for a worked example.
 
-### Exercises and grading
+## Existing R packages
 
-`truffle_exercise()` makes a whole exercise in one call, for a between-subjects, cross-sectional, pre-post or reaction-time study: dirty data at one of three difficulties (via `dirt_preset()`), a brief, a codebook, the ideally cleaned solution and the answer key. It can write the student's files to a folder, randomizes the study and the dirt so every seed is a new exercise, and gives every student their own version with `student_ids`. `truffle_grade()` compares a cleaned dataset with the solution: rows, columns, cell values and the main results.
+Other packages exist to cover some of these features, but none fit mine and not all in the one place. For example:
 
-```r
-ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
-                       seed = 2024, dir = "exercise_1")
-# ... the student cleans exercise_1/data.csv into `cleaned` ...
-truffle_grade(cleaned, ex)
-```
+Data generation/simulation:
 
-Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the solution files rather than relying on regenerating an exercise later. See `vignette("exercises", package = "truffle")` for details. The package contains no worked solutions to exercises, so students can't find and reuse them.
+- [{lavaan}](https://lavaan.ugent.be/) :  Used internally by {truffle} to generate observed variables from latent models, allowing you to generate data with specific population Cronbach's alpha values, M, SD, associations, etc. {lavaan} is quite focused on non-experimental design. You can generate separate datasets that systematically differ in their means, as I have done in {truffle}, but it's not the most common use-case that {lavaan} caters to. 
+- [{latent2likert}](https://latent2likert.lalovic.io/) : Used internally by {truffle} to convert continuous observed variables to Likert with minimal distortion.
+- [{faux}](https://debruine.github.io/faux/) : Can also be used to generate multilevel data for correlational or experimental designs, but not both at the same time, at least in the way I wanted. Maybe I'm wrong - {faux} is definitely worth a look. Also contains functions for converting continuous data to Likert with minimal distortion.
+- [{fabricatr}](https://declaredesign.org/r/fabricatr/), part of the {declaredesign} packages : A very interesting set of packages that I have not fully gotten my head around, despite Dorothy Bishop's encouragement that more people do so. 
+- [{wakefield}](https://github.com/trinker/wakefield) : A popular package for generating simulated data, {wakefield} is particularly useful for generating common demographic and psychological data columns, but also repeated measures and time series data. However, it's not orientated towards multilevel structures, as far as I understand.  
 
-## Installation
+Adding mess, dirt, and data processing challenges:
 
-Once it is on CRAN, you can install truffle with:
+- {wakefield} and {fabricatr} :  As well as generating data, both packages also allow you to add problems. 
+- [{messy}](https://github.com/nrennie/messy) : A cool package for adding messiness to existing data. However, I wanted to make much, much more mess.
+- [{toddler}](https://github.com/rbcavanaugh/toddler) : Very well named and adds even more mess than {messy}, but I wanted even more chaos.
 
-```r
-install.packages("truffle")
-```
 
-You can install the development version from GitHub with:
-
-```r
-# install.packages("remotes")
-remotes::install_github("ianhussey/truffle")
-```
 
 ## License
 
