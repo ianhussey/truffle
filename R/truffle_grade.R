@@ -33,7 +33,8 @@
 #'   the solution has an answer key and the item columns are present; for
 #'   reaction-time data, the effect on correct trials between 150 and 2500
 #'   ms). Its print method gives a short report.
-#' @seealso [truffle_exercise()], [dirt_preset()]
+#' @seealso [truffle_grade_class()] to grade a whole class; [truffle_exercise()],
+#'   [dirt_preset()]
 #' @examples
 #' ex <- truffle_exercise(n_per_condition = 40, difficulty = "easy", seed = 1)
 #'

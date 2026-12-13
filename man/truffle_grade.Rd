@@ -60,5 +60,6 @@ names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, ex)
 }
 \seealso{
-\code{\link[=truffle_exercise]{truffle_exercise()}}, \code{\link[=dirt_preset]{dirt_preset()}}
+\code{\link[=truffle_grade_class]{truffle_grade_class()}} to grade a whole class; \code{\link[=truffle_exercise]{truffle_exercise()}},
+\code{\link[=dirt_preset]{dirt_preset()}}
 }

@@ -1,3 +1,13 @@
+# truffle 0.9.9
+
+* New `truffle_grade_class()` grades a whole class at once: a folder of
+  submissions (or a named list of data frames) against the versions from
+  `truffle_exercise(student_ids = )`, or the `instructor` folder that it
+  wrote. It returns one row per student with the shares of correct rows,
+  columns, cells and results, a score from 0 to 100, and a note for missing,
+  duplicated or unreadable submissions. Each student's full report is kept
+  in its `"grades"` attribute.
+
 # truffle 0.9.8
 
 * Exercises keep what students get apart from what the instructor keeps.
