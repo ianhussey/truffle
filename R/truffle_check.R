@@ -29,7 +29,8 @@
 #'   \item{\code{r}}{Correlation matrix among scale sum scores.}
 #'   \item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
 #'   \item{\code{item_histograms}}{A ggplot object with histograms faceted by
-#'     item (and condition).}
+#'     item (and condition), or \code{NULL} (with a message) if the \pkg{ggplot2}
+#'     package is not installed.}
 #' }
 #'
 #' @examples
@@ -47,7 +48,7 @@
 #' out$cohens_d
 #' out$r
 #' out$alpha
-#' out$item_histograms
+#' if (requireNamespace("ggplot2", quietly = TRUE)) out$item_histograms
 #'
 #' # Cross-sectional data with custom scale names
 #' cs <- truffle_likert(study_design = "crosssectional", n_items = c(4, 4),
@@ -57,7 +58,6 @@
 #'
 #' @export
 #' @importFrom tidyr pivot_longer
-#' @importFrom ggplot2 ggplot aes geom_histogram facet_wrap
 #' @importFrom stats na.omit cor
 truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   stopifnot(is.data.frame(.data))
@@ -124,6 +124,23 @@ truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   }
   alpha <- stats::setNames(round(res$results$alpha, 2), res$results$scale)
 
+  item_histograms <- .item_histograms(.data, items, has_condition)
+
+  list(
+    cohens_d = cohens_d,
+    eta_sq = eta_sq,
+    r = round(res$r, 2),
+    alpha = alpha,
+    item_histograms = item_histograms
+  )
+}
+
+# Histograms of the item responses (and by condition), if ggplot2 is installed
+.item_histograms <- function(.data, items, has_condition) {
+  if (!.has_ggplot2()) {
+    message("Install the ggplot2 package to get `item_histograms`.")
+    return(NULL)
+  }
   long <- tidyr::pivot_longer(
     .data[c(if (has_condition) "condition", items$item)],
     cols = tidyselect::all_of(items$item),
@@ -138,12 +155,7 @@ truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   } else {
     item_histograms + ggplot2::facet_wrap(~item)
   }
-
-  list(
-    cohens_d = cohens_d,
-    eta_sq = eta_sq,
-    r = round(res$r, 2),
-    alpha = alpha,
-    item_histograms = item_histograms
-  )
+  item_histograms
 }
+
+.has_ggplot2 <- function() requireNamespace("ggplot2", quietly = TRUE)

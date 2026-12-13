@@ -26,7 +26,8 @@ from a one-way ANOVA; otherwise \code{NULL}.}
 \item{\code{r}}{Correlation matrix among scale sum scores.}
 \item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
 \item{\code{item_histograms}}{A ggplot object with histograms faceted by
-item (and condition).}
+item (and condition), or \code{NULL} (with a message) if the \pkg{ggplot2}
+package is not installed.}
 }
 }
 \description{
@@ -58,7 +59,7 @@ out <- truffle_check(dat)
 out$cohens_d
 out$r
 out$alpha
-out$item_histograms
+if (requireNamespace("ggplot2", quietly = TRUE)) out$item_histograms
 
 # Cross-sectional data with custom scale names
 cs <- truffle_likert(study_design = "crosssectional", n_items = c(4, 4),

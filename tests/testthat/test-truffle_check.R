@@ -12,7 +12,9 @@ test_that("truffle_check returns Cohen's d, a correlation matrix, and a ggplot",
   expect_length(out$cohens_d, 2)
   expect_true(is.matrix(out$r))
   expect_equal(dim(out$r), c(2, 2))
-  expect_s3_class(out$item_histograms, "ggplot")
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    expect_s3_class(out$item_histograms, "ggplot")
+  }
 })
 
 test_that("truffle_check requires a condition column to have two levels", {
@@ -32,7 +34,9 @@ test_that("truffle_check handles cross-sectional data and custom prefixes", {
   expect_null(out$cohens_d)
   expect_equal(names(out$alpha), c("anx", "mood"))
   expect_equal(dim(out$r), c(2, 2))
-  expect_s3_class(out$item_histograms, "ggplot")
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    expect_s3_class(out$item_histograms, "ggplot")
+  }
 })
 
 test_that("truffle_check uses the key to undo reverse-keyed items", {
@@ -52,4 +56,12 @@ test_that("truffle_check works without a key using id_regex", {
   out <- truffle_check(d, id_regex = "^(A)_")
   expect_equal(names(out$alpha), "A")
   expect_error(truffle_check(d), "id_regex")
+})
+
+test_that("truffle_check works without ggplot2", {
+  dat <- truffle_likert(n_per_condition = 20, n_items = 4, seed = 1)
+  local_mocked_bindings(.has_ggplot2 = function() FALSE)
+  expect_message(out <- truffle_check(dat), "ggplot2")
+  expect_null(out$item_histograms)
+  expect_length(out$cohens_d, 1)
 })

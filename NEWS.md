@@ -1,3 +1,9 @@
+# truffle 0.9.10
+
+* `ggplot2` moved from Imports to Suggests: it is only used for the item
+  histograms of `truffle_check()`, which returns `item_histograms = NULL`
+  (with a message) when `ggplot2` is not installed.
+
 # truffle 0.9.9
 
 * New `truffle_grade_class()` grades a whole class at once: a folder of
