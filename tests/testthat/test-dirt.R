@@ -272,3 +272,10 @@ test_that("write_dirty writes delimiters, decimal marks, encodings and extras", 
   expect_equal(raw, as.raw(c(0xef, 0xbb, 0xbf)))
   expect_error(write_dirty(dat, path, delim = ",", decimal_mark = ","), "differ")
 })
+
+test_that("dirt_colnames never adds a unit to a column name", {
+  dat <- data.frame(id = 1:5, age = 20:24, gender = "female",
+                    X1_item1 = 1:5, X1_item2 = 1:5)
+  nms <- unlist(lapply(1:60, function(s) names(dirt_colnames(dat, prop = 1, seed = s))))
+  expect_false(any(grepl("(ms)", nms, fixed = TRUE)))
+})

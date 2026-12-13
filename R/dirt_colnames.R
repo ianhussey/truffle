@@ -123,7 +123,7 @@ dirt_colnames <- function(
   }
   add_noise <- function(s) {
     pool_pre <- c("", "", "", " ", "0 ", "~", "#")
-    pool_suf <- c("", "", "", " *", " (ms)", " v2", "_old")
+    pool_suf <- c("", "", "", " *", " (1)", " v2", "_old")
     paste0(sample(pool_pre, 1), s, sample(pool_suf, 1))
   }
   tweak_case <- function(s) {
