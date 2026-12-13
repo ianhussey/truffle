@@ -8,7 +8,9 @@ dirt_log(.data)
 }
 \arguments{
 \item{.data}{A data frame (or the character vector returned by
-\code{\link[=dirt_header_rows]{dirt_header_rows()}}) that has passed through \code{dirt_} functions.}
+\code{\link[=dirt_header_rows]{dirt_header_rows()}}) that has passed through \code{dirt_} functions, or an
+exercise from \code{\link[=truffle_exercise]{truffle_exercise()}}, whose \code{dirty} data carry no
+attributes and whose record is kept in its \code{log}.}
 }
 \value{
 A named list with one element per record found, out of:

@@ -36,11 +36,18 @@ the exercise has one 5-item scale with 7 response options, conditions
 numbers). One exercise is generated per student, with a seed derived
 from \code{seed} and the id.}
 
-\item{dir}{Optional folder to write the files to (one subfolder per
-student when \code{student_ids} is given). The folder is created if needed.}
+\item{dir}{Optional folder to write the files to, created if needed. It
+gets two subfolders: \verb{student/}, with only what students get
+(\code{data.csv}, \code{brief.md} and \code{codebook.csv}), and \verb{instructor/}, with the
+solution (\code{solution.csv}), the answer key (\code{key.rds}) and the whole
+exercise (\code{exercise.rds}, for grading with \code{\link[=truffle_grade]{truffle_grade()}} later).
+With \code{student_ids}, each of the two has
+one subfolder per student, e.g. \verb{student/anna/} and \verb{instructor/anna/},
+so the whole \verb{student/} folder can be handed out.}
 
 \item{seed}{Integer seed. Default \code{NULL} draws one, which is stored in
-the result so the exercise can be regenerated.}
+the result so the exercise can be regenerated; the global random state
+is then left as it was after drawing it.}
 
 \item{...}{Further arguments passed to the data generator
 (\code{\link[=truffle_likert]{truffle_likert()}}, \code{\link[=truffle_prepost]{truffle_prepost()}} or \code{\link[=truffle_rt_trials]{truffle_rt_trials()}}; e.g.,
@@ -48,18 +55,21 @@ the result so the exercise can be regenerated.}
 the randomized values.}
 }
 \value{
-A list of class \code{"truffle_exercise"} with \code{dirty}, \code{solution},
-\code{key} (see \code{\link[=truffle_key]{truffle_key()}}), \code{brief} (character lines),
-\code{codebook} (a data frame), \code{design}, \code{difficulty}, \code{seed} and \code{files} (the paths
+A list of class \code{"truffle_exercise"} with \code{dirty} (a plain data
+frame without attributes, so it carries none of the answers),
+\code{solution}, \code{key} (see \code{\link[=truffle_key]{truffle_key()}}), \code{log} (the record of the dirt,
+see \code{\link[=dirt_log]{dirt_log()}}), \code{brief} (character lines), \code{codebook} (a data frame),
+\code{design}, \code{difficulty}, \code{seed}, \code{student_id} and \code{files} (the paths
 written, if any). With \code{student_ids}, a named list of these, one per
-student.
+student. The brief does not give the seed, because the seed regenerates
+the solution.
 }
 \description{
 Generates a complete data-cleaning exercise in one call: clean data, a
 dirty version from \code{\link[=dirt_preset]{dirt_preset()}}, the ideally cleaned solution, the
-answer key, a written brief and a codebook. Optionally writes the files a student receives (the
-dirty data, the brief and the codebook) to a folder, with the solution in
-a separate subfolder.
+answer key, a written brief and a codebook. Optionally writes the files
+to a folder, keeping what students get apart from what the instructor
+keeps (see \code{dir}).
 }
 \details{
 With \code{randomize = TRUE} (the default), the study is drawn at random within
@@ -106,7 +116,7 @@ head(rt$dirty)
 dir <- file.path(tempdir(), "exercise")
 exs <- truffle_exercise(n_per_condition = 40, seed = 1,
                         student_ids = c("anna", "ben"), dir = dir)
-list.files(dir, recursive = TRUE)
+list.files(dir, recursive = TRUE)  # hand out only dir/student/
 unlink(dir, recursive = TRUE)
 }
 \seealso{
