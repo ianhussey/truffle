@@ -24,6 +24,7 @@ reference:
       - truffle_exercise
       - dirt_preset
       - truffle_grade
+      - truffle_grade_class
   - title: Generate data with known effects (truffles)
     contents:
       - truffle_likert

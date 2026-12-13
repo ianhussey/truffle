@@ -103,6 +103,18 @@ ex <- readRDS("exercise_1/instructor/anna/exercise.rds")
 truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
 ```
 
+`truffle_grade_class()` grades a whole class at once. Put the cleaned files
+in one folder, with the student's id in each file name (e.g.,
+`anna_cleaned.csv`) or in a subfolder per student, and it returns one row per
+student with the shares of correct rows, columns, cells and results, a score
+from 0 to 100 as a rough guide, and a note for missing or unreadable files:
+
+```{r, eval = FALSE}
+grades <- truffle_grade_class("submissions", "exercise_1/instructor")
+grades
+attr(grades, "grades")$anna   # anna's full report
+```
+
 ## Other study designs
 
 The default exercise is a between-subjects experiment. `design` gives three

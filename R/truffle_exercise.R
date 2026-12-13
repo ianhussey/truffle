@@ -56,7 +56,8 @@
 #'   gets two subfolders: `student/`, with only what students get
 #'   (`data.csv`, `brief.md` and `codebook.csv`), and `instructor/`, with the
 #'   solution (`solution.csv`), the answer key (`key.rds`) and the whole
-#'   exercise (`exercise.rds`, for grading with [truffle_grade()] later).
+#'   exercise (`exercise.rds`, for grading with [truffle_grade()] or
+#'   [truffle_grade_class()] later).
 #'   With `student_ids`, each of the two has
 #'   one subfolder per student, e.g. `student/anna/` and `instructor/anna/`,
 #'   so the whole `student/` folder can be handed out.

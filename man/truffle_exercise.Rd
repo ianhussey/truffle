@@ -40,7 +40,8 @@ from \code{seed} and the id.}
 gets two subfolders: \verb{student/}, with only what students get
 (\code{data.csv}, \code{brief.md} and \code{codebook.csv}), and \verb{instructor/}, with the
 solution (\code{solution.csv}), the answer key (\code{key.rds}) and the whole
-exercise (\code{exercise.rds}, for grading with \code{\link[=truffle_grade]{truffle_grade()}} later).
+exercise (\code{exercise.rds}, for grading with \code{\link[=truffle_grade]{truffle_grade()}} or
+\code{\link[=truffle_grade_class]{truffle_grade_class()}} later).
 With \code{student_ids}, each of the two has
 one subfolder per student, e.g. \verb{student/anna/} and \verb{instructor/anna/},
 so the whole \verb{student/} folder can be handed out.}
