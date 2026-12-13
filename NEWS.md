@@ -1,5 +1,7 @@
 # truffle 0.9.11
 
+* The documentation site is live at <https://ianhussey.github.io/truffle/>,
+  and its address is in DESCRIPTION and the README.
 * The Shiny app (`shiny/`, not part of the installed package) is rebuilt
   on `truffle_exercise()`. It offers all four designs and three
   difficulties, an optional student id, and either a random study or one
