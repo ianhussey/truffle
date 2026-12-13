@@ -35,7 +35,10 @@ the block number first and the trial number second (default
 dataset does not fit the next. The format used is recorded in the
 attribute \code{"untidy_pattern"}.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame. When merging, the new character column takes the

@@ -10,12 +10,12 @@ dirt_dates(
   start = "2022-01-01",
   end = "2025-12-31",
   p_na = 0.02,
-  seed = NULL,
   probs = NULL,
   p_outside = 0,
   p_ambiguous = 0,
   p_tz_shift = 0,
-  n_formats = NULL
+  n_formats = NULL,
+  seed = NULL
 )
 }
 \arguments{
@@ -27,8 +27,6 @@ dirt_dates(
 (defaults: "2022-01-01" .. "2025-12-31").}
 
 \item{p_na}{Proportion of empty strings to inject (default 0.02).}
-
-\item{seed}{Optional integer seed for reproducibility.}
 
 \item{probs}{Optional named probabilities for formats. Names must be from:
 \code{c("iso","ymd_slash","dmy_slash","mdy_slash","dmy_dot","mon_d_yyyy","d_mon_yyyy","iso_datetime")}.}
@@ -50,6 +48,11 @@ Default 0.}
 dataset (from those with non-zero probability), so different datasets
 mix different formats. The formats used are recorded in the attribute
 \code{"date_formats"}. Default \code{NULL} (all formats).}
+
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame equal to \code{.data} with the new messy date column

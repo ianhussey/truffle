@@ -48,7 +48,10 @@
 #' @param col_pattern Regular expression for selecting columns to modify
 #'   (default \code{"^X"} = columns whose names start with \code{"X"}).
 #'   Ignored when \code{cols} is given.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #' @param cols Optional character vector of column names to modify. Overrides
 #'   \code{col_pattern}.
 #' @param mechanism One of \code{"MCAR"} (default), \code{"MAR"} or
@@ -114,12 +117,12 @@ dirt_missingness <- function(
   dirtier = TRUE,
   pool = c(NA, "NA", -99, -999, "", "missing"),
   probs = NULL,
-  col_pattern = "^X",
-  seed = NULL,
   cols = NULL,
+  col_pattern = "^X",
   mechanism = c("MCAR", "MAR", "MNAR"),
   mar_col = NULL,
-  strength = 2
+  strength = 2,
+  seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
   stopifnot(is.numeric(prop), length(prop) == 1, prop >= 0, prop <= 1)

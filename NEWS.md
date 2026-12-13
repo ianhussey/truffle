@@ -1,3 +1,25 @@
+# truffle 0.9.4
+
+* API freeze before the first release. Arguments now follow the same
+  conventions in every function, documented in `?truffle` ("Argument
+  conventions"):
+  * `seed` is always the last argument (before `...`). It moved in
+    `dirt_colnames()`, `dirt_dates()`, `dirt_missingness()`,
+    `truffle_likert()` and `truffle_exercise()`; calls that name `seed` are
+    unaffected.
+  * `dirt_missingness()` takes `cols` before `col_pattern`, like the other
+    `dirt_` functions.
+  * `truffle_demographics()` gains a `seed` argument.
+  * Every `seed` is documented the same way: it is passed to `set.seed()`, so
+    it changes the global random state, and `NULL` leaves it alone. This
+    stays as it is, so a pipeline is reproducible after one `set.seed()`.
+* `truffle_sum_scores_by_scale()` gains `cols`, and uses the answer key when
+  there is one: custom item names are scored, reverse-keyed items are
+  reversed, and pre-post data get one sum score per time point. Scales named
+  `X1`, `X2`, ..., `X10` are ordered numerically.
+* `truffle_likert(return_continuous = TRUE)` is kept, for instructors who want
+  the latent and continuous data.
+
 # truffle 0.9.3
 
 * The answer key records the versions of R, truffle and lavaan that

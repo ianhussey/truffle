@@ -35,7 +35,10 @@
 #'   condition, e.g. `c(control = 1, treatment = 3)`, so duplicates come
 #'   mostly from some conditions and bias the group means if left in.
 #'   Requires a `condition` column.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the duplicated rows added. If an `id` column is
 #'   present, rows are sorted by `id`. The attribute `"duplicates"` is a data

@@ -169,9 +169,9 @@ truffle_key(dat_rev)$items |>
 
 # forgetting to reverse them lowers alpha and attenuates d
 dat_rev |>
-  truffle_sum_scores_by_scale() |>
+  snuffle_sum_scores("X1_", min = 1, max = 7) |>
   group_by(condition) |>
-  summarize(mean_naive = mean(X1_sum))
+  summarize(mean_naive = mean(X1_sumscore))
 
 reversed <- truffle_key(dat_rev)$items$item[truffle_key(dat_rev)$items$reversed]
 
@@ -180,6 +180,11 @@ dat_rev |>
   group_by(condition) |>
   summarize(mean_correct = mean(X1_sumscore))
 ```
+
+`truffle_sum_scores_by_scale()` reads the key too, so for the instructor it
+reverses these items automatically (and gives the same means as
+`mean_correct`). Once the data have lost their key, for example after being
+written to a file, nothing tells it which items to reverse.
 
 # Add dirt
 

@@ -27,7 +27,10 @@
 #' @param labels Optional named character vector of question texts per
 #'   column; others get a generated text, as in `dirt_colnames(style =
 #'   "question")`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame with the metadata columns followed by the columns of
 #'   `.data`. The attribute `"survey_export"` records the preview and

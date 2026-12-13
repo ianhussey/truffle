@@ -17,7 +17,10 @@
 #'   lengths label only the end points, e.g. `"1 (Strongly disagree)"`).
 #' @param p_inconsistent Proportion of labels written inconsistently.
 #'   Default 0.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the item columns as character labels. Values outside
 #'   the label range (e.g., impossible values) are kept as numbers in text.

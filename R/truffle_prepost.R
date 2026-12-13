@@ -40,7 +40,10 @@
 #'   points.
 #' @param response_shift Shift of all responses before discretization, for
 #'   floor or ceiling effects; see [truffle_likert()]. Default 0.
-#' @param seed Optional integer seed.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame with `id`, `condition` (when there are two or more
 #'   conditions) and the item columns for each time point, with an answer

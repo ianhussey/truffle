@@ -35,7 +35,10 @@
 #'   are more common in some conditions. If left in, they then shift the
 #'   group difference rather than only adding noise. Requires a `condition`
 #'   column.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with a random proportion of values in the selected columns
 #'   replaced by impossible values.

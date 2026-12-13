@@ -24,7 +24,10 @@
 #' @param p_error Proportion of error trials. Default 0.05.
 #' @param p_fast Proportion of anticipations (50 to 149 ms). Default 0.01.
 #' @param p_slow Proportion of lapses (2,500 to 8,000 ms). Default 0.01.
-#' @param seed Optional integer seed.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame with one row per trial: `id`, `trial`, `condition`,
 #'   `rt` (ms) and `correct` (1 or 0), with an answer key (see

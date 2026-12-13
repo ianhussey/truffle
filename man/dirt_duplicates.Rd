@@ -42,7 +42,10 @@ condition, e.g. \code{c(control = 1, treatment = 3)}, so duplicates come
 mostly from some conditions and bias the group means if left in.
 Requires a \code{condition} column.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the duplicated rows added. If an \code{id} column is

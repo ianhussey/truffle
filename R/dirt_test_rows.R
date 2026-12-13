@@ -16,7 +16,10 @@
 #'   days before the earliest date. Default `"date"` if present.
 #' @param position Where the test rows go: `"top"` (default, as they are
 #'   usually recorded first) or `"random"`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the test rows added. The attribute `"test_rows"`
 #'   gives their row numbers.

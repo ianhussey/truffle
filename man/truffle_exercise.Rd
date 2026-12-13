@@ -8,9 +8,9 @@ truffle_exercise(
   n_per_condition = 60,
   difficulty = c("easy", "medium", "hard"),
   randomize = TRUE,
-  seed = NULL,
   student_ids = NULL,
   dir = NULL,
+  seed = NULL,
   ...
 )
 }
@@ -26,15 +26,15 @@ Latin-1 encoding.}
 the exercise has one 5-item scale with 7 response options, conditions
 \code{"control"} and \code{"treatment"}, and d = 0.5.}
 
-\item{seed}{Integer seed. Default \code{NULL} draws one, which is stored in
-the result so the exercise can be regenerated.}
-
 \item{student_ids}{Optional vector of student ids (e.g., names or
 numbers). One exercise is generated per student, with a seed derived
 from \code{seed} and the id.}
 
 \item{dir}{Optional folder to write the files to (one subfolder per
 student when \code{student_ids} is given). The folder is created if needed.}
+
+\item{seed}{Integer seed. Default \code{NULL} draws one, which is stored in
+the result so the exercise can be regenerated.}
 
 \item{...}{Further arguments passed to \code{\link[=truffle_likert]{truffle_likert()}} (e.g.,
 \code{scales = "PHQ9"} or \code{approx_d_between_groups = 0.3}), which override

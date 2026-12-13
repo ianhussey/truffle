@@ -14,7 +14,10 @@
 #' @param synonyms Optional named list of alternative labels for each
 #'   value, e.g. `list(control = c("waitlist", "no intervention"))`. Used by
 #'   `"synonym"`; values without synonyms get another type of change.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the modified columns as character.
 #' @examples

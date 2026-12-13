@@ -15,7 +15,6 @@ truffle_likert(
   r_among_outcomes = 0.3,
   approx_d_between_groups = 0.5,
   condition_names = c("control", "treatment"),
-  seed = NULL,
   lv_var = 1,
   x_var = 1,
   return_continuous = FALSE,
@@ -23,7 +22,8 @@ truffle_likert(
   latent_means = NULL,
   p_null = 0,
   scales = NULL,
-  response_shift = 0
+  response_shift = 0,
+  seed = NULL
 )
 }
 \arguments{
@@ -60,8 +60,6 @@ relative to the first. Ignored when \code{latent_means} is given.}
 \item{condition_names}{Character vector of two or more group labels
 (default \code{c("control", "treatment")}). The first is the reference
 group. Ignored for \code{"crosssectional"}.}
-
-\item{seed}{Optional integer seed.}
 
 \item{lv_var}{Numeric scalar or length-K vector of latent variances (default 1).}
 
@@ -101,6 +99,11 @@ most responses low (as for depression symptoms in a community sample),
 1.5 most responses high. Group differences are kept on the latent
 scale, but a floor or ceiling attenuates them in the observed sum
 scores; the answer key's results give the observed values.}
+
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 If \code{return_continuous = FALSE}:

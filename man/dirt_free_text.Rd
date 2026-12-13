@@ -13,7 +13,10 @@ dirt_free_text(.data, col = "comments", p_empty = 0.6, seed = NULL)
 
 \item{p_empty}{Proportion of empty comments. Default 0.6.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the new character column.

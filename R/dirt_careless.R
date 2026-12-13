@@ -31,7 +31,10 @@
 #' @param time_col Optional name of a numeric column (e.g., a completion time)
 #'   that is shortened to 15 to 40 percent of its value for careless
 #'   participants, as speeding usually comes with careless responding.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the careless responses. The attribute `"careless"`
 #'   is a data frame giving the `row` and `type` of each careless

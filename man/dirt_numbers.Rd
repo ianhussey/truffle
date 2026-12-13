@@ -42,7 +42,10 @@ the value. Default 0.}
 mixed formats. If \code{NULL} (default), spellings are chosen for \code{"ms"} and
 \code{"s"}, and otherwise the unit without its leading space is used.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame with the specified columns converted to character.
