@@ -55,7 +55,7 @@ truffle_grade(ex$solution, ex)
 
 # a careless one: the dirty data with only the column names fixed
 attempt <- ex$dirty
-map <- dirt_log(attempt)$name_map
+map <- dirt_log(ex)$name_map
 names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, ex)
 }

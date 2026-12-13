@@ -35,7 +35,7 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
                        seed = 2024, dir = "exercise_1")
 ```
 
-1. **Hand out** `exercise_1/data.csv`, `exercise_1/brief.md` and `exercise_1/codebook.csv`. Keep the `exercise_1/solution/` folder to yourself.
+1. **Hand out** the `exercise_1/student/` folder (`data.csv`, `brief.md` and `codebook.csv`). Keep the `exercise_1/instructor/` folder (solution, answer key and the whole exercise) to yourself. The student files carry no hidden answers.
 2. **Choose the study design**: `design = "between"` (the default: an experiment with two or three conditions), `"crosssectional"` (a survey; the task ends in correlations), `"prepost"` (a randomized pre-post design) or `"rt"` (a reaction-time experiment with one row per trial).
 3. **Choose the difficulty**: `"easy"` (messy demographics, impossible values, missing-value codes, duplicates, ruined column names), `"medium"` (plus careless responders, attention and manipulation checks, mixed date and number formats, and note lines above the header) or `"hard"` (plus data missing not at random, merged columns, text labels, test rows, and a semicolon-delimited Latin-1 file with decimal commas).
 4. **Give every student their own version** with `student_ids = c("anna", "ben", ...)`. Each new seed is a new study, so students can practice as often as they like.
@@ -46,7 +46,7 @@ cleaned <- read.csv("anna_cleaned.csv")
 truffle_grade(cleaned, ex)
 ```
 
-Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the solution files rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See `vignette("exercises", package = "truffle")` for more.
+Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See `vignette("exercises", package = "truffle")` for more.
 
 ## What is in the package
 

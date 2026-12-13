@@ -2,9 +2,9 @@
 #'
 #' Generates a complete data-cleaning exercise in one call: clean data, a
 #' dirty version from [dirt_preset()], the ideally cleaned solution, the
-#' answer key, a written brief and a codebook. Optionally writes the files a student receives (the
-#' dirty data, the brief and the codebook) to a folder, with the solution in
-#' a separate subfolder.
+#' answer key, a written brief and a codebook. Optionally writes the files
+#' to a folder, keeping what students get apart from what the instructor
+#' keeps (see `dir`).
 #'
 #' With `randomize = TRUE` (the default), the study is drawn at random within
 #' sensible limits: the number of scales and items, response options,
@@ -52,18 +52,27 @@
 #' @param student_ids Optional vector of student ids (e.g., names or
 #'   numbers). One exercise is generated per student, with a seed derived
 #'   from `seed` and the id.
-#' @param dir Optional folder to write the files to (one subfolder per
-#'   student when `student_ids` is given). The folder is created if needed.
+#' @param dir Optional folder to write the files to, created if needed. It
+#'   gets two subfolders: `student/`, with only what students get
+#'   (`data.csv`, `brief.md` and `codebook.csv`), and `instructor/`, with the
+#'   solution (`solution.csv`), the answer key (`key.rds`) and the whole
+#'   exercise (`exercise.rds`, for grading with [truffle_grade()] later).
+#'   With `student_ids`, each of the two has
+#'   one subfolder per student, e.g. `student/anna/` and `instructor/anna/`,
+#'   so the whole `student/` folder can be handed out.
 #' @param ... Further arguments passed to the data generator
 #'   ([truffle_likert()], [truffle_prepost()] or [truffle_rt_trials()]; e.g.,
 #'   `scales = "PHQ9"` or `approx_d_between_groups = 0.3`), which override
 #'   the randomized values.
 #'
-#' @return A list of class `"truffle_exercise"` with `dirty`, `solution`,
-#'   `key` (see [truffle_key()]), `brief` (character lines),
-#'   `codebook` (a data frame), `design`, `difficulty`, `seed` and `files` (the paths
+#' @return A list of class `"truffle_exercise"` with `dirty` (a plain data
+#'   frame without attributes, so it carries none of the answers),
+#'   `solution`, `key` (see [truffle_key()]), `log` (the record of the dirt,
+#'   see [dirt_log()]), `brief` (character lines), `codebook` (a data frame),
+#'   `design`, `difficulty`, `seed`, `student_id` and `files` (the paths
 #'   written, if any). With `student_ids`, a named list of these, one per
-#'   student.
+#'   student. The brief does not give the seed, because the seed regenerates
+#'   the solution.
 #' @seealso [truffle_grade()] to grade a cleaned dataset; [dirt_preset()].
 #' @examples
 #' ex <- truffle_exercise(n_per_condition = 40, difficulty = "medium", seed = 1)
@@ -81,7 +90,7 @@
 #' dir <- file.path(tempdir(), "exercise")
 #' exs <- truffle_exercise(n_per_condition = 40, seed = 1,
 #'                         student_ids = c("anna", "ben"), dir = dir)
-#' list.files(dir, recursive = TRUE)
+#' list.files(dir, recursive = TRUE)  # hand out only dir/student/
 #' unlink(dir, recursive = TRUE)
 #' @export
 truffle_exercise <- function(design = c("between", "crosssectional",
@@ -106,11 +115,17 @@ truffle_exercise <- function(design = c("between", "crosssectional",
     student_ids <- as.character(student_ids)
     if (anyDuplicated(student_ids)) stop("`student_ids` must be unique.")
     out <- lapply(student_ids, function(s) {
-      truffle_exercise(
+      ex <- truffle_exercise(
         design = design, n_per_condition = n_per_condition, difficulty = difficulty,
-        randomize = randomize, seed = .student_seed(seed, s),
-        dir = if (is.null(dir)) NULL else file.path(dir, s), ...
+        randomize = randomize, seed = .student_seed(seed, s), ...
       )
+      ex$student_id <- s
+      ex$brief <- .exercise_brief(ex)
+      if (!is.null(dir)) {
+        ex$files <- .write_exercise(ex, file.path(dir, "student", s),
+                                    file.path(dir, "instructor", s))
+      }
+      ex
     })
     names(out) <- student_ids
     return(out)
@@ -137,25 +152,31 @@ truffle_exercise <- function(design = c("between", "crosssectional",
   }
   dirty <- dirt_preset(clean, difficulty)
   solution <- attr(dirty, "solution", exact = TRUE)
-  attr(dirty, "solution") <- NULL
+  log <- dirt_log(dirty)
+  # the data students get carry no attributes: they would hold the answers
+  dirty <- data.frame(dirty, check.names = FALSE, stringsAsFactors = FALSE)
+  attributes(dirty) <- attributes(dirty)[c("names", "row.names", "class")]
   key <- truffle_key(clean)
 
   ex <- structure(list(
     dirty = dirty,
     solution = solution,
     key = key,
+    log = log,
     brief = character(0),
     codebook = NULL,
     design = design,
     difficulty = difficulty,
     seed = seed,
+    student_id = NULL,
     file_format = .exercise_file_format(difficulty, randomize),
     files = character(0)
   ), class = "truffle_exercise")
   ex$codebook <- .exercise_codebook(ex)
   ex$brief <- .exercise_brief(ex)
   if (!is.null(dir)) {
-    ex$files <- .write_exercise(ex, dir)
+    ex$files <- .write_exercise(ex, file.path(dir, "student"),
+                                file.path(dir, "instructor"))
   }
   ex
 }
@@ -310,7 +331,7 @@ truffle_exercise <- function(design = c("between", "crosssectional",
     d <- desc(cc)
     data.frame(variable = cc, description = d[1], values = d[2])
   })
-  checks <- attr(ex$dirty, "checks", exact = TRUE)
+  checks <- ex$log$checks
   if (!is.null(checks)) {
     for (i in seq_len(nrow(checks$attention))) {
       rows[[length(rows) + 1]] <- data.frame(
@@ -319,7 +340,7 @@ truffle_exercise <- function(design = c("between", "crosssectional",
                              checks$attention$instructed[i], "\""),
         values = "exclude participants who did not")
     }
-    if ("manipulation_check" %in% dirt_log(ex$dirty)$name_map$old) {
+    if ("manipulation_check" %in% ex$log$name_map$old) {
       rows[[length(rows) + 1]] <- data.frame(
         variable = "manipulation_check",
         description = "Which condition were you in?",
@@ -423,7 +444,8 @@ truffle_exercise <- function(design = c("between", "crosssectional",
     design_text,
     "The data are messy. Clean them so that they match the codebook, then analyze them.",
     "",
-    paste0("Difficulty: ", ex$difficulty, ". Exercise seed: ", ex$seed, "."),
+    paste0("Difficulty: ", ex$difficulty, ".",
+           if (!is.null(ex$student_id)) paste0(" Student: ", ex$student_id, ".")),
     "",
     "## Steps",
     "",
@@ -431,16 +453,18 @@ truffle_exercise <- function(design = c("between", "crosssectional",
   )
 }
 
-# Write the student's files and the solution
-.write_exercise <- function(ex, dir) {
-  dir.create(file.path(dir, "solution"), recursive = TRUE, showWarnings = FALSE)
+# Write the student's files and the instructor's files to separate folders
+.write_exercise <- function(ex, student_dir, instructor_dir) {
+  dir.create(student_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(instructor_dir, recursive = TRUE, showWarnings = FALSE)
   fmt <- ex$file_format
   paths <- c(
-    data = file.path(dir, "data.csv"),
-    brief = file.path(dir, "brief.md"),
-    codebook = file.path(dir, "codebook.csv"),
-    solution = file.path(dir, "solution", "solution.csv"),
-    key = file.path(dir, "solution", "key.rds")
+    data = file.path(student_dir, "data.csv"),
+    brief = file.path(student_dir, "brief.md"),
+    codebook = file.path(student_dir, "codebook.csv"),
+    solution = file.path(instructor_dir, "solution.csv"),
+    key = file.path(instructor_dir, "key.rds"),
+    exercise = file.path(instructor_dir, "exercise.rds")
   )
   write_dirty(ex$dirty, paths[["data"]], headers = fmt$headers,
               delim = fmt$delim, decimal_mark = fmt$decimal_mark,
@@ -449,6 +473,8 @@ truffle_exercise <- function(design = c("between", "crosssectional",
   write_dirty(ex$codebook, paths[["codebook"]])
   write_dirty(ex$solution, paths[["solution"]])
   saveRDS(ex$key, paths[["key"]])
+  ex$files <- unname(paths)
+  saveRDS(ex, paths[["exercise"]])
   unname(paths)
 }
 
@@ -461,7 +487,8 @@ print.truffle_exercise <- function(x, ...) {
       "solution: ", nrow(x$solution), " rows x ", ncol(x$solution),
       " columns\n", sep = "")
   if (length(x$files)) {
-    cat("  files:", paste(basename(x$files), collapse = ", "), "\n")
+    cat("  for students:", paste(x$files[1:3], collapse = ", "), "\n")
+    cat("  for the instructor:", paste(x$files[4:6], collapse = ", "), "\n")
   }
   cat("Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).\n")
   invisible(x)

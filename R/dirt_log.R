@@ -14,7 +14,9 @@
 #' `dirt_log()` before those.
 #'
 #' @param .data A data frame (or the character vector returned by
-#'   [dirt_header_rows()]) that has passed through `dirt_` functions.
+#'   [dirt_header_rows()]) that has passed through `dirt_` functions, or an
+#'   exercise from [truffle_exercise()], whose `dirty` data carry no
+#'   attributes and whose record is kept in its `log`.
 #'
 #' @return A named list with one element per record found, out of:
 #'   `name_map`, `duplicates`, `true_dates`, `date_formats`, `careless`,
@@ -32,6 +34,9 @@
 #' str(dirt_log(dat), max.level = 1)
 #' @export
 dirt_log <- function(.data) {
+  if (inherits(.data, "truffle_exercise")) {
+    return(.data$log)
+  }
   fields <- c("name_map", "duplicates", "true_dates", "date_formats",
               "careless", "checks", "test_rows", "value_labels",
               "survey_export", "demographics", "missing_codes",

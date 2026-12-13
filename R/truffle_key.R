@@ -52,7 +52,7 @@
 #' change between its versions, and new truffle versions may add dirt or
 #' change defaults, so data generated from a seed on another computer can
 #' differ. To grade students' work later, save the exercise or its answer key
-#' (e.g. with [saveRDS()]; [truffle_exercise()] writes `solution/key.rds`)
+#' (e.g. with [saveRDS()]; [truffle_exercise()] writes `instructor/key.rds`)
 #' rather than relying on regenerating it, and compare `versions` with the
 #' installed versions when you do regenerate.
 #'

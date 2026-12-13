@@ -108,13 +108,16 @@ test_that("truffle_exercise writes the student's files and the solution", {
                          dir = dir)
   expect_true(all(file.exists(ex$files)))
   expect_setequal(list.files(dir, recursive = TRUE),
-                  c("brief.md", "codebook.csv", "data.csv",
-                    "solution/solution.csv", "solution/key.rds"))
-  first <- readLines(file.path(dir, "data.csv"), n = length(ex$file_format$headers) + 1,
-                     encoding = "latin1")
+                  c("student/brief.md", "student/codebook.csv", "student/data.csv",
+                    "instructor/solution.csv", "instructor/key.rds",
+                    "instructor/exercise.rds"))
+  first <- readLines(file.path(dir, "student", "data.csv"),
+                     n = length(ex$file_format$headers) + 1, encoding = "latin1")
   expect_true(grepl(";", first[length(first)]))
-  expect_identical(readRDS(file.path(dir, "solution", "key.rds")), ex$key)
-  expect_identical(readLines(file.path(dir, "brief.md")), ex$brief)
+  expect_identical(readRDS(file.path(dir, "instructor", "key.rds")), ex$key)
+  expect_identical(readLines(file.path(dir, "student", "brief.md")), ex$brief)
+  expect_equal(readRDS(file.path(dir, "instructor", "exercise.rds"))$solution,
+               ex$solution)
 })
 
 test_that("truffle_grade handles pre-post data", {
@@ -173,7 +176,7 @@ test_that("reaction-time exercises are graded by id and trial", {
   expect_equal(nrow(sol), 15 * 2 * truffle_key(sol)$targets$n_trials)
   expect_false("age" %in% names(sol))
   # dirty data: rt as text, duplicated trials, a pilot participant
-  map <- dirt_log(ex$dirty)$name_map
+  map <- dirt_log(ex)$name_map
   dirty <- ex$dirty
   names(dirty) <- map$old[match(names(dirty), map$new)]
   expect_type(dirty$rt, "character")
@@ -200,4 +203,26 @@ test_that("truffle_exercise without a seed leaves the random state alone", {
   a <- truffle_exercise(n_per_condition = 10)
   b <- truffle_exercise(n_per_condition = 10)
   expect_false(identical(a$seed, b$seed))
+})
+
+test_that("nothing given to students carries the answers", {
+  ex <- truffle_exercise(n_per_condition = 20, difficulty = "hard", seed = 3)
+  expect_setequal(names(attributes(ex$dirty)), c("names", "row.names", "class"))
+  expect_true(all(c("name_map", "careless", "checks", "duplicates") %in%
+                    names(dirt_log(ex))))
+  expect_false(any(grepl("seed", ex$brief, ignore.case = TRUE)))
+})
+
+test_that("student_ids keeps student and instructor folders apart", {
+  dir <- file.path(tempdir(), "truffle-class-test")
+  on.exit(unlink(dir, recursive = TRUE))
+  exs <- truffle_exercise(n_per_condition = 15, seed = 1,
+                          student_ids = c("anna", "ben"), dir = dir)
+  files <- list.files(dir, recursive = TRUE)
+  expect_setequal(files[startsWith(files, "student/")],
+                  paste0("student/", rep(c("anna", "ben"), each = 3), "/",
+                         c("brief.md", "codebook.csv", "data.csv")))
+  expect_true(all(file.exists(file.path(dir, "instructor", c("anna", "ben"),
+                                        "exercise.rds"))))
+  expect_true(any(grepl("Student: anna", exs$anna$brief)))
 })

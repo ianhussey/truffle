@@ -1,3 +1,17 @@
+# truffle 0.9.8
+
+* Exercises keep what students get apart from what the instructor keeps.
+  `truffle_exercise(dir = )` writes two folders: `student/` (`data.csv`,
+  `brief.md`, `codebook.csv`) to hand out, and `instructor/` (`solution.csv`,
+  `key.rds` and the whole exercise as `exercise.rds`). With `student_ids`,
+  each has one subfolder per student (`student/anna/`, `instructor/anna/`),
+  so the whole `student/` folder can be handed out.
+* `ex$dirty` is now plain data without attributes; before, its attributes held
+  the answer key and the record of the dirt (careless responders, duplicates,
+  test rows). The record is in `ex$log`, and `dirt_log(ex)` returns it.
+* The brief no longer gives the seed, which would let students regenerate the
+  solution. With `student_ids` it names the student instead.
+
 # truffle 0.9.7
 
 * `truffle_exercise()` without a `seed` no longer changes the caller's random

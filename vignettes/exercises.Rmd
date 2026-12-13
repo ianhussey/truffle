@@ -42,8 +42,13 @@ ex
 list.files(dir, recursive = TRUE)
 ```
 
-The student gets `data.csv`, `brief.md` and `codebook.csv`. The `solution`
-folder is for the instructor.
+The `student` folder holds everything the students get: `data.csv`,
+`brief.md` and `codebook.csv`. The `instructor` folder holds the solution,
+the answer key and the whole exercise (`exercise.rds`); keep it to yourself.
+The answers are not hidden anywhere in the student files: `ex$dirty` and
+`data.csv` are plain data, and the brief does not give the seed (which would
+regenerate the solution). The record of the dirt is in `ex$log` (or
+`dirt_log(ex)`).
 
 ```{r}
 cat(ex$brief, sep = "\n")
@@ -74,7 +79,7 @@ grade the dirty data itself, with only the column names restored:
 
 ```{r}
 attempt <- ex$dirty
-map <- dirt_log(attempt)$name_map
+map <- dirt_log(ex)$name_map
 names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, ex)
 ```
@@ -88,15 +93,13 @@ Finally, it compares the main results (sum scores computed from the answer
 key, Cohen's d, the t-test and Cronbach's alpha) with those from the
 solution.
 
-An instructor who regenerates a student's exercise from its seed can grade
-the student's cleaned file in the same way. The same seed gives the same data
-only with the same versions of truffle and lavaan, which the answer key
-records in `versions`, so also keep the files that `truffle_exercise()` writes
-to the `solution` folder (including `key.rds`):
+To grade a student's cleaned file later, read the exercise back from the
+`instructor` folder. Regenerating it from the seed also works, but the same
+seed gives the same data only with the same versions of truffle and lavaan
+(recorded in the answer key as `versions`), so keep the `instructor` folder:
 
 ```{r, eval = FALSE}
-ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
-                       seed = 2024, student_ids = "anna")$anna
+ex <- readRDS("exercise_1/instructor/anna/exercise.rds")
 truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
 ```
 
@@ -129,7 +132,7 @@ compares the effect on correct trials between 150 and 2500 ms:
 
 ```{r}
 attempt <- rt$dirty
-map <- dirt_log(attempt)$name_map
+map <- dirt_log(rt)$name_map
 names(attempt) <- map$old[match(names(attempt), map$new)]
 truffle_grade(attempt, rt)
 ```

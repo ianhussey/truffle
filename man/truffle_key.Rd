@@ -63,7 +63,7 @@ lavaan. The simulation code of lavaan (used to generate Likert data) can
 change between its versions, and new truffle versions may add dirt or
 change defaults, so data generated from a seed on another computer can
 differ. To grade students' work later, save the exercise or its answer key
-(e.g. with \code{\link[=saveRDS]{saveRDS()}}; \code{\link[=truffle_exercise]{truffle_exercise()}} writes \code{solution/key.rds})
+(e.g. with \code{\link[=saveRDS]{saveRDS()}}; \code{\link[=truffle_exercise]{truffle_exercise()}} writes \code{instructor/key.rds})
 rather than relying on regenerating it, and compare \code{versions} with the
 installed versions when you do regenerate.
 }
