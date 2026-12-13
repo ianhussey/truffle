@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,13 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.7" id="truffle-097">truffle 0.9.7<a class="anchor" aria-label="anchor" href="#truffle-097"></a></h2>
+<ul><li>
+<code><a href="../reference/truffle_exercise.html">truffle_exercise()</a></code> without a <code>seed</code> no longer changes the caller’s random state: it draws a seed to store with the exercise and restores the random state afterwards.</li>
+<li>Fewer dependencies: <code>purrr</code> and <code>stringr</code> are no longer imported (base R does the same job in <code><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores()</a></code>).</li>
+<li>CRAN hygiene: every example runs in under a second and the tests in under 20 seconds; <code>cran-comments.md</code> describes the handling of seeds.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.6" id="truffle-096">truffle 0.9.6<a class="anchor" aria-label="anchor" href="#truffle-096"></a></h2>
 <ul><li>The README starts with a five-minute path for instructors: make an exercise, hand it out, choose the design and difficulty, give each student their own version, and grade it. It then summarizes what is in the package and the argument conventions.</li>

@@ -1,5 +1,17 @@
 # Changelog
 
+## truffle 0.9.7
+
+- [`truffle_exercise()`](https://ianhussey.github.io/truffle/reference/truffle_exercise.md)
+  without a `seed` no longer changes the caller’s random state: it draws
+  a seed to store with the exercise and restores the random state
+  afterwards.
+- Fewer dependencies: `purrr` and `stringr` are no longer imported (base
+  R does the same job in
+  [`snuffle_sum_scores()`](https://ianhussey.github.io/truffle/reference/snuffle_sum_scores.md)).
+- CRAN hygiene: every example runs in under a second and the tests in
+  under 20 seconds; `cran-comments.md` describes the handling of seeds.
+
 ## truffle 0.9.6
 
 - The README starts with a five-minute path for instructors: make an
