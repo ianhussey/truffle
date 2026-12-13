@@ -22,7 +22,7 @@ Data can then be made dirty in several different ways to create common data proc
 
 Users can then be set the challenge to properly wrangle the dataset to remove the dirt and uncover the truffle, e.g., to answer questions like "are there significant differences between groups, and of what effect size?"
 
-Note that the package is intentionally narrow: it is designed for a specific use-case in my teaching and is not (yet) highly flexible. Currently the `truffle_` functions can only generate data for a single study design: a between groups experiment with equal sample sizes (plus a single-group cross-sectional variant). It's likely I'll extend this to cover other cases in the future.
+Note that the package is intentionally narrow: it is designed for a specific use-case in my teaching. The `truffle_` functions generate between-groups experiments (two or more conditions, equal or unequal group sizes, optionally with scales modeled on common questionnaires and age as a covariate) and single-group cross-sectional data.
 
 ## Existing R packages
 
@@ -171,9 +171,7 @@ See the vignette for a worked example.
 
 Possible extensions:
 
-- Other study designs, e.g., cross-sectional for regression studies; mixed within-between for a 2x2 RCT
-- Reduce fragility. Many functions rely on columns being named `"X1_..."`, etc.
-- Improve the ecological validity of column names, e.g., help users rename the generated variables to things like `"BDI_"`, `"MADRS_"`, etc.
+- Other study designs, e.g., mixed within-between for a 2x2 RCT
 - Personal info
 
 

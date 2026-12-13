@@ -8,7 +8,7 @@ test_that("truffle_check returns Cohen's d, a correlation matrix, and a ggplot",
     seed = 42
   )
   out <- truffle_check(d)
-  expect_named(out, c("cohens_d", "r", "alpha", "item_histograms"))
+  expect_named(out, c("cohens_d", "eta_sq", "r", "alpha", "item_histograms"))
   expect_length(out$cohens_d, 2)
   expect_true(is.matrix(out$r))
   expect_equal(dim(out$r), c(2, 2))
@@ -21,7 +21,7 @@ test_that("truffle_check requires a condition column to have two levels", {
   expect_null(truffle_check(d)$cohens_d)
 
   d$condition <- c("a", "a", "a", "a")
-  expect_error(truffle_check(d), "exactly two")
+  expect_error(truffle_check(d), "at least two")
 })
 
 test_that("truffle_check handles cross-sectional data and custom prefixes", {

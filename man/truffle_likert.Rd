@@ -2,7 +2,7 @@
 % Please edit documentation in R/truffle_likert.R
 \name{truffle_likert}
 \alias{truffle_likert}
-\title{Generate Likert-Scale Data for Two-Group or Single-Group (Cross-Sectional) Designs}
+\title{Generate Likert-Scale Data for Between-Groups or Cross-Sectional Designs}
 \usage{
 truffle_likert(
   study_design = "factorial_between2",
@@ -19,15 +19,20 @@ truffle_likert(
   lv_var = 1,
   x_var = 1,
   return_continuous = FALSE,
-  reverse_items = NULL
+  reverse_items = NULL,
+  latent_means = NULL,
+  p_null = 0,
+  scales = NULL
 )
 }
 \arguments{
-\item{study_design}{Character scalar. One of \code{"factorial_between2"} (default)
-or \code{"crosssectional"}.}
+\item{study_design}{Character scalar. One of \code{"factorial_between2"}
+(default), \code{"factorial_between"} (the same; the name reads better
+for more than two groups) or \code{"crosssectional"}.}
 
-\item{n_per_condition}{Integer. For \code{"factorial_between2"}: participants per group.
-For \code{"crosssectional"}: total N.}
+\item{n_per_condition}{Integer. For between-groups designs: participants
+per condition, either one number for all conditions or one per
+condition (for unequal group sizes). For \code{"crosssectional"}: total N.}
 
 \item{factors}{Character vector (length K). Latent factor names. If \code{NULL},
 defaults to \code{X1_latent}, \code{X2_latent}, ...}
@@ -37,7 +42,8 @@ If \code{NULL}, defaults to \code{X1_item}, \code{X2_item}, ...}
 
 \item{alpha}{Numeric scalar or length-K vector. Target Cronbach's alpha per factor (default 0.70).}
 
-\item{n_items}{Integer vector (length K). Number of items per factor (each >= 2).}
+\item{n_items}{Integer vector (length K). Number of items per factor
+(each >= 2). Required unless \code{scales} is given.}
 
 \item{n_levels}{Integer vector (length K). Number of Likert categories (default 7). Either a scalar
 K applied to all latents or a length-K vector.}
@@ -45,11 +51,14 @@ K applied to all latents or a length-K vector.}
 \item{r_among_outcomes}{Either a single latent correlation in (-1,1) applied to all
 pairs, or a K x K latent correlation matrix (symmetric, unit diagonal).}
 
-\item{approx_d_between_groups}{Numeric. Only used for \code{"factorial_between2"}.
-Either a scalar \(d\) applied to all latents or a length-K vector (optionally named).}
+\item{approx_d_between_groups}{Numeric. Only used for between-groups designs.
+Either a scalar \(d\) applied to all latents or a length-K vector
+(optionally named): the latent mean of every condition after the first,
+relative to the first. Ignored when \code{latent_means} is given.}
 
-\item{condition_names}{Character length-2 vector of group labels (default c("control","treatment")).
-Ignored for \code{"crosssectional"}.}
+\item{condition_names}{Character vector of two or more group labels
+(default \code{c("control", "treatment")}). The first is the reference
+group. Ignored for \code{"crosssectional"}.}
 
 \item{seed}{Optional integer seed.}
 
@@ -66,6 +75,23 @@ are reverse-keyed, or a character vector of item column names (e.g.,
 opposite direction (\code{n_levels + 1 - x}), as for negatively worded
 items, so it must be reversed again before computing sum scores. Default
 \code{NULL} (none).}
+
+\item{latent_means}{Optional latent means per condition, for full control
+with more than two groups: either a vector with one value per condition
+(applied to every scale) or a matrix with one row per scale and one
+column per condition. Latent SDs are 1, so differences are approximate
+Cohen's d values.}
+
+\item{p_null}{Probability (0 to 1) that each scale has no difference
+between conditions (its d is set to 0), so that not every exercise
+contains an effect. The key records which scales were affected.
+Default 0.}
+
+\item{scales}{Optional character vector of scale presets from
+\code{\link[=truffle_scale_presets]{truffle_scale_presets()}} (e.g., \code{c("PHQ9", "GAD7")}). Presets set
+\code{n_items}, \code{n_levels}, \code{alpha}, item prefixes (e.g.,
+\code{PHQ9_item1}) and reverse-keyed items, unless these arguments are
+given.}
 }
 \value{
 If \code{return_continuous = FALSE}:
@@ -85,9 +111,11 @@ and \code{models} (base and means=0).
 \description{
 Simulate item-level Likert data under a multi-factor latent variable model.
 Supports:
-(a) two independent groups with latent mean shifts ("factorial_between2"), or
+(a) two or more independent groups with latent mean shifts
+(\code{"factorial_between2"} or its synonym
+\code{"factorial_between"}), with equal or unequal group sizes, or
 (b) a single-group cross-sectional design with specified latent correlations
-("crosssectional").
+(\code{"crosssectional"}).
 }
 \details{
 Every output carries an answer key in the attribute \code{"truffle_key"}:
@@ -143,6 +171,17 @@ dat2 <- truffle_likert(
   approx_d_between_groups = c(X2_latent = 0.2, X1_latent = 0.5, X3_latent = 0.1),
   seed = 42
 )
+
+# Three conditions with unequal group sizes
+dat4 <- truffle_likert(n_items = 5, n_per_condition = c(40, 50, 60),
+                       condition_names = c("waitlist", "CBT", "ACT"),
+                       latent_means = c(0, 0.6, 0.3), seed = 1)
+truffle_key(dat4)$results
+
+# Scales modeled on real questionnaires
+dat5 <- truffle_likert(scales = c("PHQ9", "RSES"), n_per_condition = 50,
+                       seed = 1)
+truffle_key(dat5)$targets
 
 # Reverse-keyed items: one per scale
 dat3 <- truffle_likert(n_items = c(5, 5), reverse_items = 1, seed = 42)

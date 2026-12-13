@@ -26,9 +26,14 @@ Cohen's d.}
 scale, and whether it is reverse-keyed.}
 \item{\code{results}}{A data frame with one row per scale with the results
 for this sample, computed on correctly keyed sum scores: N, M and SD
-(per condition for between-groups designs), Cohen's d with a 95\\%
-confidence interval, Student's t-test (t, df, p), and Cronbach's
-alpha.}
+(per condition for between-groups designs), Cronbach's alpha, and for
+two groups Cohen's d with a 95\\% confidence interval and Student's
+t-test (t, df, p), or for more than two groups a one-way ANOVA (F,
+df1, df2, p, eta squared).}
+\item{\code{latent_means}}{Between-groups designs: the latent mean of each
+scale (rows) in each condition (columns).}
+\item{\code{covariates}}{If added by \code{\link[=truffle_demographics]{truffle_demographics()}}: the target
+and observed correlations between age and each scale's sum score.}
 \item{\code{r}}{The correlation matrix among the sample's sum scores.}
 \item{\code{seed}}{The seed passed to \code{\link[=truffle_likert]{truffle_likert()}}, or \code{NULL}.}
 }

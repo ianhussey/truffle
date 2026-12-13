@@ -28,9 +28,14 @@
 #'     scale, and whether it is reverse-keyed.}
 #'   \item{`results`}{A data frame with one row per scale with the results
 #'     for this sample, computed on correctly keyed sum scores: N, M and SD
-#'     (per condition for between-groups designs), Cohen's d with a 95\%
-#'     confidence interval, Student's t-test (t, df, p), and Cronbach's
-#'     alpha.}
+#'     (per condition for between-groups designs), Cronbach's alpha, and for
+#'     two groups Cohen's d with a 95\% confidence interval and Student's
+#'     t-test (t, df, p), or for more than two groups a one-way ANOVA (F,
+#'     df1, df2, p, eta squared).}
+#'   \item{`latent_means`}{Between-groups designs: the latent mean of each
+#'     scale (rows) in each condition (columns).}
+#'   \item{`covariates`}{If added by [truffle_demographics()]: the target
+#'     and observed correlations between age and each scale's sum score.}
 #'   \item{`r`}{The correlation matrix among the sample's sum scores.}
 #'   \item{`seed`}{The seed passed to [truffle_likert()], or `NULL`.}
 #' }
@@ -133,6 +138,9 @@ truffle_key <- function(.data) {
       if (length(condition_levels) == 2L) {
         dt <- .d_and_t(s, g, condition_levels)
         for (nm in names(dt)) row[[nm]] <- unname(dt[[nm]])
+      } else if (length(condition_levels) > 2L) {
+        av <- .oneway(s, g, condition_levels)
+        for (nm in names(av)) row[[nm]] <- unname(av[[nm]])
       }
     } else {
       row$mean <- mean(s, na.rm = TRUE)
@@ -150,4 +158,23 @@ truffle_key <- function(.data) {
     matrix(1, 1, 1, dimnames = list(names(sums), names(sums)))
   }
   list(results = results, r = r, sums = sums)
+}
+
+# One-way ANOVA (equal variances) with eta squared
+.oneway <- function(x, g, levels) {
+  ok <- !is.na(x) & g %in% levels
+  x <- x[ok]
+  g <- factor(g[ok], levels = levels)
+  out <- c(F = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_,
+           eta_sq = NA_real_)
+  if (length(unique(g)) < 2 || length(x) <= nlevels(g)) {
+    return(out)
+  }
+  fit <- stats::oneway.test(x ~ g, var.equal = TRUE)
+  ss_between <- sum(tapply(x, g, function(v) length(v) * (mean(v) - mean(x))^2),
+                    na.rm = TRUE)
+  ss_total <- sum((x - mean(x))^2)
+  c(F = unname(fit$statistic), df1 = unname(fit$parameter[1]),
+    df2 = unname(fit$parameter[2]), p = fit$p.value,
+    eta_sq = ss_between / ss_total)
 }

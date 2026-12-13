@@ -1,7 +1,8 @@
 #' Check Generated Data
 #'
 #' Checks a dataset by computing, per scale, the sum-score Cohen's \emph{d}
-#' between the two groups in \code{condition} (between-groups designs only),
+#' between the two groups in \code{condition} (or eta squared with more than
+#' two groups),
 #' the correlation matrix among scale sum scores, Cronbach's alpha, and
 #' item-level histograms (by condition where there is one).
 #'
@@ -12,7 +13,7 @@
 #' \code{id_regex}; in that case reverse-keyed items must be reversed first.
 #'
 #' @param .data A data frame of item-level Likert data. If it has a
-#'   \code{condition} column, that column must have exactly two groups.
+#'   \code{condition} column, that column must have two or more groups.
 #'   Optional columns \code{id}, \code{age}, \code{gender} are ignored.
 #' @param id_regex Regular expression with one capturing group for the scale
 #'   label, used when \code{.data} has no answer key (default
@@ -22,7 +23,9 @@
 #' \describe{
 #'   \item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale
 #'     sum score (group 2 minus group 1), or \code{NULL} without a
-#'     \code{condition} column.}
+#'     \code{condition} column or with more than two groups.}
+#'   \item{\code{eta_sq}}{With more than two groups: eta squared per scale
+#'     from a one-way ANOVA; otherwise \code{NULL}.}
 #'   \item{\code{r}}{Correlation matrix among scale sum scores.}
 #'   \item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
 #'   \item{\code{item_histograms}}{A ggplot object with histograms faceted by
@@ -61,12 +64,12 @@ truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   has_condition <- "condition" %in% names(.data)
   if (has_condition) {
     lv <- unique(as.character(stats::na.omit(.data$condition)))
-    if (length(lv) != 2L) {
-      stop("`condition` must have exactly two non-missing levels.")
+    if (length(lv) < 2L) {
+      stop("`condition` must have at least two non-missing levels.")
     }
     # keep the order used when generating, if known
     key <- attr(.data, "truffle_key", exact = TRUE)
-    if (!is.null(key) && all(names(key$n) %in% lv) && length(key$n) == 2L) {
+    if (!is.null(key) && setequal(names(key$n), lv)) {
       lv <- names(key$n)
     } else if (is.factor(.data$condition)) {
       lv <- intersect(levels(.data$condition), lv)
@@ -104,8 +107,13 @@ truffle_check <- function(.data, id_regex = "^(X\\d+)") {
     condition_levels = if (has_condition) lv else NULL
   )
 
-  cohens_d <- if (has_condition) {
+  cohens_d <- if (has_condition && length(lv) == 2L) {
     stats::setNames(round(res$results$d, 2), res$results$scale)
+  } else {
+    NULL
+  }
+  eta_sq <- if (has_condition && length(lv) > 2L) {
+    stats::setNames(round(res$results$eta_sq, 3), res$results$scale)
   } else {
     NULL
   }
@@ -128,6 +136,7 @@ truffle_check <- function(.data, id_regex = "^(X\\d+)") {
 
   list(
     cohens_d = cohens_d,
+    eta_sq = eta_sq,
     r = round(res$r, 2),
     alpha = alpha,
     item_histograms = item_histograms

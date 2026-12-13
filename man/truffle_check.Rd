@@ -8,7 +8,7 @@ truffle_check(.data, id_regex = "^(X\\\\d+)")
 }
 \arguments{
 \item{.data}{A data frame of item-level Likert data. If it has a
-\code{condition} column, that column must have exactly two groups.
+\code{condition} column, that column must have two or more groups.
 Optional columns \code{id}, \code{age}, \code{gender} are ignored.}
 
 \item{id_regex}{Regular expression with one capturing group for the scale
@@ -20,7 +20,9 @@ A list with:
 \describe{
 \item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale
 sum score (group 2 minus group 1), or \code{NULL} without a
-\code{condition} column.}
+\code{condition} column or with more than two groups.}
+\item{\code{eta_sq}}{With more than two groups: eta squared per scale
+from a one-way ANOVA; otherwise \code{NULL}.}
 \item{\code{r}}{Correlation matrix among scale sum scores.}
 \item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
 \item{\code{item_histograms}}{A ggplot object with histograms faceted by
@@ -29,7 +31,8 @@ item (and condition).}
 }
 \description{
 Checks a dataset by computing, per scale, the sum-score Cohen's \emph{d}
-between the two groups in \code{condition} (between-groups designs only),
+between the two groups in \code{condition} (or eta squared with more than
+two groups),
 the correlation matrix among scale sum scores, Cronbach's alpha, and
 item-level histograms (by condition where there is one).
 }

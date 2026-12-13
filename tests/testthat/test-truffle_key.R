@@ -4,7 +4,7 @@ test_that("truffle_likert attaches an answer key", {
                       seed = 1)
   key <- truffle_key(d)
   expect_named(key, c("design", "n", "targets", "target_r", "items",
-                      "results", "r", "seed"))
+                      "results", "r", "seed", "latent_means"))
   expect_equal(key$design, "factorial_between2")
   expect_equal(unname(key$n), c(60L, 60L))
   expect_equal(key$targets$scale, c("X1", "X2"))

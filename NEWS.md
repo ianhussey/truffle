@@ -1,3 +1,28 @@
+# truffle 0.4.0
+
+* More study designs in `truffle_likert()`:
+  * unequal group sizes: `n_per_condition` can give one size per condition;
+  * more than two conditions: `condition_names` can name any number. The new
+    `study_design = "factorial_between"` is a synonym of
+    `"factorial_between2"`. By default every condition differs from the
+    first by `approx_d_between_groups`; the new `latent_means` sets each
+    condition's latent mean (a vector, or a scale-by-condition matrix);
+  * `p_null` gives each scale a chance of having no effect;
+  * `scales` uses presets modeled on common questionnaires, listed by the
+    new `truffle_scale_presets()` (PHQ-9, GAD-7, BDI-II, Rosenberg
+    self-esteem, PSS-10, SWLS, BFI extraversion): item counts, response
+    options, typical alpha and reverse-keyed item positions, with item
+    columns named after the scale. `n_items` is no longer required when
+    `scales` is given.
+* The answer key gains `latent_means` and, with more than two conditions,
+  reports a one-way ANOVA (F, df1, df2, p, eta squared) per scale.
+* `truffle_check()` accepts more than two conditions and then returns
+  `eta_sq` instead of `cohens_d`.
+* `truffle_demographics()` gains `age_r`, to make age correlate with chosen
+  scales' sum scores. The targets and observed correlations are added to the
+  answer key as `covariates`.
+* Existing calls give the same data for the same seed.
+
 # truffle 0.3.0
 
 * Answer keys. Every dataset from `truffle_likert()` now carries an answer key
