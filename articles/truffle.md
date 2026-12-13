@@ -23,7 +23,6 @@ single-group cross-sectional data.
 library(truffle)
 library(dplyr)
 library(tidyr)
-library(ggplot2)
 library(knitr)
 
 set.seed(42)

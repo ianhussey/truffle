@@ -1,5 +1,13 @@
 # Changelog
 
+## truffle 0.9.10
+
+- `ggplot2` moved from Imports to Suggests: it is only used for the item
+  histograms of
+  [`truffle_check()`](https://ianhussey.github.io/truffle/reference/truffle_check.md),
+  which returns `item_histograms = NULL` (with a message) when `ggplot2`
+  is not installed.
+
 ## truffle 0.9.9
 
 - New

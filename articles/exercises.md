@@ -30,8 +30,8 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "easy",
 ex
 #> <truffle exercise> design: between, difficulty: easy, seed: 2024
 #>   dirty: 103 rows x 20 columns; solution: 100 rows x 20 columns
-#>   for students: /tmp/RtmpB8pvfU/practice/student/data.csv, /tmp/RtmpB8pvfU/practice/student/brief.md, /tmp/RtmpB8pvfU/practice/student/codebook.csv 
-#>   for the instructor: /tmp/RtmpB8pvfU/practice/instructor/solution.csv, /tmp/RtmpB8pvfU/practice/instructor/key.rds, /tmp/RtmpB8pvfU/practice/instructor/exercise.rds 
+#>   for students: /tmp/RtmpaPk3XI/practice/student/data.csv, /tmp/RtmpaPk3XI/practice/student/brief.md, /tmp/RtmpaPk3XI/practice/student/codebook.csv 
+#>   for the instructor: /tmp/RtmpaPk3XI/practice/instructor/solution.csv, /tmp/RtmpaPk3XI/practice/instructor/key.rds, /tmp/RtmpaPk3XI/practice/instructor/exercise.rds 
 #> Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).
 list.files(dir, recursive = TRUE)
 #> [1] "instructor/exercise.rds" "instructor/key.rds"     

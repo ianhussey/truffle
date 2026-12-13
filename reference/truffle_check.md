@@ -50,7 +50,8 @@ A list with:
 
 - `item_histograms`:
 
-  A ggplot object with histograms faceted by item (and condition).
+  A ggplot object with histograms faceted by item (and condition), or
+  `NULL` (with a message) if the ggplot2 package is not installed.
 
 ## Details
 
@@ -87,7 +88,7 @@ out$r
 out$alpha
 #>   X1   X2 
 #> 0.80 0.78 
-out$item_histograms
+if (requireNamespace("ggplot2", quietly = TRUE)) out$item_histograms
 
 
 # Cross-sectional data with custom scale names

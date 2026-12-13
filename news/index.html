@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,11 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.10" id="truffle-0910">truffle 0.9.10<a class="anchor" aria-label="anchor" href="#truffle-0910"></a></h2>
+<ul><li>
+<code>ggplot2</code> moved from Imports to Suggests: it is only used for the item histograms of <code><a href="../reference/truffle_check.html">truffle_check()</a></code>, which returns <code>item_histograms = NULL</code> (with a message) when <code>ggplot2</code> is not installed.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.9" id="truffle-099">truffle 0.9.9<a class="anchor" aria-label="anchor" href="#truffle-099"></a></h2>
 <ul><li>New <code><a href="../reference/truffle_grade_class.html">truffle_grade_class()</a></code> grades a whole class at once: a folder of submissions (or a named list of data frames) against the versions from <code>truffle_exercise(student_ids = )</code>, or the <code>instructor</code> folder that it wrote. It returns one row per student with the shares of correct rows, columns, cells and results, a score from 0 to 100, and a note for missing, duplicated or unreadable submissions. Each student’s full report is kept in its <code>"grades"</code> attribute.</li>

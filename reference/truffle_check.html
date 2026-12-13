@@ -15,7 +15,7 @@ item-level histograms (by condition where there is one)."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,7 +93,8 @@ from a one-way ANOVA; otherwise <code>NULL</code>.</p></dd>
 
 <dt><code>item_histograms</code></dt>
 <dd><p>A ggplot object with histograms faceted by
-item (and condition).</p></dd>
+item (and condition), or <code>NULL</code> (with a message) if the <span class="pkg">ggplot2</span>
+package is not installed.</p></dd>
 
 
 </dl></div>
@@ -129,7 +130,7 @@ reading them from a file), scales are found from the column names with
 <span class="r-in"><span><span class="va">out</span><span class="op">$</span><span class="va">alpha</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   X1   X2 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 0.80 0.78 </span>
-<span class="r-in"><span><span class="va">out</span><span class="op">$</span><span class="va">item_histograms</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="va">out</span><span class="op">$</span><span class="va">item_histograms</span></span></span>
 <span class="r-plt img"><img src="truffle_check-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Cross-sectional data with custom scale names</span></span></span>
