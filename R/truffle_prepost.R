@@ -222,6 +222,7 @@ truffle_prepost <- function(n_per_condition = 100,
     results = res$results,
     r = res$r,
     seed = seed,
+    versions = .truffle_versions(),
     latent_means = mean_mat,
     times = time_names
   )

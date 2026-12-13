@@ -42,7 +42,19 @@
 #'     and observed correlations between age and each scale's sum score.}
 #'   \item{`r`}{The correlation matrix among the sample's sum scores.}
 #'   \item{`seed`}{The seed passed to [truffle_likert()], or `NULL`.}
+#'   \item{`versions`}{The versions of R, truffle and lavaan that generated
+#'     the data (see Reproducibility).}
 #' }
+#'
+#' @section Reproducibility:
+#' The same seed gives the same data with the same versions of truffle and
+#' lavaan. The simulation code of lavaan (used to generate Likert data) can
+#' change between its versions, and new truffle versions may add dirt or
+#' change defaults, so data generated from a seed on another computer can
+#' differ. To grade students' work later, save the exercise or its answer key
+#' (e.g. with [saveRDS()]; [truffle_exercise()] writes `solution/key.rds`)
+#' rather than relying on regenerating it, and compare `versions` with the
+#' installed versions when you do regenerate.
 #'
 #' @seealso [truffle_check()] to recompute the main results from a dataset.
 #' @examples
@@ -67,6 +79,13 @@ truffle_key <- function(.data) {
     )
   }
   key
+}
+
+# Versions that determine what a seed generates
+.truffle_versions <- function() {
+  c(R = as.character(getRversion()),
+    truffle = as.character(utils::packageVersion("truffle")),
+    lavaan = as.character(utils::packageVersion("lavaan")))
 }
 
 # Scale label from an item prefix: "X1_item" -> "X1"

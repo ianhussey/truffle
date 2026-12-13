@@ -88,7 +88,10 @@ key, Cohen's d, the t-test and Cronbach's alpha) with those from the
 solution.
 
 An instructor who regenerates a student's exercise from its seed can grade
-the student's cleaned file in the same way:
+the student's cleaned file in the same way. The same seed gives the same data
+only with the same versions of truffle and lavaan, which the answer key
+records in `versions`, so also keep the files that `truffle_exercise()` writes
+to the `solution` folder (including `key.rds`):
 
 ```{r, eval = FALSE}
 ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",

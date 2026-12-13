@@ -103,7 +103,8 @@ truffle_rt_trials <- function(n_participants = 40,
     outliers = data.frame(row = c(which(fast), which(slow)),
                           type = rep(c("fast", "slow"), c(sum(fast), sum(slow)))),
     results = results,
-    seed = seed
+    seed = seed,
+    versions = .truffle_versions()
   )
   dat
 }

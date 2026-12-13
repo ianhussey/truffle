@@ -1,3 +1,10 @@
+# truffle 0.9.3
+
+* The answer key records the versions of R, truffle and lavaan that
+  generated the data (`versions`). A new "Reproducibility" section in
+  `?truffle_key`, the README and the exercises vignette explain that a seed
+  reproduces the same data only with the same truffle and lavaan versions.
+
 # truffle 0.9.2
 
 * `dirt_colnames()` no longer adds the unit " (ms)" to column names, which

@@ -181,7 +181,7 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
 truffle_grade(cleaned, ex)
 ```
 
-See `vignette("exercises", package = "truffle")` for details. The package contains no worked solutions to exercises, so students can't find and reuse them.
+Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the solution files rather than relying on regenerating an exercise later. See `vignette("exercises", package = "truffle")` for details. The package contains no worked solutions to exercises, so students can't find and reuse them.
 
 ## Installation
 

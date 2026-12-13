@@ -570,7 +570,8 @@ truffle_likert <- function(
     items = items,
     results = res$results,
     r = res$r,
-    seed = seed
+    seed = seed,
+    versions = .truffle_versions()
   )
   if (!is.null(latent_means)) {
     lm <- latent_means
