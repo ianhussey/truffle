@@ -2,7 +2,7 @@
 % Please edit documentation in R/dirt_missingness.R
 \name{dirt_missingness}
 \alias{dirt_missingness}
-\title{Inject Missingness (Clean MCAR or Messy Encodings)}
+\title{Inject Missingness (Clean or Messy Encodings; MCAR, MAR or MNAR)}
 \usage{
 dirt_missingness(
   .data,
@@ -11,7 +11,11 @@ dirt_missingness(
   pool = c(NA, "NA", -99, -999, "", "missing"),
   probs = NULL,
   col_pattern = "^X",
-  seed = NULL
+  seed = NULL,
+  cols = NULL,
+  mechanism = c("MCAR", "MAR", "MNAR"),
+  mar_col = NULL,
+  strength = 2
 )
 }
 \arguments{
@@ -20,49 +24,82 @@ dirt_missingness(
 \item{prop}{Numeric in [0,1]. Proportion of cells to replace
 in each targeted column.}
 
-\item{dirtier}{Logical. If \code{FALSE}, use clean MCAR via
-\code{missMethods::delete_MCAR()}. If \code{TRUE}, inject mixed encodings
-(columns become character). Default \code{TRUE}.}
+\item{dirtier}{Logical. If \code{FALSE}, insert genuine \code{NA}s only. If
+\code{TRUE}, inject mixed encodings (columns become character). Default
+\code{TRUE}.}
 
-\item{pool}{Vector of replacement tokens used when \code{dirtier = TRUE}.
-Defaults to \code{c(NA, "NA", -99, -999, "", "missing")}.}
+\item{pool}{Replacement tokens used when \code{dirtier = TRUE}. Either a
+vector used for every column (default
+\code{c(NA, "NA", -99, -999, "", "missing")}), or a named list giving
+different tokens per column, e.g.
+\code{list(age = c("prefer not to say", ""), .default = c(-99, NA))}.
+List elements are matched by column name; \code{.default} is used for
+the remaining columns (if absent, the default vector is used).}
 
 \item{probs}{Optional numeric vector of the same length as \code{pool}
-giving replacement probabilities (will be renormalized). If \code{NULL},
-uses equal probabilities.}
+giving replacement probabilities (renormalized). Only used when
+\code{pool} is a vector. If \code{NULL}, uses equal probabilities.}
 
 \item{col_pattern}{Regular expression for selecting columns to modify
-(default \code{"^X"} = columns whose names start with \code{"X"}).}
+(default \code{"^X"} = columns whose names start with \code{"X"}).
+Ignored when \code{cols} is given.}
 
 \item{seed}{Optional integer seed for reproducibility.}
+
+\item{cols}{Optional character vector of column names to modify. Overrides
+\code{col_pattern}.}
+
+\item{mechanism}{One of \code{"MCAR"} (default), \code{"MAR"} or
+\code{"MNAR"}.}
+
+\item{mar_col}{For \code{mechanism = "MAR"}: name of the column that
+missingness depends on.}
+
+\item{strength}{For MAR and MNAR: how strongly missingness depends on the
+ranked values. The highest-ranked row is \code{exp(strength)} times as
+likely to be missing as the lowest. Default 2 (about 7 times).}
 }
 \value{
 A modified data frame:
 \itemize{
-\item If \code{dirtier = FALSE}: same column types as input; MCAR \code{NA}s inserted.
+\item If \code{dirtier = FALSE}: same column types as input; \code{NA}s inserted.
 \item If \code{dirtier = TRUE}: targeted columns are coerced to \emph{character} and
 contain a mix of encodings (e.g., \code{NA}, \code{"NA"}, \code{-99}, etc.).
 }
 }
 \description{
-Introduce missingness into columns (default: those whose names begin with \code{"X"}).
+Introduce missingness into columns (default: those whose names begin with
+\code{"X"}; see \code{cols} and \code{col_pattern}).
 Two modes are supported:
 \itemize{
-\item \strong{Clean MCAR} (\code{dirtier = FALSE}): uses
-\code{missMethods::delete_MCAR()} to replace a proportion of cells with
-genuine \code{NA} values (no type changes).
+\item \strong{Clean} (\code{dirtier = FALSE}): replaces a proportion of
+cells with genuine \code{NA} values (no type changes).
 \item \strong{Messy encodings} (\code{dirtier = TRUE}): replaces a proportion
 of cells with a mixture of encodings (e.g., \code{NA}, \code{"NA"}, \code{-99},
 \code{-999}, empty strings, \code{"missing"}). Targeted columns are coerced
-to \emph{character} to accommodate mixed types—useful for teaching data
+to \emph{character} to accommodate mixed types, which is useful for teaching data
 cleaning.
 }
 }
 \details{
-When \code{dirtier = TRUE}, approximately \code{round(prop * n)}
-cells per targeted column are replaced (where \code{n} is that column's length).
-The selection is independent across columns. Coercion to character preserves
-\code{NA} as \code{NA_character_} while other tokens are inserted as strings.
+Three missingness mechanisms are available via \code{mechanism}:
+\itemize{
+\item \strong{MCAR} (default): every cell is equally likely to be missing.
+\item \strong{MAR}: missingness depends on another observed column,
+\code{mar_col} (e.g., older participants or one condition skip more
+items). Rows with higher values of \code{mar_col} (or later factor
+levels) are more likely to be missing.
+\item \strong{MNAR}: missingness depends on the missing value itself:
+higher values are more likely to be skipped, so ignoring it biases
+means downward.
+}
+
+\code{round(prop * n)} cells per targeted column are replaced (where
+\code{n} is the number of rows), chosen independently across columns.
+For MNAR, only non-missing cells can be chosen. With \code{dirtier = FALSE}
+and \code{mechanism = "MCAR"}, \code{missMethods::delete_MCAR()} is used,
+as in earlier versions. Coercion to character preserves \code{NA} as
+\code{NA_character_} while other tokens are inserted as strings.
 }
 \examples{
 set.seed(1)
@@ -79,7 +116,20 @@ messy <- dirt_missingness(df, prop = 0.2, dirtier = TRUE,
                           pool = c(NA, "NA", -99, ""),  # customize as needed
                           seed = 42)
 
+# Different codes in items and demographics
+df$age <- c(23, 31, 45, 19, 27, 38)
+dirt_missingness(df, prop = 0.3, cols = c("X1", "X2", "age"),
+                 pool = list(age = c("prefer not to say", ""),
+                             .default = c(-99, NA)),
+                 seed = 1)
+
+# Missing not at random: high scores are skipped more often
+dat <- data.frame(X1 = rep(1:7, 30))
+out <- dirt_missingness(dat, prop = 0.3, dirtier = FALSE,
+                        mechanism = "MNAR", seed = 1)
+c(true_mean = mean(dat$X1), observed_mean = mean(out$X1, na.rm = TRUE))
+
 }
 \seealso{
-\code{\link[missMethods]{delete_MCAR}}, \code{\link[tidyselect]{starts_with}}
+\code{\link[missMethods]{delete_MCAR}}
 }

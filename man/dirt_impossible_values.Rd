@@ -4,26 +4,56 @@
 \alias{dirt_impossible_values}
 \title{Add Impossible Values to Data}
 \usage{
-dirt_impossible_values(.data, prop = 0.03, replacement_value = 99L)
+dirt_impossible_values(
+  .data,
+  prop = 0.03,
+  replacement_value = 99L,
+  cols = NULL,
+  col_pattern = "^X",
+  n_levels = NULL,
+  seed = NULL
+)
 }
 \arguments{
-\item{.data}{A data frame. Assumed to contain integer columns, some of which
-start with \code{"X"}.}
+\item{.data}{A data frame.}
 
-\item{prop}{A numeric value between 0 and 1 giving the proportion of values
-to replace (default: 0.05).}
+\item{prop}{Numeric in \eqn{[0,1]}. Probability that each cell is replaced
+(default: 0.03).}
 
-\item{replacement_value}{An integer to insert as the impossible value (default: 99).}
+\item{replacement_value}{A value, or a vector of values to sample from
+(default: 99). Ignored when \code{n_levels} is given.}
+
+\item{cols}{Optional character vector of columns to modify. If \code{NULL}
+(default), columns matching \code{col_pattern} are used.}
+
+\item{col_pattern}{Regular expression selecting columns when \code{cols} is
+\code{NULL} (default \code{"^X"}, columns whose names start with \code{"X"}).}
+
+\item{n_levels}{Optional number of response options: a single number for
+all columns, or a vector named by column. When given, replacement values
+are drawn from \code{0}, \code{n_levels + 1} and \code{n_levels * 11} for each column.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
-A modified data frame where a random proportion of values in
-columns beginning with \code{"X"} have been replaced with \code{replacement_value}.
+\code{.data} with a random proportion of values in the selected columns
+replaced by impossible values.
 }
 \description{
-This function replaces a proportion of entries in integer columns
-whose names begin with \code{"X"} with a specified impossible value.
-This can be used to simulate data entry errors or invalid responses
-in teaching datasets.
+Replaces a proportion of entries in item columns with values outside the
+response scale, to simulate data-entry errors or invalid responses.
+}
+\details{
+The replacement values can be:
+\itemize{
+\item a single value for every column (\code{replacement_value = 99});
+\item a pool of values sampled per cell (\code{replacement_value = c(0, 8, 99)});
+\item derived from each column's number of response options
+(\code{n_levels}): \code{0} (below the scale), \code{n_levels + 1} (just above it) and
+a doubled key press (\code{77} on a 7-point scale). Values just outside the
+range look plausible and are easy to miss, so they shift means if not
+cleaned.
+}
 }
 \examples{
 set.seed(123)
@@ -34,4 +64,9 @@ df <- data.frame(
 )
 dirt_impossible_values(df, prop = 0.2, replacement_value = 99)
 
+# A pool of values, and values derived from the scale length
+dirt_impossible_values(df, prop = 0.3, replacement_value = c(0, 6, 99), seed = 1)
+dirt_impossible_values(df, prop = 0.3, n_levels = 5, seed = 1)
+dirt_impossible_values(df, prop = 0.3, cols = "X2",
+                       n_levels = c(X2 = 5), seed = 1)
 }

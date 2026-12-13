@@ -2,37 +2,61 @@
 % Please edit documentation in R/dirt_untidy.R
 \name{dirt_untidy}
 \alias{dirt_untidy}
-\title{Add an untidy column to a data frame}
+\title{Make Data Untidy by Merging Variables into One Column}
 \usage{
-dirt_untidy(.data, col = "block_trial")
+dirt_untidy(
+  .data,
+  col = NULL,
+  cols = NULL,
+  sep = "/",
+  remove = TRUE,
+  seed = NULL
+)
 }
 \arguments{
 \item{.data}{A data frame.}
 
-\item{col}{A string giving the name of the new column (default: \code{"block_trial"}).}
+\item{col}{Name of the new column. When merging, defaults to the merged
+column names joined by \code{"_"} (e.g., \code{"age_gender"}); otherwise
+\code{"block_trial"}.}
+
+\item{cols}{Optional character vector of two or more existing columns to
+merge.}
+
+\item{sep}{Separator placed between the merged values. Default \code{"/"}.}
+
+\item{remove}{Logical. Remove the merged columns? Default \code{TRUE}.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
-A data frame equal to \code{.data} but with an additional column named \code{col}.
+A data frame. When merging, the new character column takes the
+place of the first merged column; missing values are written as \code{"NA"}.
+Otherwise the block/trial column is added at the end.
 }
 \description{
-This helper function adds a new column (by default called \code{"block_trial"})
-that combines a randomly sampled block number and a sequential trial number.
-The resulting column is a character vector in the format
-\code{"block<block>_trial<trial>"} (e.g., \code{"block3_trial005"}), which breaks Tidy Data
-principles.
+Breaks Tidy Data principles by storing more than one variable in a single
+column, so students have to separate them (e.g., with
+\code{tidyr::separate_wider_delim()}).
 }
 \details{
+There are two modes:
 \itemize{
-\item Block numbers are sampled uniformly from 1 to 6, with one block number
-assigned to the entire data frame.
-\item Trial numbers are based on the row order of \code{dat} and zero-padded to 3 digits.
-\item The function uses \code{dplyr::mutate()} and non-standard evaluation (NSE)
-to create the column.
+\item \strong{Merge existing columns} (\code{cols} given): two or more existing
+columns, such as \code{age} and \code{gender}, are combined into one column
+(e.g., \code{"24/female"}) and the originals are removed. Because these are
+variables the analysis needs, the column has to be separated again.
+\item \strong{Add a block/trial column} (\code{cols = NULL}, the default): a
+new column \code{col} is added that combines a block number and a
+zero-padded trial number, e.g. \code{"block3_trial005"}.
 }
 }
 \examples{
 dat <- data.frame(id = 1:5)
 dirt_untidy(dat)
-dirt_untidy(dat, col = "trial_id")
 
+# Merge variables the analysis needs
+dat <- truffle_demographics(data.frame(id = 1:5, condition = "control"))
+dirt_untidy(dat, cols = c("age", "gender"))
+dirt_untidy(dat, cols = c("condition", "gender"), sep = "-", col = "group")
 }

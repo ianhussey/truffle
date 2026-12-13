@@ -37,3 +37,7 @@ writeLines(messy, path)
 read.csv(path, skip = 2)
 unlink(path)
 }
+\seealso{
+\code{\link[=write_dirty]{write_dirty()}} to write these lines, or a data frame, with footers,
+other delimiters, encodings and line endings.
+}

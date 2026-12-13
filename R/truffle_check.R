@@ -96,7 +96,7 @@ truffle_check <- function(.data) {
   # 4) Item histograms by condition
   item_histograms <- .data |>
     tidyr::pivot_longer(
-      cols = starts_with("X"),
+      cols = tidyselect::starts_with("X"),
       names_to = "item",
       values_to = "score"
     ) |>

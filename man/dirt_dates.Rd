@@ -11,7 +11,10 @@ dirt_dates(
   end = "2025-12-31",
   p_na = 0.02,
   seed = NULL,
-  probs = NULL
+  probs = NULL,
+  p_outside = 0,
+  p_ambiguous = 0,
+  p_tz_shift = 0
 )
 }
 \arguments{
@@ -28,9 +31,25 @@ dirt_dates(
 
 \item{probs}{Optional named probabilities for formats. Names must be from:
 \code{c("iso","ymd_slash","dmy_slash","mdy_slash","dmy_dot","mon_d_yyyy","d_mon_yyyy","iso_datetime")}.}
+
+\item{p_outside}{Proportion of non-empty dates moved outside the
+data-collection window (up to a year before \code{start} or after \code{end}), so
+students must check dates against the study period. Default 0.}
+
+\item{p_ambiguous}{Proportion of non-empty dates rewritten as day/month or
+month/day with a day of 12 or less (e.g., \code{"03/04/2024"}), whose order
+cannot be read from the value alone. Default 0.}
+
+\item{p_tz_shift}{Proportion of non-empty dates rewritten as date-times
+shortly before or after midnight with a UTC offset, so that the date
+changes when converted to UTC (e.g., \code{"2024-03-04T23:30:00-05:00"}).
+Default 0.}
 }
 \value{
-A data frame equal to \code{.data} with the new messy date column appended.
+A data frame equal to \code{.data} with the new messy date column
+appended. The attribute \code{"true_dates"} holds the intended dates as a
+\code{Date} vector (\code{NA} where the entry is empty), so cleaned dates can be
+checked.
 }
 \description{
 Appends a column of mixed-format dates/times to a data frame, suitable for
@@ -42,4 +61,9 @@ dirt_dates(dat, col = "date", seed = 42)
 
 # bare column names also work
 dirt_dates(dat, date_of_testing, seed = 42)
+# dates outside the study period, ambiguous day/month order, timezones
+out <- dirt_dates(dat, p_outside = 0.2, p_ambiguous = 0.3, p_tz_shift = 0.2,
+                  seed = 1)
+out
+attr(out, "true_dates")
 }

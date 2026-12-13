@@ -2,28 +2,65 @@
 % Please edit documentation in R/dirt_numbers.R
 \name{dirt_numbers}
 \alias{dirt_numbers}
-\title{Format numeric columns with thousands separators and optional unit suffix}
+\title{Format Numeric Columns as Messy Text}
 \usage{
-dirt_numbers(.data, cols, big_mark = ",", decimal_mark = ".", unit = " ms")
+dirt_numbers(
+  .data,
+  cols,
+  big_mark = ",",
+  decimal_mark = ".",
+  unit = " ms",
+  p_mixed = 0,
+  p_approx = 0,
+  p_range = 0,
+  alt_units = NULL,
+  seed = NULL
+)
 }
 \arguments{
 \item{.data}{A data frame.}
 
-\item{cols}{Columns to format (tidyselect). Can be a single column name or a vector.}
+\item{cols}{Character vector of numeric columns to format.}
 
-\item{big_mark}{Character used as thousands separator (default: ",").}
+\item{big_mark}{Thousands separator (default \code{","}).}
 
-\item{decimal_mark}{Character used for decimal mark (default: ".").}
+\item{decimal_mark}{Decimal mark (default \code{"."}), used for values in
+seconds.}
 
-\item{unit}{Character suffix to append (default: " ms").}
+\item{unit}{Suffix to append (default \code{" ms"}).}
+
+\item{p_mixed}{Proportion of entries per column written in a different
+format. Default 0.}
+
+\item{p_approx}{Proportion of entries per column written as approximate
+values. Default 0.}
+
+\item{p_range}{Proportion of entries per column written as a range around
+the value. Default 0.}
+
+\item{alt_units}{Character vector of other spellings of the unit, used for
+mixed formats. If \code{NULL} (default), spellings are chosen for \code{"ms"} and
+\code{"s"}, and otherwise the unit without its leading space is used.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
 A data frame with the specified columns converted to character.
 }
 \description{
-Takes one or more numeric columns (e.g., reaction times in milliseconds)
-and converts them to character with thousands separators and optional units
-(e.g., "1,234 ms").
+Converts numeric columns (e.g., reaction times in milliseconds) to
+character, with thousands separators and a unit (e.g., \code{"1,234 ms"}).
+Optionally, some entries are written differently from the rest, as happens
+when values are typed by hand:
+\itemize{
+\item \strong{mixed formats} (\code{p_mixed}): no thousands separator, a space
+as separator, a different spelling of the unit, no unit, or, for
+milliseconds, the value in seconds (\code{"1.23 s"});
+\item \strong{approximate values} (\code{p_approx}): \code{"approx 1200"},
+\code{"~1200"}, \code{"c. 1200"}, \code{"1200?"};
+\item \strong{ranges} (\code{p_range}): \code{"1200-1300"}, \code{"1200 to 1300"}.
+}
+\code{NA} stays \code{NA}.
 }
 \examples{
 dat <- data.frame(id = 1:3, rt = c(512, 1234, 23456))
@@ -31,4 +68,9 @@ dirt_numbers(dat, cols = "rt")
 
 # European-style separators and a different unit
 dirt_numbers(dat, cols = "rt", big_mark = ".", unit = "ms")
+
+# Hand-typed values: mixed formats, approximations and ranges
+dat <- data.frame(id = 1:12, rt = round(stats::rlnorm(12, 7, 0.4)))
+dirt_numbers(dat, cols = "rt", p_mixed = 0.3, p_approx = 0.1,
+             p_range = 0.1, seed = 1)
 }

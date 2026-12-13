@@ -9,6 +9,8 @@
 #'
 #' @return A character vector that can be written to disk with `readr::write_lines()`
 #'   or a similar function. Each header row is one line of text, followed by the CSV data.
+#' @seealso [write_dirty()] to write these lines, or a data frame, with footers,
+#'   other delimiters, encodings and line endings.
 #' @importFrom readr read_lines write_csv
 #' @export
 #'

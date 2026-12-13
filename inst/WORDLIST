@@ -1,6 +1,7 @@
 2x2
 APA
 BDI
+BOM
 CMD
 Cronbach
 Cronbach's
@@ -10,6 +11,7 @@ Lifecycle
 Likert
 MADRS
 MCAR
+MNAR
 NSE
 ORCID
 RCT
@@ -17,9 +19,11 @@ README
 RTs
 X1
 between2
+codebook
 crosssectional
 ctrl
 declaredesign
+deduplicate
 deduplication
 disattenuation
 doi
