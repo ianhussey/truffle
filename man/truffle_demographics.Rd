@@ -8,7 +8,8 @@ truffle_demographics(
   .data,
   gender_probs = c(male = 0.29, female = 0.68, nonbinary = 0.03),
   age_min = 18L,
-  age_max = 45L
+  age_max = 45L,
+  age_r = NULL
 )
 }
 \arguments{
@@ -19,7 +20,17 @@ truffle_demographics(
 categories (e.g., \code{c(male = 0.30, female = 0.70)} or
 \code{c(male = .29, female = .68, nonbinary = .03)}). Will be normalized to sum to 1.}
 
-\item{age_min, age_max}{Integer bounds for the uniform age draw (default 18–45).}
+\item{age_min, age_max}{Integer bounds for the uniform age draw (default 18 to 45).}
+
+\item{age_r}{Optional named numeric vector of target correlations between
+age and scale sum scores, named by scale label (e.g., \code{c(X1 = .3)}), so
+that age is a meaningful covariate. Ages keep their uniform
+distribution and are assigned to participants so that the correlation is
+approximately the target (exact in expectation for one scale; with
+several scales the targets are combined assuming the scales are
+uncorrelated). Scales are found from the answer key added by
+\code{\link[=truffle_likert]{truffle_likert()}}, or else from item names like \code{X1_item1}. The target
+and observed correlations are added to the answer key as \code{covariates}.}
 }
 \value{
 A data frame containing all original columns of \code{.data}, plus two new
@@ -41,5 +52,10 @@ uniformly from \code{age_min} to \code{age_max}. Genders are sampled from the na
 set.seed(123)
 df <- data.frame(id = 1:5)
 truffle_demographics(df, gender_probs = c(male = .4, female = .6))
+
+# Age as a covariate that correlates with the outcome
+dat <- truffle_likert(n_per_condition = 100, n_items = 5, seed = 1) |>
+  truffle_demographics(age_r = c(X1 = .4))
+truffle_key(dat)$covariates
 
 }

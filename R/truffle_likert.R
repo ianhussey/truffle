@@ -1,33 +1,55 @@
-#' Generate Likert-Scale Data for Two-Group or Single-Group (Cross-Sectional) Designs
+#' Generate Likert-Scale Data for Between-Groups or Cross-Sectional Designs
 #'
 #' Simulate item-level Likert data under a multi-factor latent variable model.
 #' Supports:
-#'   (a) two independent groups with latent mean shifts ("factorial_between2"), or
+#'   (a) two or more independent groups with latent mean shifts
+#'       (\code{"factorial_between2"} or its synonym
+#'       \code{"factorial_between"}), with equal or unequal group sizes, or
 #'   (b) a single-group cross-sectional design with specified latent correlations
-#'       ("crosssectional").
+#'       (\code{"crosssectional"}).
 #'
-#' @param study_design Character scalar. One of \code{"factorial_between2"} (default)
-#'   or \code{"crosssectional"}.
-#' @param n_per_condition Integer. For \code{"factorial_between2"}: participants per group.
-#'   For \code{"crosssectional"}: total N.
+#' @param study_design Character scalar. One of \code{"factorial_between2"}
+#'   (default), \code{"factorial_between"} (the same; the name reads better
+#'   for more than two groups) or \code{"crosssectional"}.
+#' @param n_per_condition Integer. For between-groups designs: participants
+#'   per condition, either one number for all conditions or one per
+#'   condition (for unequal group sizes). For \code{"crosssectional"}: total N.
 #' @param factors Character vector (length K). Latent factor names. If \code{NULL},
 #'   defaults to \code{X1_latent}, \code{X2_latent}, ...
 #' @param prefixes Character vector (length K). Item name prefixes per factor.
 #'   If \code{NULL}, defaults to \code{X1_item}, \code{X2_item}, ...
 #' @param alpha Numeric scalar or length-K vector. Target Cronbach's alpha per factor (default 0.70).
-#' @param n_items Integer vector (length K). Number of items per factor (each >= 2).
+#' @param n_items Integer vector (length K). Number of items per factor
+#'   (each >= 2). Required unless \code{scales} is given.
 #' @param n_levels Integer vector (length K). Number of Likert categories (default 7). Either a scalar
 #'   K applied to all latents or a length-K vector.
 #' @param r_among_outcomes Either a single latent correlation in (-1,1) applied to all
 #'   pairs, or a K x K latent correlation matrix (symmetric, unit diagonal).
-#' @param approx_d_between_groups Numeric. Only used for \code{"factorial_between2"}.
-#'   Either a scalar \(d\) applied to all latents or a length-K vector (optionally named).
-#' @param condition_names Character length-2 vector of group labels (default c("control","treatment")).
-#'   Ignored for \code{"crosssectional"}.
+#' @param approx_d_between_groups Numeric. Only used for between-groups designs.
+#'   Either a scalar \(d\) applied to all latents or a length-K vector
+#'   (optionally named): the latent mean of every condition after the first,
+#'   relative to the first. Ignored when \code{latent_means} is given.
+#' @param condition_names Character vector of two or more group labels
+#'   (default \code{c("control", "treatment")}). The first is the reference
+#'   group. Ignored for \code{"crosssectional"}.
 #' @param seed Optional integer seed.
 #' @param lv_var Numeric scalar or length-K vector of latent variances (default 1).
 #' @param x_var Numeric scalar or length-K vector of item variances (default 1).
 #' @param return_continuous Logical. If TRUE, return a list including continuous data and model strings.
+#' @param latent_means Optional latent means per condition, for full control
+#'   with more than two groups: either a vector with one value per condition
+#'   (applied to every scale) or a matrix with one row per scale and one
+#'   column per condition. Latent SDs are 1, so differences are approximate
+#'   Cohen's d values.
+#' @param p_null Probability (0 to 1) that each scale has no difference
+#'   between conditions (its d is set to 0), so that not every exercise
+#'   contains an effect. The key records which scales were affected.
+#'   Default 0.
+#' @param scales Optional character vector of scale presets from
+#'   [truffle_scale_presets()] (e.g., \code{c("PHQ9", "GAD7")}). Presets set
+#'   \code{n_items}, \code{n_levels}, \code{alpha}, item prefixes (e.g.,
+#'   \code{PHQ9_item1}) and reverse-keyed items, unless these arguments are
+#'   given.
 #' @param reverse_items Optional reverse-keyed items. Either a single whole
 #'   number \code{k}, in which case \code{k} randomly chosen items per scale
 #'   are reverse-keyed, or a character vector of item column names (e.g.,
@@ -102,6 +124,17 @@
 #'   seed = 42
 #' )
 #'
+#' # Three conditions with unequal group sizes
+#' dat4 <- truffle_likert(n_items = 5, n_per_condition = c(40, 50, 60),
+#'                        condition_names = c("waitlist", "CBT", "ACT"),
+#'                        latent_means = c(0, 0.6, 0.3), seed = 1)
+#' truffle_key(dat4)$results
+#'
+#' # Scales modeled on real questionnaires
+#' dat5 <- truffle_likert(scales = c("PHQ9", "RSES"), n_per_condition = 50,
+#'                        seed = 1)
+#' truffle_key(dat5)$targets
+#'
 #' # Reverse-keyed items: one per scale
 #' dat3 <- truffle_likert(n_items = c(5, 5), reverse_items = 1, seed = 42)
 #' truffle_key(dat3)$items
@@ -124,10 +157,39 @@ truffle_likert <- function(
   lv_var = 1,
   x_var = 1,
   return_continuous = FALSE,
-  reverse_items = NULL
+  reverse_items = NULL,
+  latent_means = NULL,
+  p_null = 0,
+  scales = NULL
 ) {
   if (!is.null(seed)) {
     set.seed(seed)
+  }
+
+  # --- named scale presets ---
+  if (!is.null(scales)) {
+    presets <- truffle_scale_presets()
+    bad <- setdiff(scales, presets$scale)
+    if (length(bad) > 0) {
+      stop("Unknown `scales`: ", paste(bad, collapse = ", "),
+           ". See truffle_scale_presets().")
+    }
+    ps <- presets[match(scales, presets$scale), , drop = FALSE]
+    if (missing(n_items)) n_items <- ps$n_items
+    if (missing(n_levels)) n_levels <- ps$n_levels
+    if (missing(alpha)) alpha <- ps$alpha
+    if (is.null(prefixes)) prefixes <- paste0(ps$scale, "_item")
+    if (is.null(factors)) factors <- paste0(ps$scale, "_latent")
+    if (is.null(reverse_items)) {
+      reverse_items <- unlist(lapply(seq_len(nrow(ps)), function(i) {
+        idx <- ps$reversed[[i]]
+        if (length(idx) == 0) character(0) else paste0(prefixes[i], idx)
+      }))
+      if (length(reverse_items) == 0) reverse_items <- NULL
+    }
+  }
+  if (missing(n_items)) {
+    stop("`n_items` is required unless `scales` is given.")
   }
 
   K <- length(n_items)
@@ -140,9 +202,11 @@ truffle_likert <- function(
     prefixes <- paste0("X", seq_len(K), "_item")
   }
 
-  if (!study_design %in% c("factorial_between2", "crosssectional")) {
+  if (!study_design %in% c("factorial_between2", "factorial_between",
+                           "crosssectional")) {
     stop(
-      "study_design must be one of c('factorial_between2','crosssectional')."
+      "study_design must be one of c('factorial_between2', ",
+      "'factorial_between', 'crosssectional')."
     )
   }
 
@@ -211,7 +275,22 @@ truffle_likert <- function(
   # -------------------------------
   # Case 1: Two-group factorial
   # -------------------------------
-  if (study_design == "factorial_between2") {
+  if (study_design %in% c("factorial_between2", "factorial_between")) {
+    k_groups <- length(condition_names)
+    if (k_groups < 2L || anyDuplicated(condition_names)) {
+      stop("`condition_names` must hold two or more distinct names.")
+    }
+    if (length(n_per_condition) == 1L) {
+      n_vec <- rep(as.integer(n_per_condition), k_groups)
+    } else if (length(n_per_condition) == k_groups) {
+      n_vec <- as.integer(n_per_condition)
+    } else {
+      stop("`n_per_condition` must be a single number or one per condition.")
+    }
+    if (any(n_vec < 2L)) {
+      stop("Every condition needs at least 2 participants.")
+    }
+
     # d handling
     if (
       !is.numeric(approx_d_between_groups) ||
@@ -243,42 +322,58 @@ truffle_likert <- function(
       }
     }
 
-    # latent means: control = 0; treatment = per-factor d
-    means_ctrl <- paste0(factors, " ~ 0*1", collapse = "\n")
-    means_treat <- paste0(factors, " ~ ", d_vec, "*1", collapse = "\n")
-
-    mod_ctrl <- paste(mod, means_ctrl, sep = "\n")
-    mod_treat <- paste(mod, means_treat, sep = "\n")
-
-    # simulate continuous
-    dat_ctrl_cont <- lavaan::simulateData(
-      mod_ctrl,
-      sample.nobs = n_per_condition
-    )
-    dat_treat_cont <- lavaan::simulateData(
-      mod_treat,
-      sample.nobs = n_per_condition
-    )
-    dat_ctrl_cont$condition <- "control"
-    dat_treat_cont$condition <- "treatment"
-
-    # item columns
-    item_cols_ctrl <- grep(pref_regex, names(dat_ctrl_cont), value = TRUE)
-    item_cols_treat <- grep(pref_regex, names(dat_treat_cont), value = TRUE)
-    if (!identical(sort(item_cols_ctrl), sort(item_cols_treat))) {
-      stop("Item columns differ across conditions; check prefixes or model.")
+    # null effects: some scales get no difference
+    if (!is.numeric(p_null) || length(p_null) != 1L || p_null < 0 || p_null > 1) {
+      stop("`p_null` must be a single number in [0, 1].")
     }
-    # blocks in the canonical factor/prefix order
-    blocks <- .split_cols_by_prefix(item_cols_ctrl, prefixes)
+    if (p_null > 0) {
+      d_vec[stats::runif(K) < p_null] <- 0
+    }
 
-    # discretize by blocks with per-factor levels
-    dat_ctrl_lik <- .discretize_by_blocks(dat_ctrl_cont, blocks, n_levels_vec)
-    dat_treat_lik <- .discretize_by_blocks(dat_treat_cont, blocks, n_levels_vec)
+    # latent means: factors x conditions
+    if (is.null(latent_means)) {
+      mean_mat <- cbind(0, matrix(rep(d_vec, k_groups - 1L), nrow = K))
+    } else if (is.matrix(latent_means)) {
+      if (!identical(dim(latent_means), c(K, k_groups))) {
+        stop("A matrix `latent_means` must have one row per scale and one ",
+             "column per condition (", K, " x ", k_groups, ").")
+      }
+      mean_mat <- latent_means
+    } else {
+      if (length(latent_means) != k_groups || !is.numeric(latent_means)) {
+        stop("`latent_means` must have one value per condition.")
+      }
+      mean_mat <- matrix(rep(latent_means, each = K), nrow = K)
+    }
+    if (any(!is.finite(mean_mat))) {
+      stop("`latent_means` must be finite.")
+    }
+    dimnames(mean_mat) <- list(factors, condition_names)
+    if (!is.null(latent_means) && k_groups == 2L) {
+      d_vec <- stats::setNames(mean_mat[, 2] - mean_mat[, 1], factors)
+    }
 
-    dat_ctrl_lik$condition <- condition_names[1]
-    dat_treat_lik$condition <- condition_names[2]
+    # simulate continuous data per condition, then discretize
+    mods <- vector("list", k_groups)
+    cont <- vector("list", k_groups)
+    for (g in seq_len(k_groups)) {
+      means_g <- paste0(factors, " ~ ", mean_mat[, g], "*1", collapse = "\n")
+      mods[[g]] <- paste(mod, means_g, sep = "\n")
+      cont[[g]] <- lavaan::simulateData(mods[[g]], sample.nobs = n_vec[g])
+      cont[[g]]$condition <- condition_names[g]
+    }
+    names(mods) <- names(cont) <- condition_names
 
-    dat_lik <- dplyr::bind_rows(dat_ctrl_lik, dat_treat_lik) |>
+    item_cols <- grep(pref_regex, names(cont[[1]]), value = TRUE)
+    blocks <- .split_cols_by_prefix(item_cols, prefixes)
+
+    liks <- lapply(seq_len(k_groups), function(g) {
+      lik <- .discretize_by_blocks(cont[[g]], blocks, n_levels_vec)
+      lik$condition <- condition_names[g]
+      lik
+    })
+
+    dat_lik <- dplyr::bind_rows(liks) |>
       dplyr::mutate(id = dplyr::row_number()) |>
       dplyr::relocate(id, .before = 1) |>
       dplyr::relocate(condition, .after = id)
@@ -292,22 +387,26 @@ truffle_likert <- function(
       n_levels_vec = n_levels_vec,
       alpha = alpha,
       r_among_outcomes = r_among_outcomes,
-      d_vec = d_vec,
+      d_vec = if (k_groups == 2L) d_vec else NULL,
       design = study_design,
-      n = setNames(rep(as.integer(n_per_condition), 2), condition_names),
+      n = setNames(n_vec, condition_names),
       condition_names = condition_names,
       reverse_items = reverse_items,
-      seed = seed
+      seed = seed,
+      latent_means = mean_mat
     )
 
     if (return_continuous) {
       return(list(
         dat_lik = dat_lik,
-        dat_ctrl_cont = dat_ctrl_cont,
-        dat_treat_cont = dat_treat_cont,
+        dat_ctrl_cont = cont[[1]],
+        dat_treat_cont = cont[[2]],
+        dat_cont = cont,
         item_cols = unlist(blocks, use.names = FALSE),
-        models = list(base = mod, ctrl = mod_ctrl, treat = mod_treat),
+        models = c(list(base = mod, ctrl = mods[[1]], treat = mods[[2]]),
+                   if (k_groups > 2L) list(by_condition = mods)),
         d_per_factor = d_vec,
+        latent_means = mean_mat,
         n_levels_per_factor = setNames(n_levels_vec, factors)
       ))
     } else {
@@ -369,7 +468,8 @@ truffle_likert <- function(
 # Reverse-key items and attach the answer key
 .finish_truffle <- function(dat_lik, blocks, factors, prefixes, n_items,
                             n_levels_vec, alpha, r_among_outcomes, d_vec,
-                            design, n, condition_names, reverse_items, seed) {
+                            design, n, condition_names, reverse_items, seed,
+                            latent_means = NULL) {
   K <- length(factors)
   labels <- .scale_label(prefixes)
   item_cols <- unlist(blocks, use.names = FALSE)
@@ -449,5 +549,10 @@ truffle_likert <- function(
     r = res$r,
     seed = seed
   )
+  if (!is.null(latent_means)) {
+    lm <- latent_means
+    rownames(lm) <- labels
+    attr(dat_lik, "truffle_key")$latent_means <- lm
+  }
   dat_lik
 }

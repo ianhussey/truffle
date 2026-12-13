@@ -1,6 +1,7 @@
 2x2
 APA
 BDI
+BFI
 BOM
 CMD
 Cronbach
@@ -14,9 +15,13 @@ MCAR
 MNAR
 NSE
 ORCID
+PHQ
+PSS
 RCT
 README
 RTs
+SDs
+SWLS
 X1
 between2
 codebook
@@ -26,9 +31,12 @@ declaredesign
 deduplicate
 deduplication
 df
+df1
+df2
 disattenuation
 doi
 dplyr
+extraversion
 fabricatr
 faux
 ggplot

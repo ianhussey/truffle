@@ -33,9 +33,9 @@ messy, given impossible values, or given missingness, to create data-processing
 challenges.
 
 The package is intentionally narrow: it is designed for a specific teaching use
-case and is not (yet) highly flexible. Currently the `truffle_` functions
-generate a single design: a between-groups experiment with equal group sizes,
-plus a single-group cross-sectional variant.
+case. The `truffle_` functions generate between-groups experiments (two or
+more conditions, equal or unequal group sizes) and single-group
+cross-sectional data.
 
 ```{r setup}
 library(truffle)
@@ -405,4 +405,66 @@ dat_cs |>
   cor() |>
   round(2) |>
   kable()
+```
+
+## More than two conditions and unequal group sizes
+
+`condition_names` can name any number of conditions, and `n_per_condition` can
+give a different size for each. By default every condition after the first
+differs from it by `approx_d_between_groups`; `latent_means` sets each
+condition's latent mean directly. With more than two conditions, the answer
+key reports a one-way ANOVA instead of a *t*-test.
+
+```{r}
+dat_k <- truffle_likert(n_items = 6,
+                        n_per_condition = c(60, 45, 45),
+                        condition_names = c("waitlist", "CBT", "ACT"),
+                        latent_means = c(0, 0.6, 0.3),
+                        seed = 42)
+
+truffle_key(dat_k)$results |>
+  kable(digits = 2)
+```
+
+## Questionnaire-like scales
+
+`scales` takes presets modeled on common questionnaires: the same number of
+items and response options, a typical alpha, and the same reverse-keyed item
+positions. Item columns are named after the scale (e.g., `RSES_item2`). No item
+wording is included.
+
+```{r}
+truffle_scale_presets()[, 1:5] |>
+  kable()
+
+dat_q <- truffle_likert(scales = c("PHQ9", "RSES"),
+                        n_per_condition = 80,
+                        approx_d_between_groups = c(-0.4, 0.3),
+                        seed = 42)
+
+truffle_key(dat_q)$items |>
+  filter(reversed) |>
+  kable()
+```
+
+## Covariates and null effects
+
+`truffle_demographics(age_r = ...)` assigns ages so that age correlates with a
+scale's sum score, giving students a covariate to adjust for. `p_null` in
+`truffle_likert()` gives each scale a chance of having no effect at all, so
+students cannot assume there is always something to find. Both are recorded in
+the answer key.
+
+```{r}
+dat_cov <- truffle_likert(n_items = c(5, 5),
+                          n_per_condition = 100,
+                          p_null = 0.5,
+                          seed = 1) |>
+  truffle_demographics(age_r = c(X1 = 0.3))
+
+truffle_key(dat_cov)$targets |>
+  kable()
+
+truffle_key(dat_cov)$covariates |>
+  kable(digits = 2)
 ```

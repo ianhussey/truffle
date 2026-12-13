@@ -1,6 +1,6 @@
 Package: truffle
 Title: Messy Data with Known Effects for Teaching Data Wrangling
-Version: 0.3.0
+Version: 0.4.0
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
            role = c("aut", "cre", "cph"),
@@ -19,11 +19,10 @@ Description: Generate datasets with known statistical effects (truffles) that
     numbers with thousands separators and mixed units, out-of-range values,
     disruptive header rows, untidy columns holding more than one variable,
     and files with unusual delimiters and encodings -- to create realistic
-    wrangling exercises for teaching. The package is intentionally narrow:
-    it currently generates a single study design (a between-groups
-    experiment with equal group sizes, plus a single-group cross-sectional
-    variant) and relies on specific column-naming conventions. See Hussey
-    (2026) <doi:10.5281/zenodo.21441764>.
+    wrangling exercises for teaching. Designs are between-groups
+    experiments with two or more conditions and single-group
+    cross-sectional studies. See Hussey (2026)
+    <doi:10.5281/zenodo.21441764>.
 URL: https://github.com/ianhussey/truffle,
     https://doi.org/10.5281/zenodo.21441764
 BugReports: https://github.com/ianhussey/truffle/issues
