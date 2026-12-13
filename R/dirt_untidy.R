@@ -87,5 +87,5 @@ dirt_untidy <- function(
   }
   # put the merged column where the first merged column was
   others <- setdiff(names(out), col)
-  out[append(others, col, after = sum(others %in% before))]
+  .keep_attrs(out[append(others, col, after = sum(others %in% before))], .data)
 }

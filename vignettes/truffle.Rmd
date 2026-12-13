@@ -356,6 +356,40 @@ c(clean = truffle_key(dat_bias)$results$d,
   round(2)
 ```
 
+## More types of dirt
+
+Further `dirt_` functions reproduce problems from real data collection:
+
+- `dirt_categories()`: inconsistent labels in a categorical column (`"control "`, `"CONTROL"`, `"cont"`, typos, synonyms).
+- `dirt_value_labels()`: responses as text labels (`"Somewhat agree"`) that must be recoded in the right order.
+- `dirt_long()`: items in long format, one row per participant and item.
+- `dirt_split()`: demographics in a separate table, with ids written differently (`"P007"`, `" p012"`) and a few participants in only one table.
+- `dirt_free_text()`: a comments column with commas, quotes, line breaks and accented characters.
+- `dirt_pii()`: names, email and IP addresses (all fictional) that must be removed before sharing.
+- `dirt_survey_export()`: metadata columns, preview rows, unfinished responses and two extra header rows, as in survey-platform exports.
+
+```{r}
+dat_types <-
+  truffle_likert(n_per_condition = 20, n_items = 4, n_levels = 5, seed = 42) |>
+  truffle_demographics() |>
+  dirt_categories(prop = .2, seed = 1) |>
+  dirt_value_labels(p_inconsistent = .05, seed = 1)
+
+table(dat_types$condition)
+
+dat_types |>
+  select(id, condition, X1_item1, X1_item2) |>
+  head() |>
+  kable()
+
+parts <- dirt_split(dat_types, seed = 1)
+head(parts$second) |>
+  kable()
+
+dirt_survey_export(dat_types, seed = 1)[1:5, c(1, 3, 4, 6, 9:12)] |>
+  kable()
+```
+
 # Snuffle functions to help find truffles
 
 `snuffle_` functions help the user find truffles (underlying effects) among the

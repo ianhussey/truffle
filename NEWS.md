@@ -1,3 +1,22 @@
+# truffle 0.6.0
+
+* New dirt types:
+  * `dirt_categories()`: inconsistent labels in categorical columns
+    (spaces, case, abbreviations, typos, synonyms);
+  * `dirt_value_labels()`: Likert responses as text labels, with optional
+    inconsistent wording;
+  * `dirt_long()`: item responses in long format;
+  * `dirt_split()`: two tables to join, with differently formatted ids and
+    participants missing from one table;
+  * `dirt_free_text()`: a comments column with commas, quotes, line breaks
+    and accented characters;
+  * `dirt_pii()`: fictional names, email addresses, IP addresses and phone
+    numbers to remove;
+  * `dirt_survey_export()`: survey-platform export format, with metadata
+    columns, preview rows, unfinished responses and extra header rows.
+* `dirt_untidy()` and the new functions keep the answer key attribute when
+  reordering columns.
+
 # truffle 0.5.0
 
 * Dirt that changes the answer:
