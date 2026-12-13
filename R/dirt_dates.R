@@ -12,13 +12,13 @@
 #' @param probs Optional named probabilities for formats. Names must be from:
 #'   \code{c("iso","ymd_slash","dmy_slash","mdy_slash","dmy_dot","mon_d_yyyy","d_mon_yyyy","iso_datetime")}.
 #'
-#' @return A data frame equal to \code{dat} with the new messy date column appended.
+#' @return A data frame equal to \code{.data} with the new messy date column appended.
 #' @examples
-#' \dontrun{
-#' dat <- generate_data_likert_two_conditions(... )
-#' dat <- dat |>
-#'   dirt_dates(col = "date")     # or dirt_dates(date)
-#' }
+#' dat <- data.frame(id = 1:10)
+#' dirt_dates(dat, col = "date", seed = 42)
+#'
+#' # bare column names also work
+#' dirt_dates(dat, date_of_testing, seed = 42)
 #' @export
 #' @importFrom dplyr mutate
 #' @importFrom rlang ensym :=

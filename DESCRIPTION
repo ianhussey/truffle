@@ -1,24 +1,28 @@
 Package: truffle
-Title: Create Datasets with Known Effects Hidden in Messy Data for Teaching Data Wrangling
-Version: 0.1.7
+Title: Messy Data with Known Effects for Teaching Data Wrangling
+Version: 0.1.8
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
-           role = c("aut", "cre"),
+           role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559"))
 Description: Generate datasets with known statistical effects (truffles) that
     students must rediscover, then bury them in realistic data-processing
     challenges (dirt) that must be cleaned first. Generated data contain
     demographics and item-level Likert responses, with known differences in
     sum-score means between conditions, known correlations between outcomes,
-    and known 'Cronbach's' alpha per scale. Data can be made messy in many
-    ways -- non-syntactic column names, duplicate rows, irregular missingness
-    codes, mixed date formats, misspelled demographics, numbers with thousands
-    separators and units, out-of-range values, disruptive header rows, and
-    untidy columns holding more than one variable -- to create realistic
-    wrangling exercises for teaching. The package is intentionally narrow: it
-    currently generates a single study design (a between-groups experiment with
-    equal group sizes) and relies on specific column-naming conventions.
-URL: https://doi.org/10.5281/zenodo.21441764
+    and known Cronbach's alpha per scale. Item-level data are simulated from
+    latent variable models with 'lavaan' and discretized with 'latent2likert'.
+    Data can be made messy in many ways -- non-syntactic column names,
+    duplicate rows, irregular missingness codes, mixed date formats,
+    misspelled demographics, numbers with thousands separators and units,
+    out-of-range values, disruptive header rows, and untidy columns holding
+    more than one variable -- to create realistic wrangling exercises for
+    teaching. The package is intentionally narrow: it currently generates a
+    single study design (a between-groups experiment with equal group sizes,
+    plus a single-group cross-sectional variant) and relies on specific
+    column-naming conventions. See Hussey (2026) <doi:10.5281/zenodo.21441764>.
+URL: https://github.com/ianhussey/truffle,
+    https://doi.org/10.5281/zenodo.21441764
 BugReports: https://github.com/ianhussey/truffle/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -42,7 +46,6 @@ Imports:
     tidyselect,
     utils
 Suggests:
-    kableExtra,
     knitr,
     rmarkdown,
     spelling,

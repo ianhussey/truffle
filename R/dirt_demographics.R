@@ -28,11 +28,9 @@
 #'   remaining columns of `.data`.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' df <- data.frame(id = 1:5)
 #' dirt_demographics(df)
-#' }
 #'
 #' @export
 #' @importFrom dplyr mutate relocate

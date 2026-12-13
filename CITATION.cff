@@ -1,7 +1,6 @@
 cff-version: 1.2.0
 title: >-
-  truffle: Create datasets with known effects hidden in messy data for teaching
-  data wrangling
+  truffle: Messy data with known effects for teaching data wrangling
 message: >-
   If you use this software, please cite it as below.
 type: software
@@ -24,7 +23,7 @@ keywords:
   - simulated data
   - statistics education
   - R
-version: 0.1.7
+version: 0.1.8
 date-released: "2026-07-19"
 doi: 10.5281/zenodo.21441764
 license: MIT

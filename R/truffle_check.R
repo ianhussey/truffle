@@ -17,12 +17,20 @@
 #' }
 #'
 #' @examples
-#' \dontrun{
+#' dat <- truffle_likert(
+#'   n_items = c(4, 4),
+#'   alpha = .80,
+#'   factors = c("X1_latent", "X2_latent"),
+#'   prefixes = c("X1_item", "X2_item"),
+#'   approx_d_between_groups = 0.5,
+#'   n_per_condition = 50,
+#'   n_levels = 5,
+#'   seed = 1
+#' )
 #' out <- truffle_check(dat)
 #' out$cohens_d
 #' out$r
-#' print(out$item_histograms)
-#' }
+#' out$item_histograms
 #'
 #' @export
 #' @importFrom dplyr select any_of bind_cols

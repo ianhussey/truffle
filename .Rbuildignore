@@ -20,3 +20,5 @@
 ^vignettes/.*\.qmd$
 ^doc$
 ^Meta$
+^CITATION\.cff$
+^man/figures/logo_orig\.png$

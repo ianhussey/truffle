@@ -5,23 +5,33 @@ This is a new submission.
 ## Test environments
 
 - local macOS (aarch64), R 4.5.2 (release)
+- Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran` Status OK (without the PDF
+  manual and remote URL checks)
 - GitHub Actions: macOS, Windows, and Ubuntu (R-devel, release, oldrel-1)
-- win-builder (x86_64-w64-mingw32), R-devel, via `devtools::check_win_devel()`
+- win-builder (Windows), R-devel (2026-12-10 r91053): 1 NOTE (see below)
+- win-builder (Windows), R-release
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note.
 
-The one NOTE is the standard "New submission" flag.
+The one NOTE is from the CRAN incoming feasibility check:
+
+* "New submission".
+* "Possibly misspelled words in DESCRIPTION: Cronbach's, Hussey, Likert". These
+  are spelled correctly: Cronbach's alpha is a standard reliability statistic,
+  Hussey is the author's surname (in the reference), and Likert is a standard
+  type of rating scale.
 
 ## Notes for the reviewer
 
-* The package generates synthetic teaching data with `set.seed()` and writes no
+* The package generates synthetic teaching data. Functions call `set.seed()`
+  only when the user passes a `seed` argument (default `NULL`), and write no
   files outside `tempdir()`. It has no compiled code.
 * The package uses domain terms and author names that a spell-checker does not
   recognise but are spelled correctly and intentional (for example Likert,
   Cronbach, disattenuation, tidyselect). These are recorded in `inst/WORDLIST`
   so `spelling::spell_check_package()` passes with no spelling NOTE.
-* All examples that call the data-generation functions (which depend on
-  `lavaan::simulateData()`) are wrapped in `\dontrun{}` to keep check times
-  short; the same code paths are exercised by the test suite.
+* All examples run (none are wrapped in `\dontrun{}` or `\donttest{}`); the
+  slowest takes about one second. Examples and the vignette write only to
+  `tempdir()` and delete what they write.

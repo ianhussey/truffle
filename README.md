@@ -158,6 +158,12 @@ Possible extensions:
 
 ## Installation
 
+Once it is on CRAN, you can install truffle with:
+
+```r
+install.packages("truffle")
+```
+
 You can install the development version from GitHub with:
 
 ```r
@@ -173,4 +179,4 @@ MIT license
 
 ## Suggested citation
 
-Hussey, I. (2026) *truffle*: Create datasets with known effects hidden in messy data for teaching data wrangling. https://github.com/ianhussey/truffle. doi:[10.5281/zenodo.21441764](https://doi.org/10.5281/zenodo.21441764)
+Hussey, I. (2026) *truffle*: Messy data with known effects for teaching data wrangling. https://github.com/ianhussey/truffle. doi:[10.5281/zenodo.21441764](https://doi.org/10.5281/zenodo.21441764)

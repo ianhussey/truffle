@@ -81,7 +81,6 @@ Supports:
 ("crosssectional").
 }
 \examples{
-\dontrun{
 # Cross-sectional, three factors, scalar r among latents
 dat_cs <- truffle_likert(
   study_design = "crosssectional",
@@ -130,6 +129,5 @@ dat2 <- truffle_likert(
   approx_d_between_groups = c(X2_latent = 0.2, X1_latent = 0.5, X3_latent = 0.1),
   seed = 42
 )
-}
 
 }

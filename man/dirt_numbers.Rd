@@ -25,3 +25,10 @@ Takes one or more numeric columns (e.g., reaction times in milliseconds)
 and converts them to character with thousands separators and optional units
 (e.g., "1,234 ms").
 }
+\examples{
+dat <- data.frame(id = 1:3, rt = c(512, 1234, 23456))
+dirt_numbers(dat, cols = "rt")
+
+# European-style separators and a different unit
+dirt_numbers(dat, cols = "rt", big_mark = ".", unit = "ms")
+}

@@ -26,22 +26,7 @@
 #' are used, preserving mean shifts across groups.
 #'
 #' @return A data frame with discretized Likert-style variables.
-#'
-#' @examples
-#' \dontrun{
-#' library(lavaan)
-#' mod <- "F1 =~ x1 + x2 + x3"
-#' dat <- simulateData(mod, sample.nobs = 100)
-#' likert_dat <- .continuous_to_likert_by_condition(
-#'   dat,
-#'   n_levels = 5,
-#'   ordered = TRUE,
-#'   method = "fixed",
-#'   mu_ref = 0,
-#'   sd_ref = 1
-#' )
-#' head(likert_dat)
-#' }
+#' @keywords internal
 #'
 #' @importFrom stats sd dnorm
 #' @importFrom latent2likert discretize_density

@@ -47,10 +47,8 @@ This function augments a data frame with simulated demographic variables
 It is useful for teaching data cleaning and preprocessing tasks.
 }
 \examples{
-\dontrun{
 set.seed(123)
 df <- data.frame(id = 1:5)
 dirt_demographics(df)
-}
 
 }

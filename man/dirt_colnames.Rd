@@ -35,7 +35,6 @@ Corruptions include partial case changes, inserted spaces/dots, added or
 dropped characters, prefixes/suffixes, occasional duplicates or reserved names.
 }
 \examples{
-\dontrun{
 set.seed(1)
 dat <- data.frame(
   id = 1:3,
@@ -45,5 +44,4 @@ dat <- data.frame(
 )
 bad <- dirt_colnames(dat, prop = 0.6, seed = 123)
 attr(bad, "name_map")
-}
 }

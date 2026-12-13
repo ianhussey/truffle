@@ -38,10 +38,8 @@ uniformly from \code{age_min} to \code{age_max}. Genders are sampled from the na
 \code{gender_probs} according to their probabilities.
 }
 \examples{
-\dontrun{
 set.seed(123)
 df <- data.frame(id = 1:5)
 truffle_demographics(df, gender_probs = c(male = .4, female = .6))
-}
 
 }

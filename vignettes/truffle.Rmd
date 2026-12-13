@@ -186,6 +186,8 @@ readr::read_csv(path, show_col_types = FALSE) |>
 readr::read_csv(path, skip = 2, show_col_types = FALSE) |>
   head(3) |>
   kable()
+
+unlink(path)
 ```
 
 # Snuffle functions to help find truffles
