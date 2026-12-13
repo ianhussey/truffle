@@ -124,3 +124,66 @@ test_that("truffle_grade handles pre-post data", {
   expect_true("d" %in% g$results$statistic)
 })
 
+
+test_that("truffle_exercise makes exercises for every design", {
+  for (des in c("crosssectional", "prepost", "rt")) {
+    for (lv in c("easy", "hard")) {
+      ex <- truffle_exercise(des, n_per_condition = 20, difficulty = lv,
+                             seed = 5)
+      expect_s3_class(ex, "truffle_exercise")
+      expect_equal(ex$design, des)
+      expect_gt(nrow(ex$dirty), nrow(ex$solution) - 1)
+      expect_true(all(ex$codebook$variable %in% names(ex$solution) |
+                        grepl("check", ex$codebook$variable)))
+      g <- truffle_grade(ex$solution, ex)
+      expect_equal(sum(g$cells$wrong), 0)
+      expect_length(g$rows$missing_ids, 0)
+      expect_false(is.null(g$results))
+      expect_true(all(abs(g$results$difference) < 1e-8))
+    }
+  }
+})
+
+test_that("the default between-subjects design is unchanged by `design`", {
+  expect_identical(truffle_exercise(n_per_condition = 20, seed = 3)$dirty,
+                   truffle_exercise("between", n_per_condition = 20,
+                                    seed = 3)$dirty)
+})
+
+test_that("cross-sectional exercises have no conditions and grade correlations", {
+  ex <- truffle_exercise("crosssectional", n_per_condition = 60, seed = 2)
+  expect_false("condition" %in% names(ex$solution))
+  expect_false(any(grepl("condition", ex$brief)))
+  expect_true(any(grepl("correlations", ex$brief)))
+  expect_true(any(grepl("^r_", truffle_grade(ex$solution, ex)$results$statistic)))
+})
+
+test_that("pre-post exercises describe both time points", {
+  ex <- truffle_exercise("prepost", n_per_condition = 20, seed = 2)
+  expect_true(any(grepl("_pre$", names(ex$solution))))
+  expect_true(any(grepl("_post$", names(ex$solution))))
+  expect_true(any(grepl("pre-test", ex$codebook$description)))
+  expect_true(any(grepl("before \\(pre\\)", ex$brief)))
+})
+
+test_that("reaction-time exercises are graded by id and trial", {
+  ex <- truffle_exercise("rt", n_per_condition = 15, difficulty = "hard",
+                         seed = 4)
+  sol <- ex$solution
+  expect_equal(nrow(sol), 15 * 2 * truffle_key(sol)$targets$n_trials)
+  expect_false("age" %in% names(sol))
+  # dirty data: rt as text, duplicated trials, a pilot participant
+  map <- dirt_log(ex$dirty)$name_map
+  dirty <- ex$dirty
+  names(dirty) <- map$old[match(names(dirty), map$new)]
+  expect_type(dirty$rt, "character")
+  g <- truffle_grade(dirty, ex)
+  expect_gt(length(g$rows$duplicated_ids), 0)
+  expect_true(any(grepl("^999/", g$rows$extra_ids)))
+  expect_gt(sum(g$cells$wrong), 0)
+  # a submission missing trials is reported by id/trial
+  g2 <- truffle_grade(sol[-1, ], ex)
+  expect_equal(g2$rows$missing_ids, paste0(sol$id[1], "/", sol$trial[1]))
+  expect_equal(g2$results$statistic,
+               c("n_participants", "effect_ms", "d_z", "t", "p"))
+})

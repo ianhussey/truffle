@@ -8,7 +8,9 @@
 #' key's scales) are from the correct ones.
 #'
 #' Columns are matched by name, so rename them to the intended names first
-#' (see the exercise's codebook). Rows are matched by `id`. Values are
+#' (see the exercise's codebook). Rows are matched by `id`, or by `id` and
+#' `trial` for trial-level data (one row per trial, as from
+#' [truffle_rt_trials()]), where ids are then shown as `"id/trial"`. Values are
 #' compared as numbers when the solution column is numeric (so `"4"` matches
 #' `4`), as dates when it is a date, and otherwise as text ignoring case and
 #' surrounding spaces. A value set to `NA` where the solution has one is
@@ -18,7 +20,9 @@
 #' @param submission The student's cleaned data frame.
 #' @param solution The ideally cleaned data frame, or a list from
 #'   [truffle_exercise()] (its `solution` is used).
-#' @param id Name of the participant id column. Default `"id"`.
+#' @param id Name of the participant id column, or several columns that
+#'   together identify a row. Default `"id"`, with `"trial"` added when the
+#'   solution has several rows per id and a `trial` column.
 #' @param tolerance Numeric tolerance for comparing numbers. Default `1e-6`.
 #'
 #' @return An object of class `"truffle_grade"`: a list with `rows` (counts
@@ -26,8 +30,9 @@
 #'   columns), `cells` (one row per shared column: cells compared, matching,
 #'   set to `NA`, filled where the solution has `NA`, and wrong) and
 #'   `results` (the solution's and the submission's results per scale, when
-#'   the solution has an answer key and the item columns are present). Its
-#'   print method gives a short report.
+#'   the solution has an answer key and the item columns are present; for
+#'   reaction-time data, the effect on correct trials between 150 and 2500
+#'   ms). Its print method gives a short report.
 #' @seealso [truffle_exercise()], [dirt_preset()]
 #' @examples
 #' ex <- truffle_exercise(n_per_condition = 40, difficulty = "easy", seed = 1)
@@ -46,14 +51,23 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
     solution <- solution$solution
   }
   stopifnot(is.data.frame(submission), is.data.frame(solution))
-  if (!id %in% names(solution)) {
-    stop("The solution has no `", id, "` column.")
+  if (identical(id, "id") && "trial" %in% names(solution) &&
+      anyDuplicated(solution$id)) {
+    id <- c("id", "trial")
   }
-  if (!id %in% names(submission)) {
-    stop("The submission has no `", id, "` column to match participants by.")
+  if (!all(id %in% names(solution))) {
+    stop("The solution has no `", paste(setdiff(id, names(solution)), collapse = "`, `"), "` column.")
   }
-  sub_id <- trimws(as.character(submission[[id]]))
-  sol_id <- trimws(as.character(solution[[id]]))
+  if (!all(id %in% names(submission))) {
+    stop("The submission has no `", paste(setdiff(id, names(submission)), collapse = "`, `"),
+         "` column to match rows by.")
+  }
+  row_key <- function(d) {
+    do.call(paste, c(lapply(d[id], function(v) trimws(as.character(v))),
+                     sep = "/"))
+  }
+  sub_id <- row_key(submission)
+  sol_id <- row_key(solution)
 
   rows <- list(
     n_solution = length(sol_id),
@@ -86,6 +100,9 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
   if (!is.null(key) && !is.null(key$items) &&
       all(key$items$item %in% names(submission))) {
     results <- .grade_results(submission, solution, key)
+  } else if (identical(key$design, "rt_trials") &&
+             all(c("id", "condition", "rt", "correct") %in% names(submission))) {
+    results <- .grade_rt_results(submission, solution)
   }
 
   structure(list(rows = rows, columns = columns, cells = cells,
@@ -150,12 +167,45 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
     "condition" %in% names(solution)
   lv <- if (between) names(key$n) else NULL
   cond <- if (between && "condition" %in% names(submission)) "condition" else NULL
-  sol <- .truffle_results(solution, key$items, n_levels,
-                          if (between) "condition" else NULL, lv)$results
-  sub <- .truffle_results(submission, key$items, n_levels, cond,
-                          if (is.null(cond)) NULL else lv)$results
-  .results_side_by_side(sol, sub, c("n", "d", "t", "p", "F", "eta_sq",
-                                    "mean", "sd", "alpha"))
+  sol_all <- .truffle_results(solution, key$items, n_levels,
+                              if (between) "condition" else NULL, lv)
+  sub_all <- .truffle_results(submission, key$items, n_levels, cond,
+                              if (is.null(cond)) NULL else lv)
+  sol <- sol_all$results
+  sub <- sub_all$results
+  # correlations between scales, as r_<other scale>
+  r_cols <- character(0)
+  if (!between && nrow(sol) > 1L) {
+    for (sc in sol$scale) {
+      nm <- paste0("r_", sc)
+      sol[[nm]] <- sol_all$r[sol$scale, sc]
+      sub[[nm]] <- sub_all$r[sub$scale, sc]
+      sol[[nm]][sol$scale == sc] <- NA
+      sub[[nm]][sub$scale == sc] <- NA
+      r_cols <- c(r_cols, nm)
+    }
+  }
+  out <- .results_side_by_side(sol, sub, c("n", "d", "t", "p", "F", "eta_sq",
+                                           "mean", "sd", "alpha", r_cols))
+  out[!is.na(out$solution), , drop = FALSE]
+}
+
+# Reaction-time results: the effect on correct trials between 150 and 2500 ms
+.grade_rt_results <- function(submission, solution) {
+  key <- attr(solution, "truffle_key", exact = TRUE)
+  conds <- sub("^mean_", "", grep("^mean_", names(key$results), value = TRUE))
+  eff <- function(d) {
+    d <- data.frame(id = as.character(d$id),
+                    condition = tolower(trimws(as.character(d$condition))),
+                    rt = suppressWarnings(as.numeric(as.character(d$rt))),
+                    correct = suppressWarnings(as.numeric(as.character(d$correct))))
+    keep <- !is.na(d$rt) & d$correct %in% 1 & d$rt >= 150 & d$rt <= 2500
+    out <- .rt_effect(d[keep, , drop = FALSE], conds, "rt")
+    names(out)[names(out) == "pipeline"] <- "scale"
+    out
+  }
+  .results_side_by_side(eff(solution), eff(submission),
+                        c("n_participants", "effect_ms", "d_z", "t", "p"))
 }
 
 .results_side_by_side <- function(sol, sub, stats_cols) {
@@ -171,7 +221,7 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
 #' @export
 print.truffle_grade <- function(x, ...) {
   r <- x$rows
-  cat("Participants: ", r$n_submission, " rows submitted, ", r$n_solution,
+  cat("Rows: ", r$n_submission, " rows submitted, ", r$n_solution,
       " expected\n", sep = "")
   show_ids <- function(label, ids) {
     if (length(ids)) {

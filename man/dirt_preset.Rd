@@ -7,8 +7,9 @@
 dirt_preset(.data, difficulty = c("easy", "medium", "hard"), seed = NULL)
 }
 \arguments{
-\item{.data}{A data frame from \code{\link[=truffle_likert]{truffle_likert()}}, usually with
-\code{\link[=truffle_demographics]{truffle_demographics()}} added.}
+\item{.data}{A data frame from \code{\link[=truffle_likert]{truffle_likert()}} or \code{\link[=truffle_prepost]{truffle_prepost()}},
+usually with \code{\link[=truffle_demographics]{truffle_demographics()}} added, or from
+\code{\link[=truffle_rt_trials]{truffle_rt_trials()}}.}
 
 \item{difficulty}{One of \code{"easy"}, \code{"medium"} or \code{"hard"}.}
 
@@ -44,6 +45,17 @@ condition and gender merged into one column, and Likert responses as
 text labels.}
 }
 Item columns are taken from the answer key, so custom scale names work.
+}
+\details{
+Trial-level reaction-time data from \code{\link[=truffle_rt_trials]{truffle_rt_trials()}} get dirt that
+suits them instead: impossible reaction times and missing-value codes,
+exact duplicated trials, and messy column names (\code{"easy"}); plus reaction
+times as text with units (some in seconds), accuracy coded as words for
+some participants, inconsistent condition labels and near-duplicated
+trials (\code{"medium"}); plus a pilot participant left in the data and
+reaction times recorded in seconds for a whole participant (\code{"hard"}).
+Error trials and implausibly fast or slow trials are left as they are:
+excluding them is part of the analysis, not the cleaning.
 File-level dirt (header rows, survey-platform exports, encodings) is
 added when writing, e.g. by \code{\link[=truffle_exercise]{truffle_exercise()}} or \code{\link[=write_dirty]{write_dirty()}}.
 }

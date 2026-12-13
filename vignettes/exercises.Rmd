@@ -26,7 +26,8 @@ teaching, three functions put them together:
 - `dirt_preset()` applies a sensible chain of dirt at one of three
   difficulties (`"easy"`, `"medium"`, `"hard"`).
 - `truffle_exercise()` makes a whole exercise in one call: the dirty data, a
-  brief, a codebook, the ideally cleaned solution and the answer key. It can
+  brief, a codebook, the ideally cleaned solution and the answer key, for a
+  between-subjects, cross-sectional, pre-post or reaction-time study. It can
   write the student's files to a folder, and make a different version for
   every student.
 - `truffle_grade()` compares a student's cleaned data with the solution.
@@ -99,6 +100,40 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
 truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
 ```
 
+## Other study designs
+
+The default exercise is a between-subjects experiment. `design` gives three
+more, each with its own brief and codebook, and dirt that suits it:
+
+- `"crosssectional"`: a survey with two or three questionnaires and no
+  conditions. The analysis is the correlations between the scales.
+- `"prepost"`: a randomized pre-post (mixed) design, with each questionnaire
+  answered before and after the intervention. The analysis compares the
+  change between the conditions.
+- `"rt"`: a reaction-time experiment with one row per trial. The dirt is in
+  the reaction times (units, values in seconds, missing-value codes,
+  impossible values), the accuracy coding, the condition labels, duplicated
+  trials and, at `"hard"`, a pilot participant left in the data. Error trials
+  and implausible reaction times stay in the cleaned data: excluding them is
+  part of the analysis.
+
+```{r}
+rt <- truffle_exercise("rt", n_per_condition = 30, difficulty = "medium",
+                       seed = 2024)
+head(rt$dirty)
+cat(rt$brief, sep = "\n")
+```
+
+`truffle_grade()` matches trial-level data by participant and trial, and
+compares the effect on correct trials between 150 and 2500 ms:
+
+```{r}
+attempt <- rt$dirty
+map <- dirt_log(attempt)$name_map
+names(attempt) <- map$old[match(names(attempt), map$new)]
+truffle_grade(attempt, rt)
+```
+
 ## Harder exercises
 
 At `"medium"`, the data also contain careless responders, attention and
@@ -110,8 +145,9 @@ missing at random, condition and gender are merged into one column, some
 items are given as text labels, researcher test rows are left in, and the
 file uses semicolons, decimal commas and the Latin-1 encoding.
 
-`dirt_preset()` applies the same dirt to any dataset from `truffle_likert()`,
-and keeps the ideally cleaned version in its `"solution"` attribute:
+`dirt_preset()` applies the same dirt to any dataset from `truffle_likert()`
+or `truffle_prepost()` (and its reaction-time dirt to data from
+`truffle_rt_trials()`), and keeps the ideally cleaned version in its `"solution"` attribute:
 
 ```{r}
 dat <- truffle_likert(n_per_condition = 40, n_items = 5, seed = 1) |>

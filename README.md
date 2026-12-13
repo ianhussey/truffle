@@ -172,7 +172,7 @@ See the vignette for a worked example.
 
 ### Exercises and grading
 
-`truffle_exercise()` makes a whole exercise in one call: dirty data at one of three difficulties (via `dirt_preset()`), a brief, a codebook, the ideally cleaned solution and the answer key. It can write the student's files to a folder, randomizes the study and the dirt so every seed is a new exercise, and gives every student their own version with `student_ids`. `truffle_grade()` compares a cleaned dataset with the solution: rows, columns, cell values and the main results.
+`truffle_exercise()` makes a whole exercise in one call, for a between-subjects, cross-sectional, pre-post or reaction-time study: dirty data at one of three difficulties (via `dirt_preset()`), a brief, a codebook, the ideally cleaned solution and the answer key. It can write the student's files to a folder, randomizes the study and the dirt so every seed is a new exercise, and gives every student their own version with `student_ids`. `truffle_grade()` compares a cleaned dataset with the solution: rows, columns, cell values and the main results.
 
 ```r
 ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",

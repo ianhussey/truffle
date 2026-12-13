@@ -1,9 +1,8 @@
 #' Create a Data-Cleaning Exercise
 #'
-#' Generates a complete data-cleaning exercise in one call: clean data from
-#' [truffle_likert()] and [truffle_demographics()], a dirty version from
-#' [dirt_preset()], the ideally cleaned solution, the answer key, a written
-#' brief and a codebook. Optionally writes the files a student receives (the
+#' Generates a complete data-cleaning exercise in one call: clean data, a
+#' dirty version from [dirt_preset()], the ideally cleaned solution, the
+#' answer key, a written brief and a codebook. Optionally writes the files a student receives (the
 #' dirty data, the brief and the codebook) to a folder, with the solution in
 #' a separate subfolder.
 #'
@@ -16,7 +15,30 @@
 #' the same exercise, which can be regenerated from the seed and the
 #' student's id for grading with [truffle_grade()].
 #'
-#' @param n_per_condition Participants per condition. Default 60.
+#' The `design` sets the study:
+#' \describe{
+#'   \item{`"between"`}{an experiment with two (sometimes three) conditions
+#'     and one or two questionnaires, from [truffle_likert()]; the task ends
+#'     in comparing the conditions.}
+#'   \item{`"crosssectional"`}{a survey with two or three questionnaires and
+#'     no conditions, from [truffle_likert()]; the task ends in the
+#'     correlations between the scales.}
+#'   \item{`"prepost"`}{a randomized pre-post (mixed) design with one or two
+#'     questionnaires answered twice, from [truffle_prepost()]; the task ends
+#'     in comparing the change between the conditions.}
+#'   \item{`"rt"`}{a within-participants reaction-time experiment with one
+#'     row per trial, from [truffle_rt_trials()]; the task ends in the
+#'     effect of condition on reaction times, after excluding error trials
+#'     and implausible reaction times.}
+#' }
+#' Demographics from [truffle_demographics()] are added to all designs
+#' except `"rt"`.
+#'
+#' @param design One of `"between"` (default), `"crosssectional"`,
+#'   `"prepost"` or `"rt"`; see Details.
+#' @param n_per_condition Participants per condition. Default 60. For
+#'   `"crosssectional"`, the number of participants; for `"rt"`, the number
+#'   of participants, who each do both conditions.
 #' @param difficulty One of `"easy"`, `"medium"` or `"hard"`; see
 #'   [dirt_preset()]. At `"medium"` the file also has note lines above the
 #'   header; at `"hard"` it also uses semicolons, decimal commas and a
@@ -31,13 +53,14 @@
 #'   from `seed` and the id.
 #' @param dir Optional folder to write the files to (one subfolder per
 #'   student when `student_ids` is given). The folder is created if needed.
-#' @param ... Further arguments passed to [truffle_likert()] (e.g.,
+#' @param ... Further arguments passed to the data generator
+#'   ([truffle_likert()], [truffle_prepost()] or [truffle_rt_trials()]; e.g.,
 #'   `scales = "PHQ9"` or `approx_d_between_groups = 0.3`), which override
 #'   the randomized values.
 #'
 #' @return A list of class `"truffle_exercise"` with `dirty`, `solution`,
 #'   `key` (see [truffle_key()]), `brief` (character lines),
-#'   `codebook` (a data frame), `difficulty`, `seed` and `files` (the paths
+#'   `codebook` (a data frame), `design`, `difficulty`, `seed` and `files` (the paths
 #'   written, if any). With `student_ids`, a named list of these, one per
 #'   student.
 #' @seealso [truffle_grade()] to grade a cleaned dataset; [dirt_preset()].
@@ -47,6 +70,12 @@
 #' head(ex$dirty)
 #' ex$codebook
 #'
+#' # other designs
+#' pp <- truffle_exercise("prepost", n_per_condition = 30, seed = 1)
+#' cat(pp$brief, sep = "\n")
+#' rt <- truffle_exercise("rt", n_per_condition = 20, seed = 1)
+#' head(rt$dirty)
+#'
 #' # one version per student, written to a folder
 #' dir <- file.path(tempdir(), "exercise")
 #' exs <- truffle_exercise(n_per_condition = 40, seed = 1,
@@ -54,13 +83,16 @@
 #' list.files(dir, recursive = TRUE)
 #' unlink(dir, recursive = TRUE)
 #' @export
-truffle_exercise <- function(n_per_condition = 60,
+truffle_exercise <- function(design = c("between", "crosssectional",
+                                        "prepost", "rt"),
+                             n_per_condition = 60,
                              difficulty = c("easy", "medium", "hard"),
                              randomize = TRUE,
                              student_ids = NULL,
                              dir = NULL,
                              seed = NULL,
                              ...) {
+  design <- match.arg(design)
   difficulty <- match.arg(difficulty)
   if (is.null(seed)) {
     seed <- sample.int(1e6, 1)
@@ -70,7 +102,7 @@ truffle_exercise <- function(n_per_condition = 60,
     if (anyDuplicated(student_ids)) stop("`student_ids` must be unique.")
     out <- lapply(student_ids, function(s) {
       truffle_exercise(
-        n_per_condition = n_per_condition, difficulty = difficulty,
+        design = design, n_per_condition = n_per_condition, difficulty = difficulty,
         randomize = randomize, seed = .student_seed(seed, s),
         dir = if (is.null(dir)) NULL else file.path(dir, s), ...
       )
@@ -80,15 +112,24 @@ truffle_exercise <- function(n_per_condition = 60,
   }
 
   set.seed(seed)
-  args <- .exercise_design(randomize, difficulty)
-  args$n_per_condition <- n_per_condition
+  args <- .exercise_design(design, randomize, difficulty)
+  if (design == "rt") {
+    args$n_participants <- n_per_condition
+  } else {
+    args$n_per_condition <- n_per_condition
+  }
   user <- list(...)
   if (!is.null(user$scales)) {
     args[c("n_items", "n_levels", "alpha", "prefixes", "reverse_items")] <- NULL
   }
   args[names(user)] <- user
   args$seed <- NULL
-  clean <- do.call(truffle_likert, args) |> truffle_demographics()
+  generator <- switch(design, prepost = truffle_prepost,
+                      rt = truffle_rt_trials, truffle_likert)
+  clean <- do.call(generator, args)
+  if (design != "rt") {
+    clean <- truffle_demographics(clean)
+  }
   dirty <- dirt_preset(clean, difficulty)
   solution <- attr(dirty, "solution", exact = TRUE)
   attr(dirty, "solution") <- NULL
@@ -100,6 +141,7 @@ truffle_exercise <- function(n_per_condition = 60,
     key = key,
     brief = character(0),
     codebook = NULL,
+    design = design,
     difficulty = difficulty,
     seed = seed,
     file_format = .exercise_file_format(difficulty, randomize),
@@ -121,11 +163,43 @@ truffle_exercise <- function(n_per_condition = 60,
 }
 
 # Study parameters for an exercise
-.exercise_design <- function(randomize, difficulty) {
+.exercise_design <- function(design, randomize, difficulty) {
+  if (design == "rt") {
+    if (!randomize) return(list())
+    conds <- list(c("congruent", "incongruent"), c("compatible", "incompatible"),
+                  c("neutral", "negative"), c("valid", "invalid"),
+                  c("repeat", "switch"))
+    return(list(
+      n_trials = sample(c(20, 30, 40), 1),
+      condition_names = conds[[sample.int(length(conds), 1)]],
+      effect_ms = if (stats::runif(1) < .2) 0 else round(stats::runif(1, 20, 80)),
+      p_error = round(stats::runif(1, .02, .08), 2),
+      p_fast = .01,
+      p_slow = round(stats::runif(1, .005, .02), 3)
+    ))
+  }
   if (!randomize) {
-    return(list(study_design = "factorial_between2", n_items = 5,
-                n_levels = 7, approx_d_between_groups = 0.5,
-                condition_names = c("control", "treatment")))
+    return(switch(design,
+      crosssectional = list(study_design = "crosssectional", n_items = c(5, 5),
+                            n_levels = 7, r_among_outcomes = 0.3),
+      prepost = list(n_items = 5, n_levels = 7, approx_d_change = 0.5,
+                     condition_names = c("control", "treatment")),
+      list(study_design = "factorial_between2", n_items = 5,
+           n_levels = 7, approx_d_between_groups = 0.5,
+           condition_names = c("control", "treatment"))
+    ))
+  }
+  reverse <- function() if (difficulty == "easy") NULL else sample(0:1, 1)
+  if (design == "crosssectional") {
+    k <- sample(2:3, 1)
+    return(list(
+      study_design = "crosssectional",
+      n_items = sample(4:8, k, replace = TRUE),
+      n_levels = sample(c(5, 7), 1),
+      alpha = round(stats::runif(k, .7, .9), 2),
+      r_among_outcomes = round(stats::runif(1, 0, .5), 2),
+      reverse_items = reverse()
+    ))
   }
   k <- sample(1:2, 1)
   n_items <- sample(4:8, k, replace = TRUE)
@@ -133,6 +207,20 @@ truffle_exercise <- function(n_per_condition = 60,
                 c("waitlist", "therapy"), c("placebo", "drug"),
                 c("neutral", "mindfulness"))
   condition_names <- conds[[sample.int(length(conds), 1)]]
+  if (design == "prepost") {
+    d_change <- round(stats::runif(k, .2, .8), 2)
+    d_change[stats::runif(k) < .2] <- 0
+    return(list(
+      n_items = n_items,
+      n_levels = sample(c(5, 7), 1),
+      alpha = round(stats::runif(k, .7, .9), 2),
+      r_prepost = round(stats::runif(1, .4, .7), 2),
+      approx_d_change = d_change,
+      d_time = round(stats::runif(1, 0, .3), 2),
+      reverse_items = reverse(),
+      condition_names = condition_names
+    ))
+  }
   if (difficulty == "hard" && stats::runif(1) < .3) {
     condition_names <- c(condition_names, "active_control")
   }
@@ -144,7 +232,7 @@ truffle_exercise <- function(n_per_condition = 60,
     approx_d_between_groups = round(stats::runif(k, .2, .8), 2),
     p_null = .2,
     r_among_outcomes = round(stats::runif(1, 0, .5), 2),
-    reverse_items = if (difficulty == "easy") NULL else sample(0:1, 1),
+    reverse_items = reverse(),
     condition_names = condition_names
   )
 }
@@ -174,24 +262,39 @@ truffle_exercise <- function(n_per_condition = 60,
 .exercise_codebook <- function(ex) {
   key <- ex$key
   sol <- ex$solution
-  n_lv <- stats::setNames(key$targets$n_levels, key$targets$scale)
+  n_lv <- if (is.null(key$targets$n_levels)) NULL else
+    stats::setNames(key$targets$n_levels, key$targets$scale)
   desc <- function(col) {
-    if (col == "id") return(c("Participant id", "whole number, unique"))
+    if (col == "id") {
+      return(c("Participant id",
+               if (ex$design == "rt") "whole number" else "whole number, unique"))
+    }
     if (col == "age") return(c("Age in years", "18 to 45"))
     if (col == "gender") {
       return(c("Gender", "male, female, nonbinary"))
     }
     if (col == "condition") {
-      return(c("Experimental condition", paste(names(key$n), collapse = ", ")))
+      conds <- if (ex$design == "rt") {
+        sub("^mean_", "", grep("^mean_", names(key$results), value = TRUE))
+      } else {
+        names(key$n)
+      }
+      return(c("Experimental condition", paste(conds, collapse = ", ")))
     }
     if (col == "completion_time") {
       return(c("Time to complete the survey", "milliseconds"))
     }
     if (col == "date") return(c("Date of participation", "2022-01-01 to 2025-12-31"))
+    if (col == "trial") return(c("Trial number within participant", "whole number"))
+    if (col == "rt") return(c("Reaction time", "milliseconds"))
+    if (col == "correct") return(c("Response accuracy", "1 = correct, 0 = error"))
     j <- match(col, key$items$item)
     if (!is.na(j)) {
       sc <- key$items$scale[j]
       rev <- if (key$items$reversed[j]) ", reverse-keyed" else ""
+      if (!is.null(key$items$time)) {
+        rev <- paste0(rev, ", ", key$items$time[j], "-test")
+      }
       return(c(paste0("Item of scale ", sc, rev),
                paste0("1 (strongly disagree) to ", n_lv[[sc]],
                       " (strongly agree)")))
@@ -224,9 +327,9 @@ truffle_exercise <- function(n_per_condition = 60,
 # The written brief for students
 .exercise_brief <- function(ex) {
   key <- ex$key
-  conds <- names(key$n)
+  if (ex$design == "rt") return(.exercise_brief_rt(ex))
+  conds <- if (ex$design == "crosssectional") character(0) else names(key$n)
   scales <- key$targets$scale
-  fmt <- ex$file_format
   steps <- c(
     "Import the data file. Check that every row and column was read correctly.",
     "Give the columns the names in the codebook.",
@@ -237,25 +340,82 @@ truffle_exercise <- function(n_per_condition = 60,
   )
   if (ex$difficulty != "easy") {
     steps <- c(steps,
-      "Harmonize the condition labels, dates and completion times.",
-      "Exclude participants who failed an attention or manipulation check.")
+      if (length(conds)) {
+        "Harmonize the condition labels, dates and completion times."
+      } else {
+        "Harmonize the dates and completion times."
+      },
+      if (length(conds)) {
+        "Exclude participants who failed an attention or manipulation check."
+      } else {
+        "Exclude participants who failed an attention check."
+      })
   }
   if (any(key$items$reversed)) {
     steps <- c(steps, "Reverse-score the reverse-keyed items before computing sum scores.")
   }
-  steps <- c(steps,
-    paste0("Compute the sum score of each scale (", paste(scales, collapse = ", "),
+  scale_list <- paste(scales, collapse = ", ")
+  analysis <- switch(ex$design,
+    crosssectional = paste0("Compute the sum score of each scale (", scale_list,
+                            ") and the correlations between them, with ",
+                            "Cronbach's alpha for each scale."),
+    prepost = paste0("Compute the sum score of each scale (", scale_list,
+                     ") at each time point, and compare the change from ",
+                     "pre to post between the conditions."),
+    paste0("Compute the sum score of each scale (", scale_list,
            ") and compare the conditions (",
            if (length(conds) == 2) "Cohen's d and a t-test" else "one-way ANOVA",
-           ")."))
+           ").")
+  )
+  steps <- c(steps, analysis)
+  questionnaires <- paste0(
+    length(scales), if (length(scales) == 1) " questionnaire" else " questionnaires",
+    " (", paste0(scales, " with ", key$targets$n_items, " items", collapse = "; "),
+    ")")
+  design_text <- switch(ex$design,
+    crosssectional = paste0("Participants answered ", questionnaires, "."),
+    prepost = paste0("Participants were randomly assigned to one of ", length(conds),
+                     " conditions (", paste(conds, collapse = ", "), ") and answered ",
+                     questionnaires, " twice: before (pre) and after (post) the ",
+                     "intervention."),
+    paste0("Participants were randomly assigned to one of ", length(conds),
+           " conditions (", paste(conds, collapse = ", "), ") and answered ",
+           questionnaires, ".")
+  )
+  .brief_lines(ex, design_text, steps)
+}
+
+.exercise_brief_rt <- function(ex) {
+  key <- ex$key
+  conds <- sub("^mean_", "", grep("^mean_", names(key$results), value = TRUE))
+  steps <- c(
+    "Import the data file. Check that every row and column was read correctly.",
+    "Give the columns the names in the codebook.",
+    "Remove duplicated trials and any rows that are not from real participants.",
+    "Recode reaction times to numbers in milliseconds, and recode values that are impossible or that code missing data as NA.",
+    "Keep every real trial in the cleaned data, including errors and very fast or slow responses."
+  )
+  if (ex$difficulty != "easy") {
+    steps <- c(steps,
+      "Harmonize the condition labels and recode accuracy to 1 (correct) and 0 (error).")
+  }
+  steps <- c(steps,
+    paste0("For the analysis, use correct trials with reaction times from 150 to ",
+           "2500 ms. Compute each participant's mean reaction time per condition ",
+           "and compare the conditions (", conds[2], " minus ", conds[1],
+           ") with a paired t-test and Cohen's d_z."))
+  design_text <- paste0(
+    "Each participant did ", key$targets$n_trials, " trials in each of two ",
+    "conditions (", paste(conds, collapse = ", "), "), in random order. ",
+    "There is one row per trial.")
+  .brief_lines(ex, design_text, steps)
+}
+
+.brief_lines <- function(ex, design_text, steps) {
   c(
     "# Data-cleaning exercise",
     "",
-    paste0("Participants were randomly assigned to one of ", length(conds),
-           " conditions (", paste(conds, collapse = ", "), ") and answered ",
-           length(scales), if (length(scales) == 1) " questionnaire" else " questionnaires",
-           " (", paste0(scales, " with ", key$targets$n_items, " items",
-                        collapse = "; "), ")."),
+    design_text,
     "The data are messy. Clean them so that they match the codebook, then analyze them.",
     "",
     paste0("Difficulty: ", ex$difficulty, ". Exercise seed: ", ex$seed, "."),
@@ -289,7 +449,8 @@ truffle_exercise <- function(n_per_condition = 60,
 
 #' @export
 print.truffle_exercise <- function(x, ...) {
-  cat("<truffle exercise> difficulty: ", x$difficulty, ", seed: ", x$seed,
+  cat("<truffle exercise> design: ", x$design, ", difficulty: ", x$difficulty,
+      ", seed: ", x$seed,
       "\n", sep = "")
   cat("  dirty: ", nrow(x$dirty), " rows x ", ncol(x$dirty), " columns; ",
       "solution: ", nrow(x$solution), " rows x ", ncol(x$solution),

@@ -12,7 +12,9 @@ truffle_grade(submission, solution, id = "id", tolerance = 1e-06)
 \item{solution}{The ideally cleaned data frame, or a list from
 \code{\link[=truffle_exercise]{truffle_exercise()}} (its \code{solution} is used).}
 
-\item{id}{Name of the participant id column. Default \code{"id"}.}
+\item{id}{Name of the participant id column, or several columns that
+together identify a row. Default \code{"id"}, with \code{"trial"} added when the
+solution has several rows per id and a \code{trial} column.}
 
 \item{tolerance}{Numeric tolerance for comparing numbers. Default \code{1e-6}.}
 }
@@ -22,8 +24,9 @@ and the missing, extra and duplicated ids), \code{columns} (missing and extra
 columns), \code{cells} (one row per shared column: cells compared, matching,
 set to \code{NA}, filled where the solution has \code{NA}, and wrong) and
 \code{results} (the solution's and the submission's results per scale, when
-the solution has an answer key and the item columns are present). Its
-print method gives a short report.
+the solution has an answer key and the item columns are present; for
+reaction-time data, the effect on correct trials between 150 and 2500
+ms). Its print method gives a short report.
 }
 \description{
 Compares a student's cleaned data with the ideally cleaned data (the
@@ -35,7 +38,9 @@ key's scales) are from the correct ones.
 }
 \details{
 Columns are matched by name, so rename them to the intended names first
-(see the exercise's codebook). Rows are matched by \code{id}. Values are
+(see the exercise's codebook). Rows are matched by \code{id}, or by \code{id} and
+\code{trial} for trial-level data (one row per trial, as from
+\code{\link[=truffle_rt_trials]{truffle_rt_trials()}}), where ids are then shown as \code{"id/trial"}. Values are
 compared as numbers when the solution column is numeric (so \code{"4"} matches
 \code{4}), as dates when it is a date, and otherwise as text ignoring case and
 surrounding spaces. A value set to \code{NA} where the solution has one is

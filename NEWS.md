@@ -1,3 +1,21 @@
+# truffle 0.9.5
+
+* `truffle_exercise()` gains a first argument, `design`, with exercises for
+  every study design: `"between"` (the default, unchanged), `"crosssectional"`
+  (questionnaires without conditions; the task ends in correlations),
+  `"prepost"` (a randomized pre-post design; the task ends in comparing the
+  change) and `"rt"` (a reaction-time experiment with one row per trial).
+  Each has its own brief and codebook.
+* `dirt_preset()` applies reaction-time dirt to data from
+  `truffle_rt_trials()`: impossible reaction times and missing-value codes,
+  duplicated trials, reaction times as text with units or in seconds,
+  accuracy coded as words, inconsistent condition labels and a pilot
+  participant.
+* `truffle_grade()` matches trial-level data by `id` and `trial`, compares
+  the reaction-time effect for reaction-time data, and the correlations
+  between scales for cross-sectional data. Its report starts with "Rows"
+  instead of "Participants".
+
 # truffle 0.9.4
 
 * API freeze before the first release. Arguments now follow the same
