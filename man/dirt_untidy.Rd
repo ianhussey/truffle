@@ -10,6 +10,7 @@ dirt_untidy(
   cols = NULL,
   sep = "/",
   remove = TRUE,
+  pattern = "block\%d_trial\%03d",
   seed = NULL
 )
 }
@@ -26,6 +27,13 @@ merge.}
 \item{sep}{Separator placed between the merged values. Default \code{"/"}.}
 
 \item{remove}{Logical. Remove the merged columns? Default \code{TRUE}.}
+
+\item{pattern}{For the block/trial column: a \code{sprintf()} format with
+the block number first and the trial number second (default
+\code{"block\%d_trial\%03d"}), or \code{"random"} to draw a format per dataset
+(e.g., \code{"B3_T012"}, \code{"t12-b3"}), so parsing code written for one
+dataset does not fit the next. The format used is recorded in the
+attribute \code{"untidy_pattern"}.}
 
 \item{seed}{Optional integer seed for reproducibility.}
 }

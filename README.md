@@ -165,6 +165,7 @@ Most `dirt_` functions have options, off by default, that make the mess closer t
 - `dirt_colnames()` can produce survey-platform names (`Q3_1`) or full question text.
 - `dirt_careless()`, `dirt_checks()` and `dirt_test_rows()` add careless responders, attention and manipulation checks, and researcher test rows, so exclusion decisions change the result. `by_condition` concentrates careless responders, impossible values or duplicates in one condition.
 - `dirt_categories()`, `dirt_value_labels()`, `dirt_long()`, `dirt_split()`, `dirt_free_text()`, `dirt_pii()` and `dirt_survey_export()` add inconsistent category labels, text response labels, long format, split tables with mismatched ids, free-text comments, (fictional) personal information, and survey-platform export quirks.
+- Options such as `dirt_demographics(gender_coding = "random", typos = "generated")`, `dirt_missingness(pool = "random")`, `dirt_dates(n_formats = 3)`, `dirt_untidy(pattern = "random")` and `dirt_header_rows(headers = "random")` draw different dirt for every dataset, so students can practice repeatedly. `dirt_log()` collects what each dirt step did.
 - `write_dirty()` writes files with notes above and below the data, `;` delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.
 
 See the vignette for a worked example.

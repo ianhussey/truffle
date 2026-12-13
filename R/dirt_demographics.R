@@ -36,9 +36,21 @@
 #'   replaced by the matching birth year. Default 0.02.
 #' @param year Integer. The year of data collection, used to compute birth
 #'   years. Default 2025.
+#' @param gender_coding How genders are written: `"words"` (default:
+#'   `male`, `female`, `nonbinary`), `"letters"` (`M`, `F`, `X`),
+#'   `"numbers"` (`1`, `2`, `3`), `"german"` (`männlich`, `weiblich`,
+#'   `divers`), or `"random"` to pick one of these per dataset, so a recode
+#'   written for one dataset does not fit the next.
+#' @param typos How misspellings are made: `"fixed"` (default) samples from a
+#'   short fixed list per gender, which is the same in every dataset;
+#'   `"generated"` creates new ones by random letter swaps, drops,
+#'   doublings, replacements, case and spacing changes, so each dataset has
+#'   different variants. Codings other than `"words"` always use
+#'   `"generated"`.
 #' @param seed Optional integer seed for reproducibility.
 #'
-#' @return `.data` with character columns `age` and `gender`. If `.data` has
+#' @return `.data` with character columns `age` and `gender`. The attribute
+#'   `"demographics"` records the gender coding used. If `.data` has
 #'   an `id` column, the columns are ordered `id`, `age`, `gender`, then the
 #'   rest; otherwise `age` and `gender` come first.
 #'
@@ -62,8 +74,12 @@ dirt_demographics <- function(
   p_age_typo = 0.02,
   p_birth_year = 0.02,
   year = 2025L,
+  gender_coding = c("words", "letters", "numbers", "german", "random"),
+  typos = c("fixed", "generated"),
   seed = NULL
 ) {
+  gender_coding <- match.arg(gender_coding)
+  typos <- match.arg(typos)
   stopifnot(is.data.frame(.data))
   for (p in list(p_messy_age, p_age_in_gender, p_fmt_misspell, p_age_typo, p_birth_year)) {
     if (!is.numeric(p) || length(p) != 1L || p < 0 || p > 1) {
@@ -127,7 +143,15 @@ dirt_demographics <- function(
   }
 
   # ----- gender -----
-  gender_chr <- gender_clean
+  if (gender_coding == "random") {
+    gender_coding <- sample(c("words", "letters", "numbers", "german"), 1)
+  }
+  codes <- .gender_codes(gender_coding, unique(stats::na.omit(gender_clean)))
+  gender_chr <- unname(ifelse(is.na(gender_clean), NA_character_,
+                              codes[gender_clean]))
+  if (gender_coding != "words") {
+    typos <- "generated"
+  }
 
   # (A) a numeric age typed into gender
   idx_age_in_gender <- runif(n) < p_age_in_gender
@@ -141,11 +165,12 @@ dirt_demographics <- function(
   idx_tweak <- !idx_age_in_gender & !is.na(gender_clean) &
     runif(n) < p_fmt_misspell
   if (any(idx_tweak)) {
-    gender_chr[idx_tweak] <- vapply(
-      gender_chr[idx_tweak],
-      .tweak_gender,
-      character(1)
-    )
+    tweak <- if (typos == "fixed") {
+      .tweak_gender
+    } else {
+      function(g) .vary_label(g, sample(c("space", "case", "typo"), 1))
+    }
+    gender_chr[idx_tweak] <- vapply(gender_chr[idx_tweak], tweak, character(1))
   }
 
   # ----- assemble & order -----
@@ -155,7 +180,27 @@ dirt_demographics <- function(
   } else {
     out <- dplyr::relocate(out, "age", "gender")
   }
+  attr(out, "demographics") <- list(gender_coding = gender_coding,
+                                    gender_codes = codes)
   out
+}
+
+# Labels for each gender under a coding scheme
+.gender_codes <- function(coding, values) {
+  known <- switch(
+    coding,
+    words = c(male = "male", female = "female", nonbinary = "nonbinary"),
+    letters = c(male = "M", female = "F", nonbinary = "X"),
+    numbers = c(male = "1", female = "2", nonbinary = "3"),
+    german = c(male = "m\u00e4nnlich", female = "weiblich", nonbinary = "divers")
+  )
+  other <- setdiff(values, names(known))
+  extra <- if (coding == "numbers") {
+    stats::setNames(as.character(length(known) + seq_along(other)), other)
+  } else {
+    stats::setNames(other, other)
+  }
+  c(known, extra)
 }
 
 # Spell out a whole number from 0 to 99 in English words

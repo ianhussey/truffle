@@ -37,7 +37,11 @@
 #'   different tokens per column, e.g.
 #'   \code{list(age = c("prefer not to say", ""), .default = c(-99, NA))}.
 #'   List elements are matched by column name; \code{.default} is used for
-#'   the remaining columns (if absent, the default vector is used).
+#'   the remaining columns (if absent, the default vector is used). Or
+#'   \code{"random"}: 2 to 4 codes are drawn per dataset from a larger pool
+#'   (e.g., -9, 999, \code{"."}, \code{"n/a"}, \code{"refused"}), so the
+#'   codes differ between datasets. The codes used are recorded in the
+#'   attribute \code{"missing_codes"}.
 #' @param probs Optional numeric vector of the same length as \code{pool}
 #'   giving replacement probabilities (renormalized). Only used when
 #'   \code{pool} is a vector. If \code{NULL}, uses equal probabilities.
@@ -195,6 +199,12 @@ dirt_missingness <- function(
     probs / sum(probs)
   }
   default_pool <- c(NA, "NA", -99, -999, "", "missing")
+  if (identical(pool, "random")) {
+    big <- c("NA", "-99", "-999", "-9", "999", "99", "", ".", "n/a", "N/A",
+             "missing", "refused", "don't know", "NULL", " ")
+    pool <- c(NA, sample(big, sample(2:4, 1)))
+    probs <- NULL
+  }
   if (is.list(pool)) {
     if (is.null(names(pool)) || any(names(pool) == "")) {
       stop("When `pool` is a list, every element must be named.")
@@ -218,5 +228,6 @@ dirt_missingness <- function(
     }
     .data[[cc]] <- y
   }
+  attr(.data, "missing_codes") <- if (is.list(pool)) pool else pool[!is.na(pool)]
   .data
 }

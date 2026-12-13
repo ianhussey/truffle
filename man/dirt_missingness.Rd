@@ -34,7 +34,11 @@ vector used for every column (default
 different tokens per column, e.g.
 \code{list(age = c("prefer not to say", ""), .default = c(-99, NA))}.
 List elements are matched by column name; \code{.default} is used for
-the remaining columns (if absent, the default vector is used).}
+the remaining columns (if absent, the default vector is used). Or
+\code{"random"}: 2 to 4 codes are drawn per dataset from a larger pool
+(e.g., -9, 999, \code{"."}, \code{"n/a"}, \code{"refused"}), so the
+codes differ between datasets. The codes used are recorded in the
+attribute \code{"missing_codes"}.}
 
 \item{probs}{Optional numeric vector of the same length as \code{pool}
 giving replacement probabilities (renormalized). Only used when

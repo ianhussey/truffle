@@ -23,6 +23,12 @@
 #'   merge.
 #' @param sep Separator placed between the merged values. Default `"/"`.
 #' @param remove Logical. Remove the merged columns? Default `TRUE`.
+#' @param pattern For the block/trial column: a `sprintf()` format with
+#'   the block number first and the trial number second (default
+#'   `"block%d_trial%03d"`), or `"random"` to draw a format per dataset
+#'   (e.g., `"B3_T012"`, `"t12-b3"`), so parsing code written for one
+#'   dataset does not fit the next. The format used is recorded in the
+#'   attribute `"untidy_pattern"`.
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return A data frame. When merging, the new character column takes the
@@ -46,6 +52,7 @@ dirt_untidy <- function(
   cols = NULL,
   sep = "/",
   remove = TRUE,
+  pattern = "block%d_trial%03d",
   seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
@@ -55,14 +62,17 @@ dirt_untidy <- function(
 
   if (is.null(cols)) {
     col <- col %||% "block_trial"
-    return(dplyr::mutate(
-      .data,
-      !!col := sprintf(
-        "block%d_trial%03d",
-        sample(1:6, dplyr::n(), replace = TRUE),
-        dplyr::row_number()
-      )
-    ))
+    blocks <- sample(1:6, nrow(.data), replace = TRUE)
+    trials <- seq_len(nrow(.data))
+    if (identical(pattern, "random")) {
+      pattern <- sample(c(
+        "block%d_trial%03d", "B%d_T%03d", "b%d-t%d", "block %d / trial %d",
+        "%d_%03d", "Block%02d.Trial%04d", "t%2$d-b%1$d", "trial%2$03d_block%1$d"
+      ), 1)
+    }
+    out <- dplyr::mutate(.data, !!col := sprintf(pattern, blocks, trials))
+    attr(out, "untidy_pattern") <- pattern
+    return(out)
   }
 
   if (!is.character(cols) || length(cols) < 2) {

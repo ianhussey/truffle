@@ -18,7 +18,11 @@
 #' @param prop Numeric in \eqn{[0,1]}. Probability that each cell is replaced
 #'   (default: 0.03).
 #' @param replacement_value A value, or a vector of values to sample from
-#'   (default: 99). Ignored when `n_levels` is given.
+#'   (default: 99), or `"random"` to draw 2 or 3 kinds of impossible value per
+#'   dataset from: 0, -1, `n_levels + 1`, a doubled key press (`n_levels * 11`),
+#'   a half value (e.g. 3.5), 99 and 999. `"random"` uses `n_levels`, or
+#'   each column's observed maximum. Ignored when `n_levels` is given
+#'   without `"random"`.
 #' @param cols Optional character vector of columns to modify. If `NULL`
 #'   (default), columns matching `col_pattern` are used.
 #' @param col_pattern Regular expression selecting columns when `cols` is
@@ -78,7 +82,24 @@ dirt_impossible_values <- function(
     }
   }
 
+  random_kinds <- NULL
+  if (identical(replacement_value, "random")) {
+    random_kinds <- sample(c("zero", "minus", "above", "double", "half",
+                             "99", "999"), sample(2:3, 1))
+  }
   pool_for <- function(cc) {
+    if (!is.null(random_kinds)) {
+      k <- if (is.null(n_levels)) {
+        suppressWarnings(max(as.numeric(.data[[cc]]), na.rm = TRUE))
+      } else if (length(n_levels) == 1L && is.null(names(n_levels))) {
+        n_levels
+      } else {
+        n_levels[[cc]]
+      }
+      vals <- c(zero = 0, minus = -1, above = k + 1, double = k * 11,
+                half = floor(k / 2) + 0.5, `99` = 99, `999` = 999)
+      return(unname(vals[random_kinds]))
+    }
     if (is.null(n_levels)) {
       return(replacement_value)
     }
@@ -105,6 +126,9 @@ dirt_impossible_values <- function(
       pl[sample.int(length(pl), sum(hit), replace = TRUE)]
     }
     .data[[cc]] <- replace(x, hit, vals)
+  }
+  if (!is.null(random_kinds)) {
+    attr(.data, "impossible_kinds") <- random_kinds
   }
   .data
 }

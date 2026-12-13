@@ -390,6 +390,41 @@ dirt_survey_export(dat_types, seed = 1)[1:5, c(1, 3, 4, 6, 9:12)] |>
   kable()
 ```
 
+## Different dirt in every dataset
+
+If every dataset contains the same misspellings and the same missing codes, a
+cleaning script written once solves every later exercise. Several options draw
+the kind of dirt at random for each dataset instead, so students have to look
+at the data each time:
+
+- `dirt_demographics(gender_coding = "random", typos = "generated")`: genders written as words, letters, numbers or in German, with newly generated typos.
+- `dirt_missingness(pool = "random")`: 2 to 4 missing codes drawn from a larger pool.
+- `dirt_dates(n_formats = 3)`: a different subset of date formats.
+- `dirt_untidy(pattern = "random")`: a different block/trial format.
+- `dirt_header_rows(headers = "random")`: a different number of lines to skip.
+- `dirt_impossible_values(replacement_value = "random")`: different kinds of impossible value.
+
+`dirt_log()` collects what each step did into one list for the instructor.
+
+```{r}
+make_dataset <- function(seed) {
+  truffle_likert(n_per_condition = 30, n_items = 4, seed = seed) |>
+    truffle_demographics() |>
+    dirt_demographics(gender_coding = "random", typos = "generated",
+                      p_fmt_misspell = .15, seed = seed) |>
+    dirt_missingness(prop = .05, pool = "random", seed = seed) |>
+    dirt_dates(n_formats = 3, seed = seed)
+}
+
+for (s in 1:2) {
+  log <- dirt_log(make_dataset(s))
+  cat("Dataset", s, "\n",
+      " gender coding:", log$demographics$gender_coding, "\n",
+      " missing codes:", paste0("'", log$missing_codes, "'", collapse = ", "), "\n",
+      " date formats: ", paste(log$date_formats, collapse = ", "), "\n")
+}
+```
+
 # Snuffle functions to help find truffles
 
 `snuffle_` functions help the user find truffles (underlying effects) among the
