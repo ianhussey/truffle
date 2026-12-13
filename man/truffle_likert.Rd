@@ -22,7 +22,8 @@ truffle_likert(
   reverse_items = NULL,
   latent_means = NULL,
   p_null = 0,
-  scales = NULL
+  scales = NULL,
+  response_shift = 0
 )
 }
 \arguments{
@@ -92,6 +93,14 @@ Default 0.}
 \code{n_items}, \code{n_levels}, \code{alpha}, item prefixes (e.g.,
 \code{PHQ9_item1}) and reverse-keyed items, unless these arguments are
 given.}
+
+\item{response_shift}{Numeric scalar or length-K vector (default 0). Shifts
+every response on a scale, in latent SD units, before discretization,
+to create floor or ceiling effects and skewed responses: e.g., -1.5 makes
+most responses low (as for depression symptoms in a community sample),
+1.5 most responses high. Group differences are kept on the latent
+scale, but a floor or ceiling attenuates them in the observed sum
+scores; the answer key's results give the observed values.}
 }
 \value{
 If \code{return_continuous = FALSE}:

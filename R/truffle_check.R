@@ -61,6 +61,11 @@
 #' @importFrom stats na.omit cor
 truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   stopifnot(is.data.frame(.data))
+  design <- attr(.data, "truffle_key", exact = TRUE)$design
+  if (!is.null(design) && design %in% c("prepost", "rt_trials")) {
+    stop("truffle_check() is for data from truffle_likert(); for '", design,
+         "' data, see truffle_key(.data)$results.")
+  }
   has_condition <- "condition" %in% names(.data)
   if (has_condition) {
     lv <- unique(as.character(stats::na.omit(.data$condition)))

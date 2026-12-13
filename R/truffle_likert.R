@@ -50,6 +50,13 @@
 #'   \code{n_items}, \code{n_levels}, \code{alpha}, item prefixes (e.g.,
 #'   \code{PHQ9_item1}) and reverse-keyed items, unless these arguments are
 #'   given.
+#' @param response_shift Numeric scalar or length-K vector (default 0). Shifts
+#'   every response on a scale, in latent SD units, before discretization,
+#'   to create floor or ceiling effects and skewed responses: e.g., -1.5 makes
+#'   most responses low (as for depression symptoms in a community sample),
+#'   1.5 most responses high. Group differences are kept on the latent
+#'   scale, but a floor or ceiling attenuates them in the observed sum
+#'   scores; the answer key's results give the observed values.
 #' @param reverse_items Optional reverse-keyed items. Either a single whole
 #'   number \code{k}, in which case \code{k} randomly chosen items per scale
 #'   are reverse-keyed, or a character vector of item column names (e.g.,
@@ -160,7 +167,8 @@ truffle_likert <- function(
   reverse_items = NULL,
   latent_means = NULL,
   p_null = 0,
-  scales = NULL
+  scales = NULL,
+  response_shift = 0
 ) {
   if (!is.null(seed)) {
     set.seed(seed)
@@ -222,6 +230,11 @@ truffle_likert <- function(
     stop("When a vector, `n_levels` must have length K = ", K, ".")
   }
 
+  if (!is.numeric(response_shift) || any(!is.finite(response_shift)) ||
+      !length(response_shift) %in% c(1L, K)) {
+    stop("`response_shift` must be numeric, scalar or length K = ", K, ".")
+  }
+
   # --- helpers ---
   .regex_escape <- function(x) gsub("([][{}()+*^$|\\.?*\\\\])", "\\\\\\1", x)
   escaped_prefixes <- vapply(prefixes, .regex_escape, character(1))
@@ -240,6 +253,11 @@ truffle_likert <- function(
 
   # Discretize a continuous data.frame by blocks with per-factor n_levels
   .discretize_by_blocks <- function(df_cont, blocks, n_levels_vec) {
+    shift_vec <- if (length(response_shift) == 1L) {
+      rep(response_shift, length(blocks))
+    } else {
+      response_shift
+    }
     stopifnot(length(blocks) == length(n_levels_vec))
     pieces <- vector("list", length(blocks))
     for (i in seq_along(blocks)) {
@@ -252,7 +270,7 @@ truffle_likert <- function(
         n_levels = n_levels_vec[i],
         ordered = FALSE,
         method = "fixed",
-        mu_ref = 0,
+        mu_ref = -shift_vec[i],
         sd_ref = 1
       )
     }
@@ -393,7 +411,8 @@ truffle_likert <- function(
       condition_names = condition_names,
       reverse_items = reverse_items,
       seed = seed,
-      latent_means = mean_mat
+      latent_means = mean_mat,
+      response_shift = response_shift
     )
 
     if (return_continuous) {
@@ -448,7 +467,8 @@ truffle_likert <- function(
       n = c(total = as.integer(n_per_condition)),
       condition_names = NULL,
       reverse_items = reverse_items,
-      seed = seed
+      seed = seed,
+      response_shift = response_shift
     )
 
     if (return_continuous) {
@@ -469,7 +489,7 @@ truffle_likert <- function(
 .finish_truffle <- function(dat_lik, blocks, factors, prefixes, n_items,
                             n_levels_vec, alpha, r_among_outcomes, d_vec,
                             design, n, condition_names, reverse_items, seed,
-                            latent_means = NULL) {
+                            latent_means = NULL, response_shift = 0) {
   K <- length(factors)
   labels <- .scale_label(prefixes)
   item_cols <- unlist(blocks, use.names = FALSE)
@@ -520,6 +540,9 @@ truffle_likert <- function(
   )
   if (!is.null(d_vec)) {
     targets$approx_d <- as.numeric(d_vec)
+  }
+  if (any(response_shift != 0)) {
+    targets$response_shift <- rep_len(as.numeric(response_shift), K)
   }
 
   target_r <- if (is.matrix(r_among_outcomes)) {

@@ -1,7 +1,7 @@
 #' Answer Key for a Generated Dataset
 #'
-#' Returns the answer key that [truffle_likert()] attaches to every dataset it
-#' generates. The key holds both the population values the data were
+#' Returns the answer key that [truffle_likert()], [truffle_prepost()] and
+#' [truffle_rt_trials()] attach to every dataset they generate. The key holds both the population values the data were
 #' generated from and the results a perfect analysis of this exact clean
 #' dataset gives, so students' answers can be checked against it.
 #'
@@ -16,7 +16,11 @@
 #'
 #' @return A list with:
 #' \describe{
-#'   \item{`design`}{The study design.}
+#'   \item{`design`}{The study design: `"factorial_between2"`,
+#'     `"factorial_between"`, `"crosssectional"`, `"prepost"` (see
+#'     [truffle_prepost()], whose key also has `times`, and whose `items`
+#'     have a `time` column) or `"rt_trials"` (see [truffle_rt_trials()],
+#'     whose key has `participants` and `outliers` instead of `items`).}
 #'   \item{`n`}{Named integer vector: the number of participants per
 #'     condition, or the total N for cross-sectional data.}
 #'   \item{`targets`}{A data frame with one row per scale: the scale label,
