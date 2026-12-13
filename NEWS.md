@@ -1,3 +1,19 @@
+# truffle 0.9.0
+
+* New `truffle_prepost()` generates pre-post designs (one condition) and
+  mixed designs (two or more conditions, e.g. a 2 x 2 RCT) in wide format,
+  with a test-retest correlation and a condition-by-time interaction, and
+  an answer key with change-score results.
+* New `truffle_rt_trials()` generates trial-level reaction time data for a
+  within-participant task, with participant differences in speed and
+  effect size, errors, anticipations and lapses. The answer key gives the
+  results for three exclusion pipelines.
+* `truffle_likert()` gains `response_shift`, for floor and ceiling effects
+  and skewed responses. It uses no random numbers, so seeds give the same
+  draws as before.
+* `truffle_grade()` handles pre-post data; `truffle_check()` says to use the
+  answer key for pre-post and reaction time data.
+
 # truffle 0.8.0
 
 * Exercises and grading:

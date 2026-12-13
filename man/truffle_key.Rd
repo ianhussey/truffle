@@ -14,7 +14,11 @@ when \code{return_continuous = TRUE}.}
 \value{
 A list with:
 \describe{
-\item{\code{design}}{The study design.}
+\item{\code{design}}{The study design: \code{"factorial_between2"},
+\code{"factorial_between"}, \code{"crosssectional"}, \code{"prepost"} (see
+\code{\link[=truffle_prepost]{truffle_prepost()}}, whose key also has \code{times}, and whose \code{items}
+have a \code{time} column) or \code{"rt_trials"} (see \code{\link[=truffle_rt_trials]{truffle_rt_trials()}},
+whose key has \code{participants} and \code{outliers} instead of \code{items}).}
 \item{\code{n}}{Named integer vector: the number of participants per
 condition, or the total N for cross-sectional data.}
 \item{\code{targets}}{A data frame with one row per scale: the scale label,
@@ -39,8 +43,8 @@ and observed correlations between age and each scale's sum score.}
 }
 }
 \description{
-Returns the answer key that \code{\link[=truffle_likert]{truffle_likert()}} attaches to every dataset it
-generates. The key holds both the population values the data were
+Returns the answer key that \code{\link[=truffle_likert]{truffle_likert()}}, \code{\link[=truffle_prepost]{truffle_prepost()}} and
+\code{\link[=truffle_rt_trials]{truffle_rt_trials()}} attach to every dataset they generate. The key holds both the population values the data were
 generated from and the results a perfect analysis of this exact clean
 dataset gives, so students' answers can be checked against it.
 }

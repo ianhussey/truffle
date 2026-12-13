@@ -22,7 +22,7 @@ Data can then be made dirty in several different ways to create common data proc
 
 Users can then be set the challenge to properly wrangle the dataset to remove the dirt and uncover the truffle, e.g., to answer questions like "are there significant differences between groups, and of what effect size?"
 
-Note that the package is intentionally narrow: it is designed for a specific use-case in my teaching. The `truffle_` functions generate between-groups experiments (two or more conditions, equal or unequal group sizes, optionally with scales modeled on common questionnaires and age as a covariate) and single-group cross-sectional data.
+Note that the package is intentionally narrow: it is designed for a specific use-case in my teaching. The `truffle_` functions generate between-groups experiments (two or more conditions, equal or unequal group sizes, optionally with scales modeled on common questionnaires and age as a covariate) single-group cross-sectional data, pre-post and mixed designs (`truffle_prepost()`, e.g. a 2x2 RCT), and trial-level reaction time tasks (`truffle_rt_trials()`). `response_shift` adds floor and ceiling effects.
 
 ## Existing R packages
 
@@ -182,14 +182,6 @@ truffle_grade(cleaned, ex)
 ```
 
 See `vignette("exercises", package = "truffle")` for a worked solution.
-
-## TODO
-
-Possible extensions:
-
-- Other study designs, e.g., mixed within-between for a 2x2 RCT
-
-
 
 ## Installation
 

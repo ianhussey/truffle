@@ -83,7 +83,8 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
 
   results <- NULL
   key <- attr(solution, "truffle_key", exact = TRUE)
-  if (!is.null(key) && all(key$items$item %in% names(submission))) {
+  if (!is.null(key) && !is.null(key$items) &&
+      all(key$items$item %in% names(submission))) {
     results <- .grade_results(submission, solution, key)
   }
 
@@ -133,6 +134,18 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
 # Main results of the solution and the submission side by side
 .grade_results <- function(submission, solution, key) {
   n_levels <- stats::setNames(as.list(key$targets$n_levels), key$targets$scale)
+  if (identical(key$design, "prepost")) {
+    lv <- if (length(key$n) > 1L) names(key$n) else NULL
+    if (!is.null(lv) && !"condition" %in% names(submission)) {
+      return(NULL)
+    }
+    nl <- unlist(n_levels)
+    sol <- .prepost_results(solution, key$items, nl, lv, key$times)$results
+    sub <- .prepost_results(submission, key$items, nl, lv, key$times)$results
+    return(.results_side_by_side(sol, sub, c("n", "mean_change", "d_z", "d",
+                                             "t", "p", "F", "eta_sq",
+                                             "alpha_pre", "alpha_post")))
+  }
   between <- !identical(key$design, "crosssectional") &&
     "condition" %in% names(solution)
   lv <- if (between) names(key$n) else NULL
@@ -141,8 +154,12 @@ truffle_grade <- function(submission, solution, id = "id", tolerance = 1e-6) {
                           if (between) "condition" else NULL, lv)$results
   sub <- .truffle_results(submission, key$items, n_levels, cond,
                           if (is.null(cond)) NULL else lv)$results
-  stats_cols <- intersect(c("n", "d", "t", "p", "F", "eta_sq", "mean", "sd",
-                            "alpha"), intersect(names(sol), names(sub)))
+  .results_side_by_side(sol, sub, c("n", "d", "t", "p", "F", "eta_sq",
+                                    "mean", "sd", "alpha"))
+}
+
+.results_side_by_side <- function(sol, sub, stats_cols) {
+  stats_cols <- intersect(stats_cols, intersect(names(sol), names(sub)))
   out <- do.call(rbind, lapply(stats_cols, function(st) {
     data.frame(scale = sol$scale, statistic = st, solution = sol[[st]],
                submission = sub[[st]][match(sol$scale, sub$scale)])

@@ -582,3 +582,61 @@ truffle_key(dat_cov)$targets |>
 truffle_key(dat_cov)$covariates |>
   kable(digits = 2)
 ```
+
+## Floor and ceiling effects
+
+`response_shift` moves all responses on a scale up or down before they are
+cut into response options, giving the floor and ceiling effects and skewed
+distributions common for, e.g., symptom questionnaires in community samples.
+The latent effect is unchanged, but the observed effect can be attenuated.
+
+```{r}
+dat_floor <- truffle_likert(n_items = 5, n_levels = 4,
+                            n_per_condition = 200,
+                            response_shift = -1.5,
+                            seed = 1)
+
+table(dat_floor$X1_item1)
+
+truffle_key(dat_floor)$results[, c("scale", "d", "p")] |>
+  kable(digits = 2)
+```
+
+## Pre-post and mixed designs
+
+`truffle_prepost()` measures every scale twice. With one condition it is a
+pre-post design; with two or more it is a mixed design (e.g., a 2 x 2
+randomized controlled trial), where `approx_d_change` is the
+condition-by-time interaction. The data are in wide format, so students may
+need to reshape them.
+
+```{r}
+dat_rct <- truffle_prepost(n_per_condition = 60,
+                           n_items = 4,
+                           approx_d_change = 0.6,
+                           r_prepost = 0.6,
+                           seed = 1)
+
+names(dat_rct)
+
+truffle_key(dat_rct)$results[, c("scale", "mean_control_pre", "mean_control_post",
+                                 "mean_treatment_pre", "mean_treatment_post",
+                                 "d", "p")] |>
+  kable(digits = 2)
+```
+
+## Trial-level reaction times
+
+`truffle_rt_trials()` simulates a reaction time task (e.g., Stroop) at the
+level of single trials, with errors, anticipations and lapses of attention.
+The answer depends on how trials are excluded and aggregated, and the key
+gives the results for three common pipelines.
+
+```{r}
+dat_rt <- truffle_rt_trials(n_participants = 40, n_trials = 60, seed = 1)
+
+head(dat_rt)
+
+truffle_key(dat_rt)$results[, c("pipeline", "n_trials", "effect_ms", "d_z", "p")] |>
+  kable(digits = 2)
+```
