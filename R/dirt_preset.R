@@ -16,11 +16,22 @@
 #'     text labels.}
 #' }
 #' Item columns are taken from the answer key, so custom scale names work.
+#'
+#' Trial-level reaction-time data from [truffle_rt_trials()] get dirt that
+#' suits them instead: impossible reaction times and missing-value codes,
+#' exact duplicated trials, and messy column names (`"easy"`); plus reaction
+#' times as text with units (some in seconds), accuracy coded as words for
+#' some participants, inconsistent condition labels and near-duplicated
+#' trials (`"medium"`); plus a pilot participant left in the data and
+#' reaction times recorded in seconds for a whole participant (`"hard"`).
+#' Error trials and implausibly fast or slow trials are left as they are:
+#' excluding them is part of the analysis, not the cleaning.
 #' File-level dirt (header rows, survey-platform exports, encodings) is
 #' added when writing, e.g. by [truffle_exercise()] or [write_dirty()].
 #'
-#' @param .data A data frame from [truffle_likert()], usually with
-#'   [truffle_demographics()] added.
+#' @param .data A data frame from [truffle_likert()] or [truffle_prepost()],
+#'   usually with [truffle_demographics()] added, or from
+#'   [truffle_rt_trials()].
 #' @param difficulty One of `"easy"`, `"medium"` or `"hard"`.
 #' @param seed Optional integer seed for reproducibility, passed to
 #'   [set.seed()]. Like `set.seed()`, it changes the global random state;
@@ -51,6 +62,9 @@ dirt_preset <- function(.data, difficulty = c("easy", "medium", "hard"),
   }
   lvl <- match(difficulty, c("easy", "medium", "hard"))
   key <- attr(.data, "truffle_key", exact = TRUE)
+  if (identical(key$design, "rt_trials")) {
+    return(.dirt_preset_rt(.data, difficulty, lvl, key))
+  }
   items <- if (!is.null(key)) key$items$item else grep("^X", names(.data), value = TRUE)
   n_levels <- if (!is.null(key)) {
     stats::setNames(key$targets$n_levels[match(key$items$scale, key$targets$scale)],
@@ -170,4 +184,65 @@ dirt_preset <- function(.data, difficulty = c("easy", "medium", "hard"),
   }
   attr(sol, "excluded_ids") <- base$id[exclude]
   sol
+}
+
+# dirt_preset() for trial-level reaction times
+.dirt_preset_rt <- function(.data, difficulty, lvl, key) {
+  d <- as.data.frame(.data)
+  n <- nrow(d)
+  rt <- d$rt
+  rt_txt <- if (lvl >= 2) {
+    dirt_numbers(d["rt"], cols = "rt", p_mixed = .05)$rt
+  } else {
+    rt
+  }
+  # a whole participant recorded in seconds
+  if (lvl >= 3) {
+    p_sec <- sample(unique(d$id), 1)
+    in_sec <- d$id == p_sec
+    rt_txt[in_sec] <- format(rt[in_sec] / 1000, nsmall = 3, trim = TRUE)
+  }
+  # impossible reaction times and missing-value codes: unrecoverable
+  bad <- sort(sample.int(n, max(1, round(.02 * n))))
+  codes <- if (lvl >= 2) {
+    sample(c("-99", "-999", "", "NA", "missing", "timeout", "0", "-1"),
+           sample(2:4, 1))
+  } else {
+    c(NA, "-99", "0")
+  }
+  rt_txt <- as.character(rt_txt)
+  rt_txt[bad] <- sample(codes, length(bad), replace = TRUE)
+  d$rt <- if (lvl >= 2) rt_txt else suppressWarnings(as.numeric(rt_txt))
+  # accuracy coded as words for some participants (another script version)
+  if (lvl >= 2) {
+    ids <- unique(d$id)
+    wordy <- d$id %in% sample(ids, max(1, round(length(ids) / 4)))
+    d$correct <- as.character(d$correct)
+    d$correct[wordy] <- ifelse(d$correct[wordy] == "1", "correct", "error")
+    d <- dirt_categories(d, cols = "condition", prop = .05)
+  }
+  base_n <- nrow(d)
+  # a pilot participant left in the data
+  if (lvl >= 3) {
+    pilot <- d[d$id == sample(unique(d$id), 1), , drop = FALSE]
+    pilot$id <- if (is.numeric(d$id)) 999 else "pilot"
+    d <- rbind(pilot, d)
+  }
+  d <- dirt_duplicates(d, prop = .01, prop_near = if (lvl >= 2) .005 else 0,
+                       keep_cols = c("id", "trial", "condition", "correct"))
+  dups <- attr(d, "duplicates", exact = TRUE)
+  d <- d[order(suppressWarnings(as.numeric(d$id)), d$trial), , drop = FALSE]
+  rownames(d) <- NULL
+  attr(d, "duplicates") <- dups
+  d <- dirt_colnames(d, prop = if (lvl >= 3) .4 else .2,
+                     allow_duplicates = FALSE, reserved_prob = 0)
+  attr(d, "dirt_preset") <- difficulty
+
+  sol <- as.data.frame(.data)
+  sol$rt[bad] <- NA
+  rownames(sol) <- NULL
+  attr(sol, "truffle_key") <- key
+  attr(sol, "excluded_ids") <- if (lvl >= 3) pilot$id[1] else sol$id[0]
+  attr(d, "solution") <- sol
+  d
 }

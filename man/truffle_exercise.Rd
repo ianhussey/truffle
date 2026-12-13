@@ -5,6 +5,7 @@
 \title{Create a Data-Cleaning Exercise}
 \usage{
 truffle_exercise(
+  design = c("between", "crosssectional", "prepost", "rt"),
   n_per_condition = 60,
   difficulty = c("easy", "medium", "hard"),
   randomize = TRUE,
@@ -15,7 +16,12 @@ truffle_exercise(
 )
 }
 \arguments{
-\item{n_per_condition}{Participants per condition. Default 60.}
+\item{design}{One of \code{"between"} (default), \code{"crosssectional"},
+\code{"prepost"} or \code{"rt"}; see Details.}
+
+\item{n_per_condition}{Participants per condition. Default 60. For
+\code{"crosssectional"}, the number of participants; for \code{"rt"}, the number
+of participants, who each do both conditions.}
 
 \item{difficulty}{One of \code{"easy"}, \code{"medium"} or \code{"hard"}; see
 \code{\link[=dirt_preset]{dirt_preset()}}. At \code{"medium"} the file also has note lines above the
@@ -36,22 +42,22 @@ student when \code{student_ids} is given). The folder is created if needed.}
 \item{seed}{Integer seed. Default \code{NULL} draws one, which is stored in
 the result so the exercise can be regenerated.}
 
-\item{...}{Further arguments passed to \code{\link[=truffle_likert]{truffle_likert()}} (e.g.,
+\item{...}{Further arguments passed to the data generator
+(\code{\link[=truffle_likert]{truffle_likert()}}, \code{\link[=truffle_prepost]{truffle_prepost()}} or \code{\link[=truffle_rt_trials]{truffle_rt_trials()}}; e.g.,
 \code{scales = "PHQ9"} or \code{approx_d_between_groups = 0.3}), which override
 the randomized values.}
 }
 \value{
 A list of class \code{"truffle_exercise"} with \code{dirty}, \code{solution},
 \code{key} (see \code{\link[=truffle_key]{truffle_key()}}), \code{brief} (character lines),
-\code{codebook} (a data frame), \code{difficulty}, \code{seed} and \code{files} (the paths
+\code{codebook} (a data frame), \code{design}, \code{difficulty}, \code{seed} and \code{files} (the paths
 written, if any). With \code{student_ids}, a named list of these, one per
 student.
 }
 \description{
-Generates a complete data-cleaning exercise in one call: clean data from
-\code{\link[=truffle_likert]{truffle_likert()}} and \code{\link[=truffle_demographics]{truffle_demographics()}}, a dirty version from
-\code{\link[=dirt_preset]{dirt_preset()}}, the ideally cleaned solution, the answer key, a written
-brief and a codebook. Optionally writes the files a student receives (the
+Generates a complete data-cleaning exercise in one call: clean data, a
+dirty version from \code{\link[=dirt_preset]{dirt_preset()}}, the ideally cleaned solution, the
+answer key, a written brief and a codebook. Optionally writes the files a student receives (the
 dirty data, the brief and the codebook) to a folder, with the solution in
 a separate subfolder.
 }
@@ -64,12 +70,37 @@ formatted. So each new seed gives a different exercise, for repeated
 practice, and with \code{student_ids} every student gets their own version of
 the same exercise, which can be regenerated from the seed and the
 student's id for grading with \code{\link[=truffle_grade]{truffle_grade()}}.
+
+The \code{design} sets the study:
+\describe{
+\item{\code{"between"}}{an experiment with two (sometimes three) conditions
+and one or two questionnaires, from \code{\link[=truffle_likert]{truffle_likert()}}; the task ends
+in comparing the conditions.}
+\item{\code{"crosssectional"}}{a survey with two or three questionnaires and
+no conditions, from \code{\link[=truffle_likert]{truffle_likert()}}; the task ends in the
+correlations between the scales.}
+\item{\code{"prepost"}}{a randomized pre-post (mixed) design with one or two
+questionnaires answered twice, from \code{\link[=truffle_prepost]{truffle_prepost()}}; the task ends
+in comparing the change between the conditions.}
+\item{\code{"rt"}}{a within-participants reaction-time experiment with one
+row per trial, from \code{\link[=truffle_rt_trials]{truffle_rt_trials()}}; the task ends in the
+effect of condition on reaction times, after excluding error trials
+and implausible reaction times.}
+}
+Demographics from \code{\link[=truffle_demographics]{truffle_demographics()}} are added to all designs
+except \code{"rt"}.
 }
 \examples{
 ex <- truffle_exercise(n_per_condition = 40, difficulty = "medium", seed = 1)
 ex
 head(ex$dirty)
 ex$codebook
+
+# other designs
+pp <- truffle_exercise("prepost", n_per_condition = 30, seed = 1)
+cat(pp$brief, sep = "\n")
+rt <- truffle_exercise("rt", n_per_condition = 20, seed = 1)
+head(rt$dirty)
 
 # one version per student, written to a folder
 dir <- file.path(tempdir(), "exercise")
