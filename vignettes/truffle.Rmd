@@ -115,14 +115,70 @@ dat_truffle_sumscores |>
 ## Check the generated data
 
 `truffle_check()` recovers Cohen's *d* per scale, the correlation matrix among
-sum scores, and item-level histograms by condition.
+sum scores, Cronbach's alpha, and item-level histograms by condition. It also
+works for cross-sectional data, where it skips Cohen's *d*.
 
 ```{r, fig.height = 5}
 check <- truffle_check(dat_truffle)
 
 check$cohens_d
 check$r
+check$alpha
 check$item_histograms
+```
+
+## The answer key
+
+Every dataset from `truffle_likert()` carries an answer key. `truffle_key()`
+returns the values the data were generated from (`targets`, `target_r`), which
+items belong to which scale (`items`), and the results a correct analysis of
+this exact clean dataset gives (`results`, `r`): N, M and SD per condition,
+Cohen's *d* with a 95% confidence interval, Student's *t*-test, and Cronbach's
+alpha. Students should match the sample results, not the population targets.
+
+```{r}
+key <- truffle_key(dat_truffle)
+
+key$targets |>
+  kable()
+
+key$results |>
+  kable(digits = 2)
+```
+
+Extract the key right after generating the data: some operations, such as
+`bind_rows()` or writing to a file, drop it.
+
+## Reverse-keyed items
+
+Most real questionnaires include negatively worded items that must be reversed
+before scoring. `reverse_items` reverse-keys either a number of randomly chosen
+items per scale or the named items. The key records which ones, and its results
+are computed on correctly keyed scores.
+
+```{r}
+dat_rev <- truffle_likert(n_per_condition = 100,
+                          n_items = 6,
+                          n_levels = 7,
+                          approx_d_between_groups = 0.5,
+                          reverse_items = 2,
+                          seed = 42)
+
+truffle_key(dat_rev)$items |>
+  kable()
+
+# forgetting to reverse them lowers alpha and attenuates d
+dat_rev |>
+  truffle_sum_scores_by_scale() |>
+  group_by(condition) |>
+  summarize(mean_naive = mean(X1_sum))
+
+reversed <- truffle_key(dat_rev)$items$item[truffle_key(dat_rev)$items$reversed]
+
+dat_rev |>
+  snuffle_sum_scores("X1_", min = 1, max = 7, reverse = reversed) |>
+  group_by(condition) |>
+  summarize(mean_correct = mean(X1_sumscore))
 ```
 
 # Add dirt

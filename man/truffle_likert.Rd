@@ -18,7 +18,8 @@ truffle_likert(
   seed = NULL,
   lv_var = 1,
   x_var = 1,
-  return_continuous = FALSE
+  return_continuous = FALSE,
+  reverse_items = NULL
 )
 }
 \arguments{
@@ -57,6 +58,14 @@ Ignored for \code{"crosssectional"}.}
 \item{x_var}{Numeric scalar or length-K vector of item variances (default 1).}
 
 \item{return_continuous}{Logical. If TRUE, return a list including continuous data and model strings.}
+
+\item{reverse_items}{Optional reverse-keyed items. Either a single whole
+number \code{k}, in which case \code{k} randomly chosen items per scale
+are reverse-keyed, or a character vector of item column names (e.g.,
+\code{c("X1_item2", "X2_item4")}). A reverse-keyed item is scored in the
+opposite direction (\code{n_levels + 1 - x}), as for negatively worded
+items, so it must be reversed again before computing sum scores. Default
+\code{NULL} (none).}
 }
 \value{
 If \code{return_continuous = FALSE}:
@@ -79,6 +88,11 @@ Supports:
 (a) two independent groups with latent mean shifts ("factorial_between2"), or
 (b) a single-group cross-sectional design with specified latent correlations
 ("crosssectional").
+}
+\details{
+Every output carries an answer key in the attribute \code{"truffle_key"}:
+the generating parameters, the item-to-scale map (including which items are
+reverse-keyed), and the results for this sample. See \code{\link[=truffle_key]{truffle_key()}}.
 }
 \examples{
 # Cross-sectional, three factors, scalar r among latents
@@ -130,4 +144,7 @@ dat2 <- truffle_likert(
   seed = 42
 )
 
+# Reverse-keyed items: one per scale
+dat3 <- truffle_likert(n_items = c(5, 5), reverse_items = 1, seed = 42)
+truffle_key(dat3)$items
 }

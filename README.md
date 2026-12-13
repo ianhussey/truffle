@@ -92,6 +92,12 @@ Check that the sum scores conform to the predefined properties and that the item
 truffle_check(dat_truffle)
 ```
 
+Every generated dataset carries an answer key with the generating parameters, the item-to-scale map (including any reverse-keyed items, see `reverse_items`), and the results a correct analysis of this exact dataset gives (M, SD, Cohen's d with CI, t-test, alpha, correlations).
+
+```{r}
+truffle_key(dat_truffle)$results
+```
+
 
 
 Generate data for the same study but make the demographics data mess, add missingness, and add impossible values to the item level data.

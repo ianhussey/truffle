@@ -1,19 +1,32 @@
-#' Check Generated Data (flexible number of scales)
+#' Check Generated Data
 #'
-#' Checks a generated dataset by computing (i) Cohen's \emph{d} per scale
-#' between two groups in \code{condition}, (ii) the correlation matrix among
-#' scale sum scores, and (iii) item-level histograms by condition.
-#' The number of scales is discovered from column names (no need to be fixed at 3).
+#' Checks a dataset by computing, per scale, the sum-score Cohen's \emph{d}
+#' between the two groups in \code{condition} (between-groups designs only),
+#' the correlation matrix among scale sum scores, Cronbach's alpha, and
+#' item-level histograms (by condition where there is one).
 #'
-#' @param .data A data frame containing item-level Likert data and a
-#'   \code{condition} column with exactly two groups. Optional columns
-#'   \code{id}, \code{age}, \code{gender} are ignored in score creation.
+#' Scales and items are taken from the answer key that [truffle_likert()]
+#' attaches (see [truffle_key()]), so custom item prefixes and reverse-keyed
+#' items are handled correctly. If the data have no key (e.g., after
+#' reading them from a file), scales are found from the column names with
+#' \code{id_regex}; in that case reverse-keyed items must be reversed first.
+#'
+#' @param .data A data frame of item-level Likert data. If it has a
+#'   \code{condition} column, that column must have exactly two groups.
+#'   Optional columns \code{id}, \code{age}, \code{gender} are ignored.
+#' @param id_regex Regular expression with one capturing group for the scale
+#'   label, used when \code{.data} has no answer key (default
+#'   \code{"^(X\\d+)"}, matching \code{X1_item1}, \code{X2_item3}, ...).
 #'
 #' @return A list with:
 #' \describe{
-#'   \item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale sum score.}
+#'   \item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale
+#'     sum score (group 2 minus group 1), or \code{NULL} without a
+#'     \code{condition} column.}
 #'   \item{\code{r}}{Correlation matrix among scale sum scores.}
-#'   \item{\code{item_histograms}}{A ggplot object with histograms faceted by item and condition.}
+#'   \item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
+#'   \item{\code{item_histograms}}{A ggplot object with histograms faceted by
+#'     item (and condition).}
 #' }
 #'
 #' @examples
@@ -30,83 +43,93 @@
 #' out <- truffle_check(dat)
 #' out$cohens_d
 #' out$r
+#' out$alpha
 #' out$item_histograms
 #'
+#' # Cross-sectional data with custom scale names
+#' cs <- truffle_likert(study_design = "crosssectional", n_items = c(4, 4),
+#'                      prefixes = c("anxiety_item", "mood_item"),
+#'                      n_per_condition = 100, seed = 1)
+#' truffle_check(cs)$r
+#'
 #' @export
-#' @importFrom dplyr select any_of bind_cols
 #' @importFrom tidyr pivot_longer
 #' @importFrom ggplot2 ggplot aes geom_histogram facet_wrap
 #' @importFrom stats na.omit cor
-truffle_check <- function(.data) {
+truffle_check <- function(.data, id_regex = "^(X\\d+)") {
   stopifnot(is.data.frame(.data))
-  if (!("condition" %in% names(.data))) {
-    stop("`.data` must contain a `condition` column with two groups.")
-  }
-  # Ensure two-group design
-  if (length(unique(na.omit(.data$condition))) != 2L) {
-    stop("`condition` must have exactly two non-missing levels.")
-  }
-
-  # 1) Build sum scores (discover scales automatically)
-  item_block <- dplyr::select(
-    .data,
-    -dplyr::any_of(c("id", "condition", "gender", "age"))
-  )
-  sums_appended <- truffle_sum_scores_by_scale(item_block)
-  sum_cols <- grep("_sum$", names(sums_appended), value = TRUE)
-  if (length(sum_cols) == 0L) {
-    stop("No *_sum columns found after truffle_check().")
-  }
-
-  # Keep only the sums; attach id and condition for analysis
-  dat_sumcores <- dplyr::bind_cols(
-    dplyr::select(.data, dplyr::any_of(c("id", "condition"))),
-    sums_appended[sum_cols]
-  )
-
-  # 2) Cohen's d per sum score
-  cohens_d_function <- function(x, g) {
-    # g expected to be 2 groups; handle NAs safely
-    ok <- !(is.na(x) | is.na(g))
-    x <- x[ok]
-    g <- droplevels(as.factor(g[ok]))
-    if (nlevels(g) != 2L) {
-      return(NA_real_)
+  has_condition <- "condition" %in% names(.data)
+  if (has_condition) {
+    lv <- unique(as.character(stats::na.omit(.data$condition)))
+    if (length(lv) != 2L) {
+      stop("`condition` must have exactly two non-missing levels.")
     }
-    m <- tapply(x, g, mean)
-    s <- tapply(x, g, sd)
-    n <- table(g)
-    sp <- sqrt(((n[1] - 1) * s[1]^2 + (n[2] - 1) * s[2]^2) / (sum(n) - 2))
-    unname((m[2] - m[1]) / sp) # group2 - group1
+    # keep the order used when generating, if known
+    key <- attr(.data, "truffle_key", exact = TRUE)
+    if (!is.null(key) && all(names(key$n) %in% lv) && length(key$n) == 2L) {
+      lv <- names(key$n)
+    } else if (is.factor(.data$condition)) {
+      lv <- intersect(levels(.data$condition), lv)
+    }
   }
-  d_vec <- vapply(
-    sum_cols,
-    function(cc) {
-      cohens_d_function(dat_sumcores[[cc]], dat_sumcores$condition)
-    },
-    numeric(1)
+
+  key <- attr(.data, "truffle_key", exact = TRUE)
+  if (!is.null(key) && all(key$items$item %in% names(.data))) {
+    items <- key$items
+    n_levels <- stats::setNames(as.list(key$targets$n_levels), key$targets$scale)
+  } else {
+    cand <- setdiff(names(.data), c("id", "condition", "gender", "age"))
+    cand <- grep(id_regex, cand, value = TRUE, perl = TRUE)
+    if (length(cand) == 0L) {
+      stop("No item columns match `id_regex` = ", id_regex, ".")
+    }
+    items <- data.frame(
+      item = cand,
+      scale = sub(paste0(id_regex, ".*"), "\\1", cand, perl = TRUE),
+      reversed = FALSE,
+      stringsAsFactors = FALSE
+    )
+    n_levels <- lapply(split(items$item, items$scale), function(cols) {
+      max(unlist(lapply(.data[cols], function(v) {
+        suppressWarnings(as.numeric(as.character(v)))
+      })), na.rm = TRUE)
+    })
+  }
+
+  res <- .truffle_results(
+    .data,
+    items = items,
+    n_levels = n_levels,
+    condition = if (has_condition) "condition" else NULL,
+    condition_levels = if (has_condition) lv else NULL
   )
-  names(d_vec) <- sub("_sum$", "", sum_cols)
-  d_vec <- round(d_vec, 2)
 
-  # 3) Correlation matrix among sum scores
-  r_mat <- cor(dat_sumcores[sum_cols], use = "pairwise.complete.obs")
-  r_mat <- round(r_mat, 2)
+  cohens_d <- if (has_condition) {
+    stats::setNames(round(res$results$d, 2), res$results$scale)
+  } else {
+    NULL
+  }
+  alpha <- stats::setNames(round(res$results$alpha, 2), res$results$scale)
 
-  # 4) Item histograms by condition
-  item_histograms <- .data |>
-    tidyr::pivot_longer(
-      cols = tidyselect::starts_with("X"),
-      names_to = "item",
-      values_to = "score"
-    ) |>
-    ggplot2::ggplot(ggplot2::aes(score)) +
-    ggplot2::geom_histogram(binwidth = 1) +
-    ggplot2::facet_wrap(item ~ condition)
+  long <- tidyr::pivot_longer(
+    .data[c(if (has_condition) "condition", items$item)],
+    cols = tidyselect::all_of(items$item),
+    names_to = "item",
+    values_to = "score",
+    values_transform = list(score = function(v) suppressWarnings(as.numeric(as.character(v))))
+  )
+  item_histograms <- ggplot2::ggplot(long, ggplot2::aes(score)) +
+    ggplot2::geom_histogram(binwidth = 1)
+  item_histograms <- if (has_condition) {
+    item_histograms + ggplot2::facet_wrap(item ~ condition)
+  } else {
+    item_histograms + ggplot2::facet_wrap(~item)
+  }
 
   list(
-    cohens_d = d_vec,
-    r = r_mat,
+    cohens_d = cohens_d,
+    r = round(res$r, 2),
+    alpha = alpha,
     item_histograms = item_histograms
   )
 }

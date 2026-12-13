@@ -1,3 +1,29 @@
+# truffle 0.3.0
+
+* Answer keys. Every dataset from `truffle_likert()` now carries an answer key
+  in the `"truffle_key"` attribute, returned by the new `truffle_key()`. It
+  holds the generating parameters (`targets`, `target_r`), the item-to-scale
+  map (`items`), and the results for the sample: N, M and SD per condition,
+  Cohen's d with a 95% CI, Student's t-test and Cronbach's alpha (`results`)
+  and the sum-score correlations (`r`).
+* `truffle_likert()` gains `reverse_items`, to reverse-key a number of
+  randomly chosen items per scale or named items.
+* `truffle_check()`:
+  * uses the answer key when present, so custom item prefixes and
+    reverse-keyed items are handled; otherwise scales are found with the new
+    `id_regex` argument;
+  * works for cross-sectional data (no `condition` column), returning
+    `cohens_d = NULL`;
+  * also returns Cronbach's alpha per scale (`alpha`);
+  * computes d as the second condition minus the first in the order used
+    when generating (previously alphabetical, which flipped the sign for
+    some custom `condition_names`), and on complete cases rather than
+    prorated sums.
+* The documentation of `snuffle_sum_scores()` and
+  `truffle_sum_scores_by_scale()` now explains when to use each.
+* New simulation tests check that generated data recover the target alpha,
+  d and r.
+
 # truffle 0.2.0
 
 * More realistic dirt. New options are off by default, so existing code gives

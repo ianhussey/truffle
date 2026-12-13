@@ -2,28 +2,43 @@
 % Please edit documentation in R/truffle_check.R
 \name{truffle_check}
 \alias{truffle_check}
-\title{Check Generated Data (flexible number of scales)}
+\title{Check Generated Data}
 \usage{
-truffle_check(.data)
+truffle_check(.data, id_regex = "^(X\\\\d+)")
 }
 \arguments{
-\item{.data}{A data frame containing item-level Likert data and a
-\code{condition} column with exactly two groups. Optional columns
-\code{id}, \code{age}, \code{gender} are ignored in score creation.}
+\item{.data}{A data frame of item-level Likert data. If it has a
+\code{condition} column, that column must have exactly two groups.
+Optional columns \code{id}, \code{age}, \code{gender} are ignored.}
+
+\item{id_regex}{Regular expression with one capturing group for the scale
+label, used when \code{.data} has no answer key (default
+\code{"^(X\\d+)"}, matching \code{X1_item1}, \code{X2_item3}, ...).}
 }
 \value{
 A list with:
 \describe{
-\item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale sum score.}
+\item{\code{cohens_d}}{Named numeric vector: Cohen's \emph{d} per scale
+sum score (group 2 minus group 1), or \code{NULL} without a
+\code{condition} column.}
 \item{\code{r}}{Correlation matrix among scale sum scores.}
-\item{\code{item_histograms}}{A ggplot object with histograms faceted by item and condition.}
+\item{\code{alpha}}{Named numeric vector: Cronbach's alpha per scale.}
+\item{\code{item_histograms}}{A ggplot object with histograms faceted by
+item (and condition).}
 }
 }
 \description{
-Checks a generated dataset by computing (i) Cohen's \emph{d} per scale
-between two groups in \code{condition}, (ii) the correlation matrix among
-scale sum scores, and (iii) item-level histograms by condition.
-The number of scales is discovered from column names (no need to be fixed at 3).
+Checks a dataset by computing, per scale, the sum-score Cohen's \emph{d}
+between the two groups in \code{condition} (between-groups designs only),
+the correlation matrix among scale sum scores, Cronbach's alpha, and
+item-level histograms (by condition where there is one).
+}
+\details{
+Scales and items are taken from the answer key that \code{\link[=truffle_likert]{truffle_likert()}}
+attaches (see \code{\link[=truffle_key]{truffle_key()}}), so custom item prefixes and reverse-keyed
+items are handled correctly. If the data have no key (e.g., after
+reading them from a file), scales are found from the column names with
+\code{id_regex}; in that case reverse-keyed items must be reversed first.
 }
 \examples{
 dat <- truffle_likert(
@@ -39,6 +54,13 @@ dat <- truffle_likert(
 out <- truffle_check(dat)
 out$cohens_d
 out$r
+out$alpha
 out$item_histograms
+
+# Cross-sectional data with custom scale names
+cs <- truffle_likert(study_design = "crosssectional", n_items = c(4, 4),
+                     prefixes = c("anxiety_item", "mood_item"),
+                     n_per_condition = 100, seed = 1)
+truffle_check(cs)$r
 
 }

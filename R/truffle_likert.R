@@ -28,6 +28,18 @@
 #' @param lv_var Numeric scalar or length-K vector of latent variances (default 1).
 #' @param x_var Numeric scalar or length-K vector of item variances (default 1).
 #' @param return_continuous Logical. If TRUE, return a list including continuous data and model strings.
+#' @param reverse_items Optional reverse-keyed items. Either a single whole
+#'   number \code{k}, in which case \code{k} randomly chosen items per scale
+#'   are reverse-keyed, or a character vector of item column names (e.g.,
+#'   \code{c("X1_item2", "X2_item4")}). A reverse-keyed item is scored in the
+#'   opposite direction (\code{n_levels + 1 - x}), as for negatively worded
+#'   items, so it must be reversed again before computing sum scores. Default
+#'   \code{NULL} (none).
+#'
+#' @details
+#' Every output carries an answer key in the attribute \code{"truffle_key"}:
+#' the generating parameters, the item-to-scale map (including which items are
+#' reverse-keyed), and the results for this sample. See [truffle_key()].
 #'
 #' @return
 #' If \code{return_continuous = FALSE}:
@@ -90,6 +102,9 @@
 #'   seed = 42
 #' )
 #'
+#' # Reverse-keyed items: one per scale
+#' dat3 <- truffle_likert(n_items = c(5, 5), reverse_items = 1, seed = 42)
+#' truffle_key(dat3)$items
 #' @export
 #' @importFrom lavaan simulateData
 #' @importFrom dplyr bind_rows mutate relocate row_number
@@ -108,7 +123,8 @@ truffle_likert <- function(
   seed = NULL,
   lv_var = 1,
   x_var = 1,
-  return_continuous = FALSE
+  return_continuous = FALSE,
+  reverse_items = NULL
 ) {
   if (!is.null(seed)) {
     set.seed(seed)
@@ -267,6 +283,23 @@ truffle_likert <- function(
       dplyr::relocate(id, .before = 1) |>
       dplyr::relocate(condition, .after = id)
 
+    dat_lik <- .finish_truffle(
+      dat_lik,
+      blocks = blocks,
+      factors = factors,
+      prefixes = prefixes,
+      n_items = n_items,
+      n_levels_vec = n_levels_vec,
+      alpha = alpha,
+      r_among_outcomes = r_among_outcomes,
+      d_vec = d_vec,
+      design = study_design,
+      n = setNames(rep(as.integer(n_per_condition), 2), condition_names),
+      condition_names = condition_names,
+      reverse_items = reverse_items,
+      seed = seed
+    )
+
     if (return_continuous) {
       return(list(
         dat_lik = dat_lik,
@@ -302,6 +335,23 @@ truffle_likert <- function(
     dat_lik$id <- seq_len(nrow(dat_lik))
     dat_lik <- dplyr::relocate(dat_lik, id)
 
+    dat_lik <- .finish_truffle(
+      dat_lik,
+      blocks = blocks,
+      factors = factors,
+      prefixes = prefixes,
+      n_items = n_items,
+      n_levels_vec = n_levels_vec,
+      alpha = alpha,
+      r_among_outcomes = r_among_outcomes,
+      d_vec = NULL,
+      design = study_design,
+      n = c(total = as.integer(n_per_condition)),
+      condition_names = NULL,
+      reverse_items = reverse_items,
+      seed = seed
+    )
+
     if (return_continuous) {
       return(list(
         dat_lik = dat_lik,
@@ -314,4 +364,90 @@ truffle_likert <- function(
       return(dat_lik)
     }
   }
+}
+
+# Reverse-key items and attach the answer key
+.finish_truffle <- function(dat_lik, blocks, factors, prefixes, n_items,
+                            n_levels_vec, alpha, r_among_outcomes, d_vec,
+                            design, n, condition_names, reverse_items, seed) {
+  K <- length(factors)
+  labels <- .scale_label(prefixes)
+  item_cols <- unlist(blocks, use.names = FALSE)
+  items <- data.frame(
+    item = item_cols,
+    scale = rep(labels, vapply(blocks, length, integer(1))),
+    reversed = FALSE,
+    stringsAsFactors = FALSE
+  )
+
+  # which items are reverse-keyed
+  if (!is.null(reverse_items)) {
+    if (is.numeric(reverse_items)) {
+      if (length(reverse_items) != 1L || reverse_items < 0 ||
+          reverse_items != round(reverse_items)) {
+        stop("A numeric `reverse_items` must be a single whole number >= 0.")
+      }
+      if (any(reverse_items >= n_items)) {
+        stop("`reverse_items` must be smaller than the number of items per scale.")
+      }
+      rev_cols <- unlist(lapply(blocks, function(b) {
+        if (reverse_items == 0) character(0) else sample(b, reverse_items)
+      }), use.names = FALSE)
+    } else if (is.character(reverse_items)) {
+      bad <- setdiff(reverse_items, item_cols)
+      if (length(bad) > 0) {
+        stop("Unknown items in `reverse_items`: ", paste(bad, collapse = ", "))
+      }
+      rev_cols <- reverse_items
+    } else {
+      stop("`reverse_items` must be a whole number or a character vector.")
+    }
+    items$reversed <- items$item %in% rev_cols
+    lv <- setNames(n_levels_vec, labels)[items$scale]
+    for (i in which(items$reversed)) {
+      dat_lik[[items$item[i]]] <- (lv[[i]] + 1L) - dat_lik[[items$item[i]]]
+    }
+  }
+
+  alpha_vec <- if (length(alpha) == 1L) rep(alpha, K) else alpha
+  targets <- data.frame(
+    scale = labels,
+    prefix = prefixes,
+    n_items = as.integer(n_items),
+    n_levels = as.integer(n_levels_vec),
+    alpha = as.numeric(alpha_vec),
+    stringsAsFactors = FALSE
+  )
+  if (!is.null(d_vec)) {
+    targets$approx_d <- as.numeric(d_vec)
+  }
+
+  target_r <- if (is.matrix(r_among_outcomes)) {
+    r_among_outcomes
+  } else {
+    m <- matrix(r_among_outcomes, K, K)
+    diag(m) <- 1
+    m
+  }
+  dimnames(target_r) <- list(labels, labels)
+
+  res <- .truffle_results(
+    dat_lik,
+    items = items,
+    n_levels = setNames(as.list(n_levels_vec), labels),
+    condition = if (is.null(condition_names)) NULL else "condition",
+    condition_levels = condition_names
+  )
+
+  attr(dat_lik, "truffle_key") <- list(
+    design = design,
+    n = n,
+    targets = targets,
+    target_r = target_r,
+    items = items,
+    results = res$results,
+    r = res$r,
+    seed = seed
+  )
+  dat_lik
 }

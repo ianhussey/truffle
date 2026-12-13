@@ -200,6 +200,14 @@
 #' A single common `[min, max]` is assumed across all selected items.
 #' If `id_col` is supplied, the function aborts on duplicate IDs.
 #'
+#' **Which scoring function to use:** `snuffle_sum_scores()` is the one for
+#' students: it scores one scale at a time, cleans impossible values,
+#' reverses items and reports diagnostics. [truffle_sum_scores_by_scale()] is
+#' a quick helper for instructors that scores every scale found from the
+#' column names at once, with no cleaning or reversing, and prorates partial
+#' responses. The two agree on complete, clean, correctly keyed data.
+#'
+#' @seealso [truffle_sum_scores_by_scale()], [truffle_key()]
 #' @examples
 #' dat <- tibble::tibble(
 #'   id = 1:3,

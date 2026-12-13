@@ -15,6 +15,14 @@
 #' @param add_counts Logical; if TRUE, also append counts of non-missing items per scale.
 #' @param count_suffix Suffix for the count columns (default "_n").
 #'
+#' @details
+#' This is a quick helper for instructors: it does not clean impossible
+#' values or reverse items. To score data the way a student should (one scale
+#' at a time, with cleaning, reverse-scoring and diagnostics), use
+#' [snuffle_sum_scores()]. The two agree on complete, clean, correctly keyed
+#' data.
+#'
+#' @seealso [snuffle_sum_scores()]
 #' @importFrom utils head
 #' @return A data.frame equal to `.data` with sum-score columns (and optionally
 #'   count columns) appended at the end.

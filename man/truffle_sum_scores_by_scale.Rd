@@ -43,6 +43,13 @@ based on item naming conventions (e.g., X1_item1, X1_item2, ...).
 It can handle missingness and optional prorating, and appends the
 resulting columns to the input data frame.
 }
+\details{
+This is a quick helper for instructors: it does not clean impossible
+values or reverse items. To score data the way a student should (one scale
+at a time, with cleaning, reverse-scoring and diagnostics), use
+\code{\link[=snuffle_sum_scores]{snuffle_sum_scores()}}. The two agree on complete, clean, correctly keyed
+data.
+}
 \examples{
 dat <- data.frame(
   id = 1:3,
@@ -55,4 +62,7 @@ truffle_sum_scores_by_scale(dat)
 
 # Without prorating, and with counts of answered items
 truffle_sum_scores_by_scale(dat, prorate = FALSE, add_counts = TRUE)
+}
+\seealso{
+\code{\link[=snuffle_sum_scores]{snuffle_sum_scores()}}
 }
