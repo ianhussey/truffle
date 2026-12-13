@@ -9,7 +9,8 @@ truffle_demographics(
   gender_probs = c(male = 0.29, female = 0.68, nonbinary = 0.03),
   age_min = 18L,
   age_max = 45L,
-  age_r = NULL
+  age_r = NULL,
+  seed = NULL
 )
 }
 \arguments{
@@ -31,6 +32,11 @@ several scales the targets are combined assuming the scales are
 uncorrelated). Scales are found from the answer key added by
 \code{\link[=truffle_likert]{truffle_likert()}}, or else from item names like \code{X1_item1}. The target
 and observed correlations are added to the answer key as \code{covariates}.}
+
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame containing all original columns of \code{.data}, plus two new

@@ -15,7 +15,10 @@ truffle_reaction_times(n, shift = 200, meanlog = 7, sdlog = 0.3, seed = NULL)
 
 \item{sdlog}{SD of the lognormal on the log scale (default 0.30).}
 
-\item{seed}{Optional integer for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 Numeric vector of reaction times (ms).

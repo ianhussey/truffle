@@ -12,7 +12,10 @@
 #'   columns. Defaults `"item"` and `"response"`.
 #' @param shuffle Logical. Shuffle the row order, as when responses are
 #'   logged in the order they were given? Default `FALSE`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame in long format: all non-item columns, then
 #'   `names_to` and `values_to`. Attributes of `.data` (such as the answer

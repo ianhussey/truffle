@@ -6,6 +6,7 @@
 \usage{
 truffle_sum_scores_by_scale(
   .data,
+  cols = NULL,
   id_regex = "^(X\\\\d+)",
   suffix = "_sum",
   na_rm = TRUE,
@@ -18,8 +19,13 @@ truffle_sum_scores_by_scale(
 \arguments{
 \item{.data}{A data.frame containing item-level data.}
 
+\item{cols}{Optional character vector of item columns to score. By
+default, all items in the answer key, or all columns matching
+\code{id_regex} when there is no key.}
+
 \item{id_regex}{A regular expression with a capturing group for the scale ID
-(default: "^(X\\d+)").}
+(default: "^(X\\d+)"). Used when there is no answer key or \code{cols} is
+given.}
 
 \item{suffix}{A suffix for the resulting sum-score column names (default: "_sum").}
 
@@ -38,14 +44,21 @@ A data.frame equal to \code{.data} with sum-score columns (and optionally
 count columns) appended at the end.
 }
 \description{
-This function computes participant-level sum scores for each scale
-based on item naming conventions (e.g., X1_item1, X1_item2, ...).
-It can handle missingness and optional prorating, and appends the
-resulting columns to the input data frame.
+This function computes participant-level sum scores for each scale and
+appends them to the data. It can handle missingness and optional
+prorating.
 }
 \details{
+Items and scales are taken from the answer key that the \code{truffle_}
+generators attach (see \code{\link[=truffle_key]{truffle_key()}}), so custom item names are handled
+and reverse-keyed items are reversed before summing. For pre-post data,
+each time point gets its own sum score (e.g., \code{X1_pre_sum}). If the data
+have no key (e.g., after reading them from a file), or \code{cols} is given,
+scales are found from the column names with \code{id_regex} (e.g., \code{X1_item1},
+\code{X1_item2} belong to scale \code{X1}) and no items are reversed.
+
 This is a quick helper for instructors: it does not clean impossible
-values or reverse items. To score data the way a student should (one scale
+values, and it reverses items only when the answer key says so. To score data the way a student should (one scale
 at a time, with cleaning, reverse-scoring and diagnostics), use
 \code{\link[=snuffle_sum_scores]{snuffle_sum_scores()}}. The two agree on complete, clean, correctly keyed
 data.
@@ -62,6 +75,12 @@ truffle_sum_scores_by_scale(dat)
 
 # Without prorating, and with counts of answered items
 truffle_sum_scores_by_scale(dat, prorate = FALSE, add_counts = TRUE)
+
+# With an answer key: custom item names and a reverse-keyed item
+gen <- truffle_likert(n_per_condition = 20, n_items = c(3, 3),
+                      prefixes = c("anx", "dep"), reverse_items = 1,
+                      seed = 1)
+head(truffle_sum_scores_by_scale(gen))
 }
 \seealso{
 \code{\link[=snuffle_sum_scores]{snuffle_sum_scores()}}

@@ -8,7 +8,10 @@
 #' @param .data A data frame.
 #' @param col Name of the new column. Default `"comments"`.
 #' @param p_empty Proportion of empty comments. Default 0.6.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the new character column.
 #' @examples

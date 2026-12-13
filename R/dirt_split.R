@@ -17,7 +17,10 @@
 #'   lower-case prefix. Default 0.05.
 #' @param p_only_first,p_only_second Proportion of participants who appear
 #'   only in the first or only in the second table. Defaults 0.03.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A list of two data frames, `first` (the id and all other columns)
 #'   and `second` (the reformatted id and `cols`), in random row order for

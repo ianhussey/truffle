@@ -47,7 +47,10 @@ Default 0.15.}
 
 \item{p_slow}{Proportion of lapses (2,500 to 8,000 ms). Default 0.01.}
 
-\item{seed}{Optional integer seed.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame with one row per trial: \code{id}, \code{trial}, \code{condition},

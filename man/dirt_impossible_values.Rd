@@ -44,7 +44,10 @@ are more common in some conditions. If left in, they then shift the
 group difference rather than only adding noise. Requires a \code{condition}
 column.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with a random proportion of values in the selected columns

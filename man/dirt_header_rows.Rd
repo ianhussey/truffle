@@ -18,7 +18,10 @@ notes), or \code{"random"} to draw 1 to 4 lines (sometimes including a blank
 line) per dataset, so the number of lines to skip differs between
 datasets.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A character vector that can be written to disk with \code{readr::write_lines()}

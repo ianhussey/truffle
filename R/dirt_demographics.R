@@ -47,7 +47,10 @@
 #'   doublings, replacements, case and spacing changes, so each dataset has
 #'   different variants. Codings other than `"words"` always use
 #'   `"generated"`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with character columns `age` and `gender`. The attribute
 #'   `"demographics"` records the gender coding used. If `.data` has

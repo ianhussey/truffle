@@ -12,6 +12,32 @@ must rediscover, then bury them in realistic data-processing challenges
 generator and the package README and vignette for worked examples:
 \code{vignette("truffle", package = "truffle")}.
 }
+\section{Argument conventions}{
+
+The same argument names mean the same thing in every function:
+\itemize{
+\item \code{prop}: the share of rows, cells or names that a \code{dirt_} function
+changes (between 0 and 1).
+\item \verb{p_*} (e.g., \code{p_na}, \code{p_fail}): the probability of one particular
+kind of problem, per row or per value.
+\item \code{cols} and \code{col_pattern}: the columns to work on, given as names
+(\code{cols}) or as a regular expression (\code{col_pattern}). If both are
+given, \code{col_pattern} is ignored. Functions that work on one column
+use \code{col}.
+\item \code{seed}: always the last argument (before \code{...}). A seed is passed
+to \code{\link[=set.seed]{set.seed()}}, so like \code{set.seed()} it changes the global random
+state, and a pipeline of \code{dirt_} functions with no seeds of their own
+is reproducible after one call to \code{set.seed()}. The default \code{NULL}
+leaves the random state alone.
+\item \code{n_per_condition} (for \code{\link[=truffle_likert]{truffle_likert()}}, \code{\link[=truffle_prepost]{truffle_prepost()}}
+and \code{\link[=truffle_exercise]{truffle_exercise()}}) and \code{n_participants} (for
+\code{\link[=truffle_rt_trials]{truffle_rt_trials()}}): the sample size.
+}
+\code{\link[=truffle_likert]{truffle_likert()}}, \code{\link[=truffle_prepost]{truffle_prepost()}} and \code{\link[=truffle_rt_trials]{truffle_rt_trials()}} attach
+an answer key (see \code{\link[=truffle_key]{truffle_key()}}), and the \code{dirt_} functions record what
+they changed (see \code{\link[=dirt_log]{dirt_log()}}).
+}
+
 \seealso{
 Useful links:
 \itemize{

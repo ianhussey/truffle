@@ -22,7 +22,10 @@
 #' @param .data A data frame from [truffle_likert()], usually with
 #'   [truffle_demographics()] added.
 #' @param difficulty One of `"easy"`, `"medium"` or `"hard"`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return The dirty data frame. Its attribute `"dirt_preset"` holds the
 #'   difficulty, and [dirt_log()] returns the records of each step. The

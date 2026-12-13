@@ -8,7 +8,10 @@
 #' @param start,end Character or Date; inclusive date range to sample from
 #'   (defaults: "2022-01-01" .. "2025-12-31").
 #' @param p_na Proportion of empty strings to inject (default 0.02).
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #' @param p_outside Proportion of non-empty dates moved outside the
 #'   data-collection window (up to a year before `start` or after `end`), so
 #'   students must check dates against the study period. Default 0.
@@ -51,12 +54,12 @@ dirt_dates <- function(
   start = "2022-01-01",
   end = "2025-12-31",
   p_na = 0.02,
-  seed = NULL,
   probs = NULL,
   p_outside = 0,
   p_ambiguous = 0,
   p_tz_shift = 0,
-  n_formats = NULL
+  n_formats = NULL,
+  seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
   n <- nrow(.data)

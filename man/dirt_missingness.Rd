@@ -10,12 +10,12 @@ dirt_missingness(
   dirtier = TRUE,
   pool = c(NA, "NA", -99, -999, "", "missing"),
   probs = NULL,
-  col_pattern = "^X",
-  seed = NULL,
   cols = NULL,
+  col_pattern = "^X",
   mechanism = c("MCAR", "MAR", "MNAR"),
   mar_col = NULL,
-  strength = 2
+  strength = 2,
+  seed = NULL
 )
 }
 \arguments{
@@ -44,14 +44,12 @@ attribute \code{"missing_codes"}.}
 giving replacement probabilities (renormalized). Only used when
 \code{pool} is a vector. If \code{NULL}, uses equal probabilities.}
 
+\item{cols}{Optional character vector of column names to modify. Overrides
+\code{col_pattern}.}
+
 \item{col_pattern}{Regular expression for selecting columns to modify
 (default \code{"^X"} = columns whose names start with \code{"X"}).
 Ignored when \code{cols} is given.}
-
-\item{seed}{Optional integer seed for reproducibility.}
-
-\item{cols}{Optional character vector of column names to modify. Overrides
-\code{col_pattern}.}
 
 \item{mechanism}{One of \code{"MCAR"} (default), \code{"MAR"} or
 \code{"MNAR"}.}
@@ -62,6 +60,11 @@ missingness depends on.}
 \item{strength}{For MAR and MNAR: how strongly missingness depends on the
 ranked values. The highest-ranked row is \code{exp(strength)} times as
 likely to be missing as the lowest. Default 2 (about 7 times).}
+
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A modified data frame:

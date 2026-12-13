@@ -7,12 +7,12 @@
 dirt_colnames(
   .data,
   prop = 0.25,
-  seed = NULL,
   allow_duplicates = TRUE,
   reserved_prob = 0.03,
   style = c("subtle", "platform", "question"),
   keep = "id",
-  labels = NULL
+  labels = NULL,
+  seed = NULL
 )
 }
 \arguments{
@@ -20,8 +20,6 @@ dirt_colnames(
 
 \item{prop}{Proportion of column names to corrupt (0 to 1), for the \code{subtle}
 style. Default 0.25.}
-
-\item{seed}{Optional integer seed for reproducibility.}
 
 \item{allow_duplicates}{If TRUE, may introduce duplicate names (default TRUE).}
 
@@ -36,6 +34,11 @@ styles leave unchanged. Default \code{"id"}.}
 \item{labels}{Optional named character vector of question texts for the
 \code{question} style, named by column (e.g., \code{c(age = "How old are you?")}).
 Columns without a label get a generated one.}
+
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 The same data with corrupted column names. Adds attribute

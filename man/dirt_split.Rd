@@ -33,7 +33,10 @@ lower-case prefix. Default 0.05.}
 \item{p_only_first, p_only_second}{Proportion of participants who appear
 only in the first or only in the second table. Defaults 0.03.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A list of two data frames, \code{first} (the id and all other columns)

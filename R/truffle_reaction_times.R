@@ -7,7 +7,10 @@
 #' @param shift Nondecision-time shift in ms (default 200).
 #' @param meanlog Mean of the lognormal on the log scale (default 7).
 #' @param sdlog  SD of the lognormal on the log scale (default 0.30).
-#' @param seed Optional integer for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return Numeric vector of reaction times (ms).
 #' @examples

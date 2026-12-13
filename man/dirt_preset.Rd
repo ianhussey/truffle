@@ -12,7 +12,10 @@ dirt_preset(.data, difficulty = c("easy", "medium", "hard"), seed = NULL)
 
 \item{difficulty}{One of \code{"easy"}, \code{"medium"} or \code{"hard"}.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 The dirty data frame. Its attribute \code{"dirt_preset"} holds the

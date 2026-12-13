@@ -9,7 +9,10 @@
 #'   notes), or `"random"` to draw 1 to 4 lines (sometimes including a blank
 #'   line) per dataset, so the number of lines to skip differs between
 #'   datasets.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A character vector that can be written to disk with `readr::write_lines()`
 #'   or a similar function. Each header row is one line of text, followed by the CSV data.

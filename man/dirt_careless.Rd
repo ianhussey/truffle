@@ -39,7 +39,10 @@ column.}
 that is shortened to 15 to 40 percent of its value for careless
 participants, as speeding usually comes with careless responding.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the careless responses. The attribute \code{"careless"}

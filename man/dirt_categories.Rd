@@ -28,7 +28,10 @@ letters, e.g. \code{"ctrl"}-style), \code{"typo"} and \code{"synonym"}.}
 value, e.g. \code{list(control = c("waitlist", "no intervention"))}. Used by
 \code{"synonym"}; values without synonyms get another type of change.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the modified columns as character.

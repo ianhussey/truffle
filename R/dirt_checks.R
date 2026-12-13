@@ -29,7 +29,10 @@
 #'   attention checks are placed. Defaults as in [dirt_careless()].
 #' @param col_pattern Regular expression for item columns when `cols` is
 #'   `NULL` and there is no answer key. Default `"^X"`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return `.data` with the check columns added. The attribute `"checks"`
 #'   is a list with `attention` (a data frame of each check column and its

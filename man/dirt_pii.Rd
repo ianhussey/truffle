@@ -12,7 +12,10 @@ dirt_pii(.data, fields = c("name", "email", "ip"), seed = NULL)
 \item{fields}{Which columns to add, from \code{"name"}, \code{"email"}, \code{"ip"} and
 \code{"phone"}. Default all but \code{"phone"}.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the new columns placed after \code{id} (or first), as

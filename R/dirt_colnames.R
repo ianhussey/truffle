@@ -23,7 +23,10 @@
 #' @param .data A data.frame or tibble.
 #' @param prop Proportion of column names to corrupt (0 to 1), for the `subtle`
 #'   style. Default 0.25.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #' @param allow_duplicates If TRUE, may introduce duplicate names (default TRUE).
 #' @param reserved_prob Small probability to replace a ruined name with a
 #'   reserved/awkward name like "TRUE" or "0 invalid". Default 0.03.
@@ -56,12 +59,12 @@
 dirt_colnames <- function(
   .data,
   prop = 0.25,
-  seed = NULL,
   allow_duplicates = TRUE,
   reserved_prob = 0.03,
   style = c("subtle", "platform", "question"),
   keep = "id",
-  labels = NULL
+  labels = NULL,
+  seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
   style <- match.arg(style)

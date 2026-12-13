@@ -62,7 +62,10 @@ points.}
 \item{response_shift}{Shift of all responses before discretization, for
 floor or ceiling effects; see \code{\link[=truffle_likert]{truffle_likert()}}. Default 0.}
 
-\item{seed}{Optional integer seed.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 A data frame with \code{id}, \code{condition} (when there are two or more

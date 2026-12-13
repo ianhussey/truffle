@@ -29,7 +29,10 @@
 #' @param alt_units Character vector of other spellings of the unit, used for
 #'   mixed formats. If `NULL` (default), spellings are chosen for `"ms"` and
 #'   `"s"`, and otherwise the unit without its leading space is used.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame with the specified columns converted to character.
 #' @examples

@@ -32,7 +32,10 @@
 #' @param condition_names Character vector of two or more group labels
 #'   (default \code{c("control", "treatment")}). The first is the reference
 #'   group. Ignored for \code{"crosssectional"}.
-#' @param seed Optional integer seed.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #' @param lv_var Numeric scalar or length-K vector of latent variances (default 1).
 #' @param x_var Numeric scalar or length-K vector of item variances (default 1).
 #' @param return_continuous Logical. If TRUE, return a list including continuous data and model strings.
@@ -160,7 +163,6 @@ truffle_likert <- function(
   r_among_outcomes = 0.30,
   approx_d_between_groups = 0.50,
   condition_names = c("control", "treatment"),
-  seed = NULL,
   lv_var = 1,
   x_var = 1,
   return_continuous = FALSE,
@@ -168,7 +170,8 @@ truffle_likert <- function(
   latent_means = NULL,
   p_null = 0,
   scales = NULL,
-  response_shift = 0
+  response_shift = 0,
+  seed = NULL
 ) {
   if (!is.null(seed)) {
     set.seed(seed)

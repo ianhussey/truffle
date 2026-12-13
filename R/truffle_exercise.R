@@ -57,9 +57,9 @@
 truffle_exercise <- function(n_per_condition = 60,
                              difficulty = c("easy", "medium", "hard"),
                              randomize = TRUE,
-                             seed = NULL,
                              student_ids = NULL,
                              dir = NULL,
+                             seed = NULL,
                              ...) {
   difficulty <- match.arg(difficulty)
   if (is.null(seed)) {

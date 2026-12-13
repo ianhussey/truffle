@@ -31,7 +31,10 @@ lengths label only the end points, e.g. \code{"1 (Strongly disagree)"}).}
 \item{p_inconsistent}{Proportion of labels written inconsistently.
 Default 0.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed for reproducibility, passed to
+\code{\link[=set.seed]{set.seed()}}. Like \code{set.seed()}, it changes the global random state;
+the default \code{NULL} leaves the random state alone. See
+\link{truffle-package} for the argument conventions.}
 }
 \value{
 \code{.data} with the item columns as character labels. Values outside

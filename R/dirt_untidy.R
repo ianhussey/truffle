@@ -29,7 +29,10 @@
 #'   (e.g., `"B3_T012"`, `"t12-b3"`), so parsing code written for one
 #'   dataset does not fit the next. The format used is recorded in the
 #'   attribute `"untidy_pattern"`.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed for reproducibility, passed to
+#'   [set.seed()]. Like `set.seed()`, it changes the global random state;
+#'   the default `NULL` leaves the random state alone. See
+#'   [truffle-package] for the argument conventions.
 #'
 #' @return A data frame. When merging, the new character column takes the
 #'   place of the first merged column; missing values are written as `"NA"`.
