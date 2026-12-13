@@ -1,0 +1,75 @@
+url: https://ianhussey.github.io/truffle/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Guides
+    navbar: ~
+    contents:
+      - exercises
+      - truffle
+
+reference:
+  - title: Ready-made exercises
+    desc: >
+      Make a whole exercise in one call, mess up a dataset with a preset mix
+      of dirt, and grade a student's cleaned data.
+    contents:
+      - truffle_exercise
+      - dirt_preset
+      - truffle_grade
+  - title: Generate data with known effects (truffles)
+    contents:
+      - truffle_likert
+      - truffle_prepost
+      - truffle_rt_trials
+      - truffle_reaction_times
+      - truffle_demographics
+      - truffle_scale_presets
+  - title: Answer keys and checks
+    contents:
+      - truffle_key
+      - truffle_check
+      - truffle_sum_scores_by_scale
+  - title: Add dirt to the values
+    contents:
+      - dirt_demographics
+      - dirt_impossible_values
+      - dirt_missingness
+      - dirt_careless
+      - dirt_checks
+      - dirt_categories
+      - dirt_value_labels
+      - dirt_numbers
+      - dirt_dates
+      - dirt_free_text
+      - dirt_pii
+  - title: Add dirt to the rows, columns and structure
+    contents:
+      - dirt_duplicates
+      - dirt_test_rows
+      - dirt_colnames
+      - dirt_untidy
+      - dirt_long
+      - dirt_split
+  - title: Add dirt to the file
+    contents:
+      - dirt_header_rows
+      - dirt_survey_export
+      - write_dirty
+  - title: Record what the dirt did
+    contents:
+      - dirt_log
+  - title: Helpers for students (snuffle)
+    contents:
+      - snuffle_sum_scores
+      - round_p_value
+  - title: Package overview and argument conventions
+    contents:
+      - truffle-package

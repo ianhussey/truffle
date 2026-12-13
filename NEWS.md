@@ -1,3 +1,13 @@
+# truffle 0.9.6
+
+* The README starts with a five-minute path for instructors: make an
+  exercise, hand it out, choose the design and difficulty, give each student
+  their own version, and grade it. It then summarizes what is in the package
+  and the argument conventions.
+* A pkgdown site (`_pkgdown.yml`) with the reference grouped by task
+  (exercises, generators, answer keys, dirt for values, structure and files,
+  helpers for students), built and deployed by a new GitHub Actions workflow.
+
 # truffle 0.9.5
 
 * `truffle_exercise()` gains a first argument, `design`, with exercises for
