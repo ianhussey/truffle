@@ -1,3 +1,18 @@
+# truffle 0.8.0
+
+* Exercises and grading:
+  * New `dirt_preset()` applies a sensible chain of dirt at one of three
+    difficulties (`"easy"`, `"medium"`, `"hard"`) and keeps the ideally
+    cleaned data in its `"solution"` attribute.
+  * New `truffle_exercise()` makes a whole exercise in one call: dirty
+    data, a brief, a codebook, the solution and the answer key. It can
+    write the student's files to a folder, randomizes the study and the
+    dirt, and makes one version per student with `student_ids`.
+  * New `truffle_grade()` compares a cleaned dataset with the solution:
+    missing, extra and duplicated participants, missing and extra columns,
+    wrong cell values, and the main results.
+* New vignette "Exercises, solutions and grading" with a worked solution.
+
 # truffle 0.7.0
 
 * Different dirt in every dataset, so a cleaning script written once does
