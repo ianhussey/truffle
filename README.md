@@ -170,12 +170,24 @@ Most `dirt_` functions have options, off by default, that make the mess closer t
 
 See the vignette for a worked example.
 
+### Exercises and grading
+
+`truffle_exercise()` makes a whole exercise in one call: dirty data at one of three difficulties (via `dirt_preset()`), a brief, a codebook, the ideally cleaned solution and the answer key. It can write the student's files to a folder, randomizes the study and the dirt so every seed is a new exercise, and gives every student their own version with `student_ids`. `truffle_grade()` compares a cleaned dataset with the solution: rows, columns, cell values and the main results.
+
+```r
+ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
+                       seed = 2024, dir = "exercise_1")
+# ... the student cleans exercise_1/data.csv into `cleaned` ...
+truffle_grade(cleaned, ex)
+```
+
+See `vignette("exercises", package = "truffle")` for a worked solution.
+
 ## TODO
 
 Possible extensions:
 
 - Other study designs, e.g., mixed within-between for a 2x2 RCT
-- Personal info
 
 
 

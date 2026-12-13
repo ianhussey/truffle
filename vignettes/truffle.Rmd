@@ -425,6 +425,14 @@ for (s in 1:2) {
 }
 ```
 
+## Ready-made exercises
+
+`dirt_preset()` applies a sensible chain of dirt at one of three
+difficulties, and `truffle_exercise()` makes a complete exercise (dirty data,
+brief, codebook, solution and answer key) in one call. `truffle_grade()`
+compares a student's cleaned data with the solution. See
+`vignette("exercises", package = "truffle")`.
+
 # Snuffle functions to help find truffles
 
 `snuffle_` functions help the user find truffles (underlying effects) among the

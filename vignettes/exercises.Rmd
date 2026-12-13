@@ -1,0 +1,178 @@
+---
+title: "Exercises, solutions and grading"
+author: "Ian Hussey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Exercises, solutions and grading}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE
+)
+```
+
+```{r setup}
+library(truffle)
+library(dplyr)
+```
+
+The `truffle_` and `dirt_` functions give fine control over a dataset. For
+teaching, three functions put them together:
+
+- `dirt_preset()` applies a sensible chain of dirt at one of three
+  difficulties (`"easy"`, `"medium"`, `"hard"`).
+- `truffle_exercise()` makes a whole exercise in one call: the dirty data, a
+  brief, a codebook, the ideally cleaned solution and the answer key. It can
+  write the student's files to a folder, and make a different version for
+  every student.
+- `truffle_grade()` compares a student's cleaned data with the solution.
+
+## Make an exercise
+
+```{r}
+dir <- file.path(tempdir(), "practice")
+ex <- truffle_exercise(n_per_condition = 50, difficulty = "easy",
+                       seed = 2024, dir = dir)
+ex
+list.files(dir, recursive = TRUE)
+```
+
+The student gets `data.csv`, `brief.md` and `codebook.csv`. The `solution`
+folder is for the instructor.
+
+```{r}
+cat(ex$brief, sep = "\n")
+ex$codebook
+```
+
+With `randomize = TRUE` (the default) each seed gives a different study: the
+number of scales and items, response options, condition names, effect sizes
+(sometimes zero), and which kinds of dirt appear are drawn at random. So a
+student can practice on as many exercises as they like, and a cleaning
+script written for one exercise will not simply solve the next.
+
+For a class, `student_ids` gives every student their own version, each with
+its own seed derived from the exercise seed and the student's id, so it can
+be regenerated later for grading:
+
+```{r, eval = FALSE}
+truffle_exercise(n_per_condition = 50, difficulty = "medium", seed = 2024,
+                 student_ids = c("anna", "ben", "chloe"),
+                 dir = "exercise_1")
+```
+
+## A worked solution
+
+Import everything as text first, so that nothing is silently converted or
+lost.
+
+```{r}
+raw <- readr::read_csv(file.path(dir, "data.csv"),
+                       col_types = readr::cols(.default = "c"))
+codebook <- readr::read_csv(file.path(dir, "codebook.csv"),
+                            show_col_types = FALSE)
+```
+
+The column names are a mess, but the columns are in the same order as in the codebook.
+Check that each one corresponds, then rename them.
+
+```{r}
+data.frame(file = names(raw), codebook = codebook$variable)
+names(raw) <- codebook$variable
+items <- grep("_item", names(raw), value = TRUE)
+```
+
+Look at the values in each column, e.g. with `table(raw$gender)` and
+`unique(raw$X1_item1)`, to decide how to recode them. Here, some ages are
+written in words, some are birth years or out of range, and gender has
+typos and different wordings. The items contain missing-value codes (such as
+`-99` and `"missing"`) and values outside the 1 to 5 range, which cannot be
+recovered and become `NA`.
+
+```{r}
+words <- c(eighteen = 18, nineteen = 19, twenty = 20, thirty = 30, forty = 40,
+           one = 1, two = 2, three = 3, four = 4, five = 5, six = 6,
+           seven = 7, eight = 8, nine = 9)
+word_to_number <- function(x) {
+  vapply(strsplit(x, " "), function(w) {
+    if (all(w %in% names(words))) sum(words[w]) else NA_real_
+  }, numeric(1))
+}
+
+cleaned <- raw |>
+  distinct() |>
+  mutate(
+    id = as.integer(id),
+    age = ifelse(grepl("^[0-9]+$", age), suppressWarnings(as.numeric(age)),
+                 word_to_number(age)),
+    age = ifelse(age >= 18 & age <= 45, age, NA),
+    gender = tolower(trimws(gender)),
+    gender = case_when(
+      gender %in% c("female", "f", "woman", "femle", "femlae") ~ "female",
+      gender %in% c("male", "m", "man", "mle") ~ "male",
+      gender %in% c("nonbinary", "non-binary", "nobinary") ~ "nonbinary",
+      .default = NA
+    ),
+    condition = tolower(trimws(condition)),
+    across(all_of(items), ~ {
+      x <- suppressWarnings(as.numeric(.x))
+      ifelse(x %in% 1:5, x, NA)
+    })
+  )
+```
+
+## Grade it
+
+```{r}
+truffle_grade(cleaned, ex)
+```
+
+The report lists participants that are missing or should have been excluded,
+missing and extra columns, and for each column the cells that are wrong.
+Values set to `NA` where the solution has a value are counted separately,
+because that can be a defensible choice: here a few ages and genders were
+recorded in the wrong column and could not be recovered with confidence.
+Finally, it compares the main results (sum scores computed from the answer
+key, Cohen's d, the t-test and Cronbach's alpha) with those from the
+solution.
+
+An instructor who regenerates a student's exercise from its seed can grade
+the student's cleaned file in the same way:
+
+```{r, eval = FALSE}
+ex <- truffle_exercise(n_per_condition = 50, difficulty = "medium",
+                       seed = 2024, student_ids = "anna")$anna
+truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
+```
+
+## Harder exercises
+
+At `"medium"`, the data also contain careless responders, attention and
+manipulation checks (which the codebook explains), inconsistent condition
+labels, near-duplicates, completion times with mixed units and formats,
+dates in several formats, and dirt drawn at random per dataset. The file has
+a few lines of notes above the header. At `"hard"`, missing data are not
+missing at random, condition and gender are merged into one column, some
+items are given as text labels, researcher test rows are left in, and the
+file uses semicolons, decimal commas and the Latin-1 encoding.
+
+`dirt_preset()` applies the same dirt to any dataset from `truffle_likert()`,
+and keeps the ideally cleaned version in its `"solution"` attribute:
+
+```{r}
+dat <- truffle_likert(n_per_condition = 40, n_items = 5, seed = 1) |>
+  truffle_demographics()
+messy <- dirt_preset(dat, "hard", seed = 1)
+names(messy)
+solution <- attr(messy, "solution")
+attr(solution, "excluded_ids")
+```
+
+```{r, include = FALSE}
+unlink(dir, recursive = TRUE)
+```
