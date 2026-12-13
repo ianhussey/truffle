@@ -1,6 +1,6 @@
 Package: truffle
 Title: Messy Data with Known Effects for Teaching Data Wrangling
-Version: 0.5.0
+Version: 0.6.0
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
            role = c("aut", "cre", "cph"),
@@ -18,7 +18,9 @@ Description: Generate datasets with known statistical effects (truffles) that
     codes and missing data that is not missing at random, mixed and
     ambiguous date formats, misspelled demographics, numbers with thousands
     separators and mixed units, out-of-range values, disruptive header rows,
-    untidy columns holding more than one variable, and files with unusual
+    untidy columns holding more than one variable, inconsistent category
+    labels, text value labels, long-format and split files, free text,
+    personal information, survey-platform exports, and files with unusual
     delimiters and encodings -- to create realistic wrangling exercises for
     teaching. Designs are between-groups experiments with two or more
     conditions and single-group cross-sectional studies. See Hussey (2026)
@@ -46,6 +48,7 @@ Imports:
     tibble,
     tidyr,
     tidyselect,
+    tools,
     utils
 Suggests:
     knitr,
