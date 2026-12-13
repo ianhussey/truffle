@@ -4,12 +4,12 @@ This is a new submission.
 
 ## Test environments
 
-- local macOS (aarch64), R 4.5.2 (release)
 - Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran` Status OK (without the PDF
   manual and remote URL checks)
 - GitHub Actions: macOS, Windows, and Ubuntu (R-devel, release, oldrel-1)
-- win-builder (Windows), R-devel (2026-12-10 r91053): 1 NOTE (see below)
-- win-builder (Windows), R-release
+- local macOS (aarch64), R 4.5.2 (release): `devtools::check(remote = TRUE,
+  manual = TRUE)`, 1 NOTE (New submission); `urlchecker::url_check()` clean
+- win-builder (Windows), R-devel and R-release
 
 ## R CMD check results
 
