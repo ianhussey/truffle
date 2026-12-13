@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></p>
 <p><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></p>
 <p><a href="https://doi.org/10.5281/zenodo.21441764" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.21441764.svg" alt="DOI"></a> <!-- badges: end --></p>
-<p>{truffle} is an R package for teaching users to clean, process, and wrangle data.</p>
+<p>{truffle} is an R package for teaching users to clean, process, and wrangle data. Documentation: <a href="https://ianhussey.github.io/truffle/" class="uri">https://ianhussey.github.io/truffle/</a>.</p>
 <p>It allows you to create datasets with various known effects to be rediscovered (truffles, via <code>truffle_</code> functions), and then create data processing headaches that have to be solved (dirt, via <code>dirt_</code> functions). Users must then search for truffles among the dirt.</p>
 <p>Generated datasets can include demographics variables and item-level Likert responses. Known effects (truffles) can be buried in the data including differences in sum-score means between conditions, known correlations between the different outcomes’ sum-scores, known Cronbach’s alpha values for each scale, etc.</p>
 <p>Data can then be made dirty in several different ways to create common data processing challenges, such as poorly named columns that disagree with R, duplicate rows, missingness with irregular codings, mixed date formats, untidy demographics data with misspellings and erroneous entries, number columns with comma separators and units, impossible values beyond the scale range, header rows that disrupt reading data into R, and untidy columns that contain more than one variable.</p>
@@ -75,7 +75,7 @@
 </h2>
 <p>Install the package (see <a href="#installation">Installation</a>), then make an exercise. One call gives you a messy dataset with a known answer, a brief and a codebook for the students, and the cleaned solution and answer key for you:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/truffle" class="external-link">truffle</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ianhussey.github.io/truffle/">truffle</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/truffle_exercise.html">truffle_exercise</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">50</span>, difficulty <span class="op">=</span> <span class="st">"medium"</span>,</span>
 <span>                       seed <span class="op">=</span> <span class="fl">2024</span>, dir <span class="op">=</span> <span class="st">"exercise_1"</span><span class="op">)</span></span></code></pre></div>

@@ -11,7 +11,7 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21441764.svg)](https://doi.org/10.5281/zenodo.21441764)
 
 {truffle} is an R package for teaching users to clean, process, and
-wrangle data.
+wrangle data. Documentation: <https://ianhussey.github.io/truffle/>.
 
 It allows you to create datasets with various known effects to be
 rediscovered (truffles, via `truffle_` functions), and then create data
