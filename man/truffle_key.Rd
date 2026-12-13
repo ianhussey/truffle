@@ -40,6 +40,8 @@ scale (rows) in each condition (columns).}
 and observed correlations between age and each scale's sum score.}
 \item{\code{r}}{The correlation matrix among the sample's sum scores.}
 \item{\code{seed}}{The seed passed to \code{\link[=truffle_likert]{truffle_likert()}}, or \code{NULL}.}
+\item{\code{versions}}{The versions of R, truffle and lavaan that generated
+the data (see Reproducibility).}
 }
 }
 \description{
@@ -54,6 +56,18 @@ it, but some operations (e.g., \code{rbind()}, \code{dplyr::bind_rows()}, writin
 to and reading from a file) drop it, so extract it with \code{truffle_key()}
 right after generating the data.
 }
+\section{Reproducibility}{
+
+The same seed gives the same data with the same versions of truffle and
+lavaan. The simulation code of lavaan (used to generate Likert data) can
+change between its versions, and new truffle versions may add dirt or
+change defaults, so data generated from a seed on another computer can
+differ. To grade students' work later, save the exercise or its answer key
+(e.g. with \code{\link[=saveRDS]{saveRDS()}}; \code{\link[=truffle_exercise]{truffle_exercise()}} writes \code{solution/key.rds})
+rather than relying on regenerating it, and compare \code{versions} with the
+installed versions when you do regenerate.
+}
+
 \examples{
 dat <- truffle_likert(n_per_condition = 50, n_items = c(5, 4),
                       reverse_items = 1, seed = 1)

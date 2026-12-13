@@ -4,7 +4,7 @@ test_that("truffle_likert attaches an answer key", {
                       seed = 1)
   key <- truffle_key(d)
   expect_named(key, c("design", "n", "targets", "target_r", "items",
-                      "results", "r", "seed", "latent_means"))
+                      "results", "r", "seed", "versions", "latent_means"))
   expect_equal(key$design, "factorial_between2")
   expect_equal(unname(key$n), c(60L, 60L))
   expect_equal(key$targets$scale, c("X1", "X2"))
@@ -85,4 +85,16 @@ test_that("generated data recover the target alpha, d and r", {
     expect_gt(key$r[1, 2], .5 * sqrt(.7 * .85) - .1)
     expect_lt(key$r[1, 2], .5 + .1)
   }
+})
+
+test_that("the key records the versions that generated the data", {
+  v <- truffle_key(truffle_likert(n_per_condition = 10, n_items = 3, seed = 1))$versions
+  expect_named(v, c("R", "truffle", "lavaan"))
+  expect_identical(v[["lavaan"]], as.character(packageVersion("lavaan")))
+  expect_named(truffle_key(truffle_prepost(n_per_condition = 10, n_items = 3,
+                                           seed = 1))$versions,
+               c("R", "truffle", "lavaan"))
+  expect_named(truffle_key(truffle_rt_trials(n_participants = 3, n_trials = 4,
+                                             seed = 1))$versions,
+               c("R", "truffle", "lavaan"))
 })
