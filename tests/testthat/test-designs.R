@@ -89,8 +89,11 @@ test_that("truffle_demographics can make age a covariate", {
 })
 
 test_that("existing seeds give the same data as truffle 0.2.0", {
-  # depends on lavaan's simulation code, so not run on CRAN
+  # The values depend on lavaan's simulation code, so they were recorded
+  # with one lavaan version and are only checked with that version
   skip_on_cran()
+  skip_if_not(packageVersion("lavaan") == "0.6.17",
+              "seed snapshot was recorded with lavaan 0.6.17")
   a <- as.data.frame(truffle_likert(n_items = c(4, 3), seed = 9,
                                     approx_d_between_groups = c(.2, .7)))
   expect_equal(unname(unlist(a[c(1, 150), 3:9])),
