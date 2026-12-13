@@ -47,7 +47,8 @@
 #'   the exercise has one 5-item scale with 7 response options, conditions
 #'   `"control"` and `"treatment"`, and d = 0.5.
 #' @param seed Integer seed. Default `NULL` draws one, which is stored in
-#'   the result so the exercise can be regenerated.
+#'   the result so the exercise can be regenerated; the global random state
+#'   is then left as it was after drawing it.
 #' @param student_ids Optional vector of student ids (e.g., names or
 #'   numbers). One exercise is generated per student, with a seed derived
 #'   from `seed` and the id.
@@ -95,7 +96,11 @@ truffle_exercise <- function(design = c("between", "crosssectional",
   design <- match.arg(design)
   difficulty <- match.arg(difficulty)
   if (is.null(seed)) {
+    # draw a seed to store with the exercise, then leave the caller's random
+    # state as it was after the draw
     seed <- sample.int(1e6, 1)
+    old_rng <- get(".Random.seed", envir = globalenv())
+    on.exit(assign(".Random.seed", old_rng, envir = globalenv()), add = TRUE)
   }
   if (!is.null(student_ids)) {
     student_ids <- as.character(student_ids)

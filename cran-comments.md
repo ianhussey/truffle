@@ -26,8 +26,10 @@ The one NOTE is from the CRAN incoming feasibility check:
 ## Notes for the reviewer
 
 * The package generates synthetic teaching data. Functions call `set.seed()`
-  only when the user passes a `seed` argument (default `NULL`), and write no
-  files outside `tempdir()`. It has no compiled code.
+  only when the user passes a `seed` argument (default `NULL`). The one
+  exception is `truffle_exercise()`, which without a seed draws one (so the
+  exercise can be regenerated) and restores the random state afterwards.
+  Examples write no files outside `tempdir()`. It has no compiled code.
 * The package uses domain terms and author names that a spell-checker does not
   recognise but are spelled correctly and intentional (for example Likert,
   Cronbach, disattenuation, tidyselect). These are recorded in `inst/WORDLIST`
