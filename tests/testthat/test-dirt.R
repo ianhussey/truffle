@@ -76,7 +76,7 @@ test_that("dirt_header_rows prepends header lines to the CSV body", {
   expect_match(out[3], "id")
 })
 
-# ---- refinements (0.1.8.9000) ----------------------------------------------
+# ---- refinements (0.2.0) ---------------------------------------------------
 
 test_that("dirt_demographics dirties existing columns in place", {
   set.seed(10)

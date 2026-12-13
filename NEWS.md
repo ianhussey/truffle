@@ -1,4 +1,4 @@
-# truffle (development version)
+# truffle 0.2.0
 
 * More realistic dirt. New options are off by default, so existing code gives
   the same data for the same seed unless noted.
