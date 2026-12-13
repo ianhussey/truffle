@@ -12,7 +12,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21441764.svg)](https://doi.org/10.5281/zenodo.21441764)
 <!-- badges: end -->
 
-{truffle} is an R package for teaching users to clean, process, and wrangle data.
+{truffle} is an R package for teaching users to clean, process, and wrangle data. Documentation: <https://ianhussey.github.io/truffle/>.
 
 It allows you to create datasets with various known effects to be rediscovered (truffles, via `truffle_` functions), and then create data processing headaches that have to be solved (dirt, via `dirt_` functions). Users must then search for truffles among the dirt. 
 
