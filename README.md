@@ -163,6 +163,7 @@ Most `dirt_` functions have options, off by default, that make the mess closer t
 - `dirt_missingness()` takes `cols`, supports MAR and MNAR mechanisms, and different missing codes per column.
 - `dirt_impossible_values()` takes `cols`, `seed`, a pool of values, or derives plausible out-of-range values from the number of response options.
 - `dirt_colnames()` can produce survey-platform names (`Q3_1`) or full question text.
+- `dirt_careless()`, `dirt_checks()` and `dirt_test_rows()` add careless responders, attention and manipulation checks, and researcher test rows, so exclusion decisions change the result. `by_condition` concentrates careless responders, impossible values or duplicates in one condition.
 - `write_dirty()` writes files with notes above and below the data, `;` delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.
 
 See the vignette for a worked example.

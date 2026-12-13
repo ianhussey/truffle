@@ -12,6 +12,7 @@ dirt_duplicates(
   prop_partial = 0,
   p_change = 0.2,
   keep_cols = c("id", "condition"),
+  by_condition = NULL,
   seed = NULL
 )
 }
@@ -35,6 +36,11 @@ of changeable cells that change. Default 0.2.}
 
 \item{keep_cols}{Character vector of columns never altered in near or
 partial duplicates. Default \code{c("id", "condition")}.}
+
+\item{by_condition}{Optional named numeric vector of relative weights per
+condition, e.g. \code{c(control = 1, treatment = 3)}, so duplicates come
+mostly from some conditions and bias the group means if left in.
+Requires a \code{condition} column.}
 
 \item{seed}{Optional integer seed for reproducibility.}
 }

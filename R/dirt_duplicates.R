@@ -31,6 +31,10 @@
 #'   of changeable cells that change. Default 0.2.
 #' @param keep_cols Character vector of columns never altered in near or
 #'   partial duplicates. Default `c("id", "condition")`.
+#' @param by_condition Optional named numeric vector of relative weights per
+#'   condition, e.g. `c(control = 1, treatment = 3)`, so duplicates come
+#'   mostly from some conditions and bias the group means if left in.
+#'   Requires a `condition` column.
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return `.data` with the duplicated rows added. If an `id` column is
@@ -59,6 +63,7 @@ dirt_duplicates <- function(
   prop_partial = 0,
   p_change = 0.2,
   keep_cols = c("id", "condition"),
+  by_condition = NULL,
   seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
@@ -79,20 +84,28 @@ dirt_duplicates <- function(
   n_partial <- ceiling(n * prop_partial)
 
   free_cols <- setdiff(names(.data), keep_cols)
+  w <- .condition_weights(.data, by_condition)
+  pick <- function(size, replace) {
+    if (is.null(w)) {
+      sample(seq_len(n), size = size, replace = replace)
+    } else {
+      sample(seq_len(n), size = size, replace = replace, prob = w)
+    }
+  }
 
   pieces <- list()
   log <- list()
 
   # exact copies
   if (n_exact > 0) {
-    idx <- sample(seq_len(n), size = n_exact, replace = replace)
+    idx <- pick(n_exact, replace)
     pieces$exact <- .data[idx, , drop = FALSE]
     log$exact <- data.frame(source_row = idx, type = "exact")
   }
 
   # near duplicates: a few answers changed
   if (n_near > 0 && length(free_cols) > 0) {
-    idx <- sample(seq_len(n), size = n_near, replace = n_near > n)
+    idx <- pick(n_near, n_near > n || !is.null(w))
     near <- .data[idx, , drop = FALSE]
     num_cols <- free_cols[vapply(.data[free_cols], is.numeric, logical(1))]
     other_cols <- setdiff(free_cols, num_cols)
@@ -134,7 +147,7 @@ dirt_duplicates <- function(
 
   # partial duplicates: later columns missing
   if (n_partial > 0 && length(free_cols) > 0) {
-    idx <- sample(seq_len(n), size = n_partial, replace = n_partial > n)
+    idx <- pick(n_partial, n_partial > n || !is.null(w))
     partial <- .data[idx, , drop = FALSE]
     for (i in seq_len(n_partial)) {
       # answered the first k free columns, then stopped

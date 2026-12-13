@@ -11,6 +11,7 @@ dirt_impossible_values(
   cols = NULL,
   col_pattern = "^X",
   n_levels = NULL,
+  by_condition = NULL,
   seed = NULL
 )
 }
@@ -32,6 +33,12 @@ dirt_impossible_values(
 \item{n_levels}{Optional number of response options: a single number for
 all columns, or a vector named by column. When given, replacement values
 are drawn from \code{0}, \code{n_levels + 1} and \code{n_levels * 11} for each column.}
+
+\item{by_condition}{Optional named numeric vector of relative weights per
+condition, e.g. \code{c(control = 1, treatment = 3)}, so impossible values
+are more common in some conditions. If left in, they then shift the
+group difference rather than only adding noise. Requires a \code{condition}
+column.}
 
 \item{seed}{Optional integer seed for reproducibility.}
 }
@@ -67,6 +74,9 @@ dirt_impossible_values(df, prop = 0.2, replacement_value = 99)
 # A pool of values, and values derived from the scale length
 dirt_impossible_values(df, prop = 0.3, replacement_value = c(0, 6, 99), seed = 1)
 dirt_impossible_values(df, prop = 0.3, n_levels = 5, seed = 1)
+df$condition <- c("control", "control", "treatment", "treatment", "treatment")
+dirt_impossible_values(df, prop = 0.3, n_levels = 5,
+                       by_condition = c(control = 0, treatment = 1), seed = 1)
 dirt_impossible_values(df, prop = 0.3, cols = "X2",
                        n_levels = c(X2 = 5), seed = 1)
 }

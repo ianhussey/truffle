@@ -1,3 +1,19 @@
+# truffle 0.5.0
+
+* Dirt that changes the answer:
+  * new `dirt_careless()` replaces some participants' responses with
+    straight-lining, midpoint, alternating or random patterns, optionally
+    shortening their completion times, and logs them in the `"careless"`
+    attribute;
+  * new `dirt_checks()` adds attention-check items (placed among the items)
+    and a manipulation check, which careless participants mostly fail. The
+    instructed values and who failed are in the `"checks"` attribute;
+  * new `dirt_test_rows()` adds researcher test rows (ids like 0 or 999,
+    uniform responses, very short completion times, dates before data
+    collection);
+  * `dirt_impossible_values()` and `dirt_duplicates()` gain `by_condition`,
+    to concentrate the dirt in some conditions (as does `dirt_careless()`).
+
 # truffle 0.4.0
 
 * More study designs in `truffle_likert()`:

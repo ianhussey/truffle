@@ -26,6 +26,11 @@
 #' @param n_levels Optional number of response options: a single number for
 #'   all columns, or a vector named by column. When given, replacement values
 #'   are drawn from `0`, `n_levels + 1` and `n_levels * 11` for each column.
+#' @param by_condition Optional named numeric vector of relative weights per
+#'   condition, e.g. `c(control = 1, treatment = 3)`, so impossible values
+#'   are more common in some conditions. If left in, they then shift the
+#'   group difference rather than only adding noise. Requires a `condition`
+#'   column.
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return `.data` with a random proportion of values in the selected columns
@@ -42,6 +47,9 @@
 #' # A pool of values, and values derived from the scale length
 #' dirt_impossible_values(df, prop = 0.3, replacement_value = c(0, 6, 99), seed = 1)
 #' dirt_impossible_values(df, prop = 0.3, n_levels = 5, seed = 1)
+#' df$condition <- c("control", "control", "treatment", "treatment", "treatment")
+#' dirt_impossible_values(df, prop = 0.3, n_levels = 5,
+#'                        by_condition = c(control = 0, treatment = 1), seed = 1)
 #' dirt_impossible_values(df, prop = 0.3, cols = "X2",
 #'                        n_levels = c(X2 = 5), seed = 1)
 #' @export
@@ -53,6 +61,7 @@ dirt_impossible_values <- function(
   cols = NULL,
   col_pattern = "^X",
   n_levels = NULL,
+  by_condition = NULL,
   seed = NULL
 ) {
   stopifnot(is.data.frame(.data))
@@ -84,9 +93,11 @@ dirt_impossible_values <- function(
     c(0, k + 1, k * 11)
   }
 
+  w <- .condition_weights(.data, by_condition)
+  p_row <- if (is.null(w)) prop else pmin(1, prop * w / mean(w))
   for (cc in cols) {
     x <- .data[[cc]]
-    hit <- runif(length(x)) < prop
+    hit <- runif(length(x)) < p_row
     pl <- pool_for(cc)
     vals <- if (length(pl) == 1L) {
       pl

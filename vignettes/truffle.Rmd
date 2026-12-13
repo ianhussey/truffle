@@ -319,6 +319,43 @@ readr::read_delim(path, delim = ";", skip = 1,
 unlink(path)
 ```
 
+## Dirt that changes the answer
+
+Some dirt does more than break the code: left in, it gives a wrong but
+plausible answer. `dirt_careless()` replaces some participants' responses with
+straight-lining, midpoint, alternating or random patterns. `dirt_checks()` adds
+attention checks and a manipulation check, which careless participants mostly
+fail. `dirt_test_rows()` adds the rows researchers leave behind when testing
+their survey. `by_condition` concentrates careless responders, impossible values
+or duplicates in one condition, where they bias the group difference.
+
+```{r}
+dat_bias <-
+  truffle_likert(n_per_condition = 150,
+                 n_items = 6,
+                 alpha = .85,
+                 approx_d_between_groups = 0.6,
+                 seed = 42) |>
+  dirt_careless(prop = .2, types = c("midpoint", "random"),
+                by_condition = c(control = 1, treatment = 3), seed = 1) |>
+  dirt_checks(seed = 1) |>
+  dirt_test_rows(seed = 1)
+
+checks <- attr(dat_bias, "checks")$attention
+checks
+
+passed <- dat_bias |>
+  filter(!id %in% c(0, 999, 9999),
+         attention_check_1 == checks$instructed[1],
+         attention_check_2 == checks$instructed[2],
+         manipulation_check == condition)
+
+c(clean = truffle_key(dat_bias)$results$d,
+  all_rows = unname(truffle_check(dat_bias)$cohens_d),
+  after_exclusions = unname(truffle_check(passed)$cohens_d)) |>
+  round(2)
+```
+
 # Snuffle functions to help find truffles
 
 `snuffle_` functions help the user find truffles (underlying effects) among the
