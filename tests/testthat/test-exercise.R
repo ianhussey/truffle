@@ -116,3 +116,11 @@ test_that("truffle_exercise writes the student's files and the solution", {
   expect_identical(readRDS(file.path(dir, "solution", "key.rds")), ex$key)
   expect_identical(readLines(file.path(dir, "brief.md")), ex$brief)
 })
+
+test_that("truffle_grade handles pre-post data", {
+  rct <- truffle_prepost(n_per_condition = 30, n_items = 3, seed = 4)
+  g <- truffle_grade(rct, rct)
+  expect_true(all(g$results$difference == 0 | is.na(g$results$difference)))
+  expect_true("d" %in% g$results$statistic)
+})
+
