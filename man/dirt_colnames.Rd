@@ -2,20 +2,24 @@
 % Please edit documentation in R/dirt_colnames.R
 \name{dirt_colnames}
 \alias{dirt_colnames}
-\title{Subtly Ruin Column Names}
+\title{Ruin Column Names}
 \usage{
 dirt_colnames(
   .data,
   prop = 0.25,
   seed = NULL,
   allow_duplicates = TRUE,
-  reserved_prob = 0.03
+  reserved_prob = 0.03,
+  style = c("subtle", "platform", "question"),
+  keep = "id",
+  labels = NULL
 )
 }
 \arguments{
 \item{.data}{A data.frame or tibble.}
 
-\item{prop}{Proportion of column names to corrupt (0–1). Default 0.5.}
+\item{prop}{Proportion of column names to corrupt (0 to 1), for the \code{subtle}
+style. Default 0.25.}
 
 \item{seed}{Optional integer seed for reproducibility.}
 
@@ -23,16 +27,40 @@ dirt_colnames(
 
 \item{reserved_prob}{Small probability to replace a ruined name with a
 reserved/awkward name like "TRUE" or "0 invalid". Default 0.03.}
+
+\item{style}{One of \code{"subtle"} (default), \code{"platform"} or \code{"question"}.}
+
+\item{keep}{Character vector of columns that the \code{platform} and \code{question}
+styles leave unchanged. Default \code{"id"}.}
+
+\item{labels}{Optional named character vector of question texts for the
+\code{question} style, named by column (e.g., \code{c(age = "How old are you?")}).
+Columns without a label get a generated one.}
 }
 \value{
 The same data with corrupted column names. Adds attribute
 \code{"name_map"} containing a data.frame with \code{old} and \code{new}.
 }
 \description{
-Intentionally degrade a proportion of column names with small corruptions
-while keeping them mostly recognizable (so they can be repaired in exercises).
-Corruptions include partial case changes, inserted spaces/dots, added or
-dropped characters, prefixes/suffixes, occasional duplicates or reserved names.
+Intentionally degrade column names so they have to be repaired in
+exercises. Three styles are available:
+\itemize{
+\item \strong{subtle} (default): a proportion of names get small
+corruptions while staying mostly recognizable: partial case changes,
+inserted spaces/dots, added or dropped characters, prefixes/suffixes,
+occasional duplicates or reserved names.
+\item \strong{platform}: names like a survey-platform export, where
+items become numbered questions (\code{X1_item3} becomes \code{Q1_3}) and other
+columns get the next question numbers. Students need a codebook, or
+the \code{name_map}, to know what each column holds.
+\item \strong{question}: the full question text as the name, e.g.
+\code{"X1 item 3. How much do you agree with this statement?"} or
+\code{"What is your age?"}.
+}
+The \code{platform} and \code{question} styles rename every column except those in
+\code{keep}, and ignore \code{prop}, \code{allow_duplicates} and \code{reserved_prob}. Styles
+can be combined by calling the function twice, e.g. \code{question} then
+\code{subtle}.
 }
 \examples{
 set.seed(1)
@@ -44,4 +72,9 @@ dat <- data.frame(
 )
 bad <- dirt_colnames(dat, prop = 0.6, seed = 123)
 attr(bad, "name_map")
+
+items <- data.frame(id = 1:2, age = c(23, 41), X1_item1 = 1:2,
+                    X1_item2 = 3:4, X2_item1 = 5:6)
+names(dirt_colnames(items, style = "platform"))
+names(dirt_colnames(items, style = "question"))
 }

@@ -9,46 +9,73 @@ dirt_demographics(
   p_messy_age = 0.05,
   gender_probs = c(male = 0.29, female = 0.68, nonbinary = 0.03),
   p_age_in_gender = 0.05,
-  p_fmt_misspell = 0.1
+  p_fmt_misspell = 0.1,
+  p_age_typo = 0.02,
+  p_birth_year = 0.02,
+  year = 2025L,
+  seed = NULL
 )
 }
 \arguments{
-\item{.data}{A data frame. Must contain at least one column (e.g., \code{id}).}
+\item{.data}{A data frame.}
 
-\item{p_messy_age}{Numeric scalar in \eqn{[0,1]}. Probability that \code{age} entries
-are "messy" (spelled-out words like "twenty one" or replaced with \code{"male"}
-or \code{"female"}). Defaults to 0.05.}
+\item{p_messy_age}{Numeric in \eqn{[0,1]}. Probability that an \code{age} entry
+is spelled out in words or replaced with a gender label. Default 0.05.}
 
-\item{gender_probs}{A named numeric vector giving probabilities for the base
-gender categories (default: \code{c(male = 0.30, female = 0.70)}). Must sum to 1.}
+\item{gender_probs}{A named numeric vector of probabilities for the gender
+categories, used only when \code{.data} has no \code{gender} column. Default
+\code{c(male = .29, female = .68, nonbinary = .03)}.}
 
-\item{p_age_in_gender}{Numeric scalar in \eqn{[0,1]}. Probability that \code{gender}
-entries are replaced by numeric ages instead of text genders. Defaults to 0.05.}
+\item{p_age_in_gender}{Numeric in \eqn{[0,1]}. Probability that a \code{gender}
+entry is replaced by a numeric age. Default 0.05.}
 
-\item{p_fmt_misspell}{Numeric scalar in \eqn{[0,1]}. Probability that otherwise
-correct genders are altered with case formatting, misspellings, or replaced
-with \code{"man"}/\code{"woman"}. Defaults to 0.10.}
+\item{p_fmt_misspell}{Numeric in \eqn{[0,1]}. Probability that an otherwise
+correct gender gets a case change, misspelling or synonym. Default 0.10.}
+
+\item{p_age_typo}{Numeric in \eqn{[0,1]}. Probability that an age has a
+digit dropped, repeated or swapped. Default 0.02.}
+
+\item{p_birth_year}{Numeric in \eqn{[0,1]}. Probability that an age is
+replaced by the matching birth year. Default 0.02.}
+
+\item{year}{Integer. The year of data collection, used to compute birth
+years. Default 2025.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
-A data frame containing all original columns of \code{.data}, plus two new
-columns:
-\describe{
-\item{age}{Character vector of ages as numbers, spelled-out words, or
-gender labels (depending on simulation).}
-\item{gender}{Character vector of gender labels, sometimes replaced with
-numbers, case variations, misspellings, or \code{"man"}/\code{"woman"}.}
-}
-Columns are ordered with \code{id} first, followed by \code{age}, \code{gender}, then the
-remaining columns of \code{.data}.
+\code{.data} with character columns \code{age} and \code{gender}. If \code{.data} has
+an \code{id} column, the columns are ordered \code{id}, \code{age}, \code{gender}, then the
+rest; otherwise \code{age} and \code{gender} come first.
 }
 \description{
-This function augments a data frame with simulated demographic variables
-(\code{age}, \code{gender}) that intentionally include a mix of clean and messy entries.
-It is useful for teaching data cleaning and preprocessing tasks.
+Makes the \code{age} and \code{gender} columns of a data frame messy, for teaching
+data cleaning. If \code{.data} already has \code{age} and \code{gender} columns (e.g., from
+\code{\link[=truffle_demographics]{truffle_demographics()}}), those values are dirtied in place, so the clean
+values are known and the cleaned result can be checked against them. If
+either column is missing, it is first generated (ages 18 to 45, genders
+drawn from \code{gender_probs}) and then dirtied.
+}
+\details{
+Messy entries include:
+\itemize{
+\item ages spelled out as words (\code{"twenty one"}) or replaced by a gender
+label (\code{p_messy_age});
+\item plausible data-entry errors in age: a dropped or repeated digit
+(\code{"2"}, \code{"222"}) or digits typed in the wrong order (\code{"42"} for 24)
+(\code{p_age_typo});
+\item a birth year typed instead of an age (\code{p_birth_year});
+\item an age typed into the gender column (\code{p_age_in_gender});
+\item case variants, misspellings and synonyms of genders
+(\code{p_fmt_misspell}).
+}
 }
 \examples{
-set.seed(123)
-df <- data.frame(id = 1:5)
-dirt_demographics(df)
+# Dirty existing, known demographics
+clean <- truffle_demographics(data.frame(id = 1:20))
+messy <- dirt_demographics(clean, p_age_typo = 0.2, p_birth_year = 0.2, seed = 1)
+cbind(clean[c("age", "gender")], messy[c("age", "gender")])
 
+# Generate and dirty in one step
+dirt_demographics(data.frame(id = 1:5), seed = 123)
 }

@@ -23,8 +23,8 @@ keywords:
   - simulated data
   - statistics education
   - R
-version: 0.1.8
-date-released: "2026-07-19"
+version: 0.2.0
+date-released: "2026-12-13"
 doi: 10.5281/zenodo.21441764
 license: MIT
 url: "https://github.com/ianhussey/truffle"

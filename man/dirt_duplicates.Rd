@@ -4,29 +4,76 @@
 \alias{dirt_duplicates}
 \title{Add Duplicate Rows}
 \usage{
-dirt_duplicates(.data, prop = 0.05, replace = TRUE)
+dirt_duplicates(
+  .data,
+  prop = 0.05,
+  replace = TRUE,
+  prop_near = 0,
+  prop_partial = 0,
+  p_change = 0.2,
+  keep_cols = c("id", "condition"),
+  seed = NULL
+)
 }
 \arguments{
 \item{.data}{A data frame.}
 
 \item{prop}{Numeric in \eqn{[0,1]}. Proportion of rows to duplicate
-(e.g., \code{0.1} duplicates 10\% of rows). Default = 0.05.}
+exactly. Default 0.05.}
 
-\item{replace}{Logical. If \code{TRUE}, rows can be duplicated multiple times.
-If \code{FALSE}, each row will be duplicated at most once. Default = TRUE.}
+\item{replace}{Logical. If \code{TRUE}, a row can be duplicated more than once.
+Default \code{TRUE}.}
+
+\item{prop_near}{Numeric in \eqn{[0,1]}. Proportion of rows that get a near
+duplicate. Default 0.}
+
+\item{prop_partial}{Numeric in \eqn{[0,1]}. Proportion of rows that get a
+partial duplicate. Default 0.}
+
+\item{p_change}{Numeric in \eqn{(0,1]}. In a near duplicate, the proportion
+of changeable cells that change. Default 0.2.}
+
+\item{keep_cols}{Character vector of columns never altered in near or
+partial duplicates. Default \code{c("id", "condition")}.}
+
+\item{seed}{Optional integer seed for reproducibility.}
 }
 \value{
-A data frame equal to \code{.data} with additional duplicated rows appended.
+\code{.data} with the duplicated rows added. If an \code{id} column is
+present, rows are sorted by \code{id}. The attribute \code{"duplicates"} is a data
+frame with one row per added row, giving its \code{row} in the output, the
+\code{source_row} it copies in \code{.data}, and its \code{type} (\code{"exact"}, \code{"near"}
+or \code{"partial"}).
 }
 \description{
-This function randomly duplicates a proportion of rows in a data frame,
-appending the duplicates to the end of the data. If an \code{id} column is present,
-the resulting data will be sorted by \code{id}. It is useful for
-demonstrating data cleaning steps such as deduplication.
+Adds duplicated rows to a data frame, for teaching deduplication. Three
+kinds of duplicate are supported:
+\itemize{
+\item \strong{exact}: a copy of the row (\code{prop});
+\item \strong{near}: a resubmission by the same participant, with a few
+answers changed (\code{prop_near}). Exact-row deduplication will not catch
+these; the student has to deduplicate on the id and decide which
+version to keep;
+\item \strong{partial}: an earlier, abandoned attempt, in which the later
+columns are missing (\code{prop_partial}). The complete version should
+usually be kept.
+}
+}
+\details{
+Near and partial duplicates keep every column in \code{keep_cols} (by default
+\code{id} and \code{condition}, where present) identical to the original row.
+Numeric columns in a near duplicate change by plus or minus 1, kept
+within the column's observed range.
 }
 \examples{
 set.seed(123)
-df <- data.frame(id = 1:10, score = rnorm(10))
+df <- data.frame(id = 1:10, X1_item1 = sample(1:7, 10, TRUE),
+                 X1_item2 = sample(1:7, 10, TRUE))
 dirt_duplicates(df, prop = 0.2)
 
+# Resubmissions and abandoned attempts
+out <- dirt_duplicates(df, prop = 0, prop_near = 0.2, prop_partial = 0.2,
+                       seed = 1)
+out
+attr(out, "duplicates")
 }

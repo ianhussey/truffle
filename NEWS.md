@@ -1,3 +1,39 @@
+# truffle 0.2.0
+
+* More realistic dirt. New options are off by default, so existing code gives
+  the same data for the same seed unless noted.
+  * `dirt_demographics()` now dirties existing `age` and `gender` columns in
+    place instead of overwriting them with new random values, so the clean
+    values are known. It can add age typos (`p_age_typo`) and birth years
+    typed instead of ages (`p_birth_year`), gains `seed`, and works without
+    an `id` column. Spelled-out ages now match the true age.
+  * `dirt_duplicates()` can add near-duplicates (`prop_near`) and partial
+    duplicates (`prop_partial`), gains `seed`, and records added rows in the
+    `"duplicates"` attribute.
+  * `dirt_untidy()` can merge existing columns (`cols`, `sep`, `remove`),
+    e.g. `age` and `gender` into `"24/female"`, and gains `seed`.
+  * `dirt_dates()` can add dates outside the data-collection window
+    (`p_outside`), ambiguous day/month dates (`p_ambiguous`) and date-times
+    near midnight with UTC offsets (`p_tz_shift`), and records the intended
+    dates in the `"true_dates"` attribute.
+  * `dirt_numbers()` can mix formats and units within a column (`p_mixed`),
+    and add approximate values (`p_approx`) and ranges (`p_range`). `NA`
+    now stays `NA` instead of becoming `"NA ms"`.
+  * `dirt_missingness()` gains `cols`, MAR and MNAR mechanisms (`mechanism`,
+    `mar_col`, `strength`) and per-column missing codes (`pool` as a named
+    list). Fixed: `col_pattern` was ignored when `dirtier = FALSE` and was
+    treated as a literal prefix rather than a regular expression when
+    `dirtier = TRUE`.
+  * `dirt_impossible_values()` gains `cols`, `col_pattern`, `seed`, a pool
+    of replacement values, and `n_levels` to derive plausible out-of-range
+    values per column.
+  * `dirt_colnames()` gains `style = "platform"` (`Q3_1`-style names) and
+    `style = "question"` (full question text), with `keep` and `labels`.
+  * New `write_dirty()` writes a data frame, or the output of
+    `dirt_header_rows()`, with notes above and below the data, other
+    delimiters and decimal marks, Latin-1 encoding, a byte order mark or
+    Windows line endings.
+
 # truffle 0.1.8
 
 * Prepared for CRAN review, following the CRAN policies and the review of

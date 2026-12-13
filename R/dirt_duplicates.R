@@ -1,45 +1,177 @@
 #' Add Duplicate Rows
 #'
-#' This function randomly duplicates a proportion of rows in a data frame,
-#' appending the duplicates to the end of the data. If an `id` column is present,
-#' the resulting data will be sorted by `id`. It is useful for
-#' demonstrating data cleaning steps such as deduplication.
+#' Adds duplicated rows to a data frame, for teaching deduplication. Three
+#' kinds of duplicate are supported:
+#' \itemize{
+#'   \item \strong{exact}: a copy of the row (`prop`);
+#'   \item \strong{near}: a resubmission by the same participant, with a few
+#'     answers changed (`prop_near`). Exact-row deduplication will not catch
+#'     these; the student has to deduplicate on the id and decide which
+#'     version to keep;
+#'   \item \strong{partial}: an earlier, abandoned attempt, in which the later
+#'     columns are missing (`prop_partial`). The complete version should
+#'     usually be kept.
+#' }
+#'
+#' Near and partial duplicates keep every column in `keep_cols` (by default
+#' `id` and `condition`, where present) identical to the original row.
+#' Numeric columns in a near duplicate change by plus or minus 1, kept
+#' within the column's observed range.
 #'
 #' @param .data A data frame.
 #' @param prop Numeric in \eqn{[0,1]}. Proportion of rows to duplicate
-#'   (e.g., `0.1` duplicates 10% of rows). Default = 0.05.
-#' @param replace Logical. If `TRUE`, rows can be duplicated multiple times.
-#'   If `FALSE`, each row will be duplicated at most once. Default = TRUE.
+#'   exactly. Default 0.05.
+#' @param replace Logical. If `TRUE`, a row can be duplicated more than once.
+#'   Default `TRUE`.
+#' @param prop_near Numeric in \eqn{[0,1]}. Proportion of rows that get a near
+#'   duplicate. Default 0.
+#' @param prop_partial Numeric in \eqn{[0,1]}. Proportion of rows that get a
+#'   partial duplicate. Default 0.
+#' @param p_change Numeric in \eqn{(0,1]}. In a near duplicate, the proportion
+#'   of changeable cells that change. Default 0.2.
+#' @param keep_cols Character vector of columns never altered in near or
+#'   partial duplicates. Default `c("id", "condition")`.
+#' @param seed Optional integer seed for reproducibility.
 #'
-#' @return A data frame equal to `.data` with additional duplicated rows appended.
-#'
+#' @return `.data` with the duplicated rows added. If an `id` column is
+#'   present, rows are sorted by `id`. The attribute `"duplicates"` is a data
+#'   frame with one row per added row, giving its `row` in the output, the
+#'   `source_row` it copies in `.data`, and its `type` (`"exact"`, `"near"`
+#'   or `"partial"`).
 #' @examples
 #' set.seed(123)
-#' df <- data.frame(id = 1:10, score = rnorm(10))
+#' df <- data.frame(id = 1:10, X1_item1 = sample(1:7, 10, TRUE),
+#'                  X1_item2 = sample(1:7, 10, TRUE))
 #' dirt_duplicates(df, prop = 0.2)
 #'
+#' # Resubmissions and abandoned attempts
+#' out <- dirt_duplicates(df, prop = 0, prop_near = 0.2, prop_partial = 0.2,
+#'                        seed = 1)
+#' out
+#' attr(out, "duplicates")
 #' @export
 #' @importFrom dplyr bind_rows arrange
-dirt_duplicates <- function(.data, prop = 0.05, replace = TRUE) {
+dirt_duplicates <- function(
+  .data,
+  prop = 0.05,
+  replace = TRUE,
+  prop_near = 0,
+  prop_partial = 0,
+  p_change = 0.2,
+  keep_cols = c("id", "condition"),
+  seed = NULL
+) {
   stopifnot(is.data.frame(.data))
-  stopifnot(is.numeric(prop), length(prop) == 1, prop >= 0, prop <= 1)
+  for (p in list(prop, prop_near, prop_partial)) {
+    stopifnot(is.numeric(p), length(p) == 1, p >= 0, p <= 1)
+  }
+  stopifnot(is.numeric(p_change), length(p_change) == 1, p_change > 0, p_change <= 1)
+  if (!is.null(seed)) {
+    set.seed(seed)
+  }
 
   n <- nrow(.data)
-  n_dup <- ceiling(n * prop)
+  if (n == 0) {
+    return(.data)
+  }
+  n_exact <- ceiling(n * prop)
+  n_near <- ceiling(n * prop_near)
+  n_partial <- ceiling(n * prop_partial)
 
-  if (n_dup == 0) {
+  free_cols <- setdiff(names(.data), keep_cols)
+
+  pieces <- list()
+  log <- list()
+
+  # exact copies
+  if (n_exact > 0) {
+    idx <- sample(seq_len(n), size = n_exact, replace = replace)
+    pieces$exact <- .data[idx, , drop = FALSE]
+    log$exact <- data.frame(source_row = idx, type = "exact")
+  }
+
+  # near duplicates: a few answers changed
+  if (n_near > 0 && length(free_cols) > 0) {
+    idx <- sample(seq_len(n), size = n_near, replace = n_near > n)
+    near <- .data[idx, , drop = FALSE]
+    num_cols <- free_cols[vapply(.data[free_cols], is.numeric, logical(1))]
+    other_cols <- setdiff(free_cols, num_cols)
+    for (i in seq_len(n_near)) {
+      changed <- FALSE
+      for (cc in num_cols) {
+        if (runif(1) < p_change && !is.na(near[[cc]][i])) {
+          rng <- range(.data[[cc]], na.rm = TRUE)
+          v <- near[[cc]][i] + sample(c(-1, 1), 1)
+          if (v < rng[1] || v > rng[2]) v <- near[[cc]][i] - (v - near[[cc]][i])
+          if (v >= rng[1] && v <= rng[2]) {
+            near[[cc]][i] <- v
+            changed <- TRUE
+          }
+        }
+      }
+      for (cc in other_cols) {
+        if (runif(1) < p_change / 2) {
+          pool <- unique(stats::na.omit(.data[[cc]]))
+          if (length(pool) > 1) {
+            near[[cc]][i] <- sample(pool, 1)
+            changed <- TRUE
+          }
+        }
+      }
+      # make sure every near duplicate differs somewhere
+      if (!changed && length(num_cols) > 0) {
+        cc <- sample(num_cols, 1)
+        if (!is.na(near[[cc]][i])) {
+          rng <- range(.data[[cc]], na.rm = TRUE)
+          v <- near[[cc]][i] + 1
+          near[[cc]][i] <- if (v <= rng[2]) v else near[[cc]][i] - 1
+        }
+      }
+    }
+    pieces$near <- near
+    log$near <- data.frame(source_row = idx, type = "near")
+  }
+
+  # partial duplicates: later columns missing
+  if (n_partial > 0 && length(free_cols) > 0) {
+    idx <- sample(seq_len(n), size = n_partial, replace = n_partial > n)
+    partial <- .data[idx, , drop = FALSE]
+    for (i in seq_len(n_partial)) {
+      # answered the first k free columns, then stopped
+      k <- sample(0:max(0, length(free_cols) - 1), 1)
+      drop <- free_cols[seq_along(free_cols) > k]
+      for (cc in drop) {
+        partial[[cc]][i] <- NA
+      }
+    }
+    pieces$partial <- partial
+    log$partial <- data.frame(source_row = idx, type = "partial")
+  }
+
+  if (length(pieces) == 0) {
     return(.data)
   }
 
-  dup_idx <- sample(seq_len(n), size = n_dup, replace = replace)
-  dup_rows <- .data[dup_idx, , drop = FALSE]
-
-  out <- dplyr::bind_rows(.data, dup_rows)
+  added <- dplyr::bind_rows(pieces)
+  log <- do.call(rbind, unname(log))
+  out <- dplyr::bind_rows(.data, added)
+  tag <- c(rep(NA_integer_, n), seq_len(nrow(added)))
 
   if ("id" %in% colnames(out)) {
-    out <- dplyr::arrange(out, id)
+    # stable sort keeps the original before its duplicates
+    ord <- order(out$id, method = "radix")
+    out <- out[ord, , drop = FALSE]
+    tag <- tag[ord]
   }
-
   rownames(out) <- NULL
+
+  pos <- which(!is.na(tag))
+  log <- log[tag[pos], , drop = FALSE]
+  attr(out, "duplicates") <- data.frame(
+    row = pos,
+    source_row = log$source_row,
+    type = log$type,
+    row.names = NULL
+  )
   out
 }

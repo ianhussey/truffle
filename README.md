@@ -145,6 +145,22 @@ Applied to a more complex design with three correlated outcomes, with more parti
 
 
 
+### More realistic dirt
+
+Most `dirt_` functions have options, off by default, that make the mess closer to real data and change the answer if it is not cleaned:
+
+- `dirt_demographics()` dirties existing `age` and `gender` columns in place (so the clean values are known) and can add age typos and birth years.
+- `dirt_duplicates()` adds near-duplicates (resubmissions with changed answers) and partial duplicates (abandoned first attempts), and logs them.
+- `dirt_untidy(cols = c("age", "gender"))` merges variables the analysis needs into one column.
+- `dirt_dates()` can add dates outside the study period, ambiguous day/month order and timezone shifts across midnight, and records the true dates.
+- `dirt_numbers()` can mix formats and units within a column and add approximate values and ranges.
+- `dirt_missingness()` takes `cols`, supports MAR and MNAR mechanisms, and different missing codes per column.
+- `dirt_impossible_values()` takes `cols`, `seed`, a pool of values, or derives plausible out-of-range values from the number of response options.
+- `dirt_colnames()` can produce survey-platform names (`Q3_1`) or full question text.
+- `write_dirty()` writes files with notes above and below the data, `;` delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.
+
+See the vignette for a worked example.
+
 ## TODO
 
 Possible extensions:

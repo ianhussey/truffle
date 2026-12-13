@@ -190,6 +190,79 @@ readr::read_csv(path, skip = 2, show_col_types = FALSE) |>
 unlink(path)
 ```
 
+## More realistic dirt
+
+Most `dirt_` functions have options that make the mess closer to what real
+studies produce, and that change the answer if the data are not cleaned. All of
+them are off by default, so existing code gives the same data as before.
+
+```{r}
+dat_real <-
+  truffle_likert(n_per_condition = 30,
+                 factors  = "X1_latent",
+                 prefixes = "X1_item",
+                 alpha = .70,
+                 n_items = 5,
+                 n_levels = 7,
+                 approx_d_between_groups = 0.50,
+                 seed = 42) |>
+  # known demographics, then dirtied in place: typos and birth years in age
+  truffle_demographics() |>
+  dirt_demographics(p_age_typo = .05, p_birth_year = .05, seed = 1) |>
+  # out-of-range values that look plausible: 0, 8 and 77 on a 7-point scale
+  dirt_impossible_values(prop = .03, n_levels = 7, seed = 1) |>
+  # high scorers skip items more often (missing not at random), and
+  # different missing codes in items and demographics
+  dirt_missingness(prop = .05, mechanism = "MNAR",
+                   cols = c(paste0("X1_item", 1:5), "age"),
+                   pool = list(age = c("prefer not to say", ""),
+                               .default = c(-99, NA)),
+                   seed = 1) |>
+  # hand-typed completion times in mixed formats
+  mutate(completion_time = truffle_reaction_times(n = n(), seed = 1)) |>
+  dirt_numbers(cols = "completion_time", p_mixed = .2, p_approx = .05,
+               p_range = .05, seed = 1) |>
+  # dates outside the study period, ambiguous day/month order, timezones
+  dirt_dates(col = "date", start = "2025-03-01", end = "2025-06-30",
+             p_outside = .05, p_ambiguous = .1, p_tz_shift = .05, seed = 1) |>
+  # condition and gender stored in one column
+  dirt_untidy(cols = c("condition", "gender")) |>
+  # resubmissions with changed answers, and abandoned first attempts
+  dirt_duplicates(prop = 0, prop_near = .05, prop_partial = .05, seed = 1) |>
+  # column names as in a survey-platform export
+  dirt_colnames(style = "platform")
+
+dat_real |>
+  head() |>
+  kable()
+
+# what each platform-style column holds
+attr(dat_real, "name_map") |>
+  kable()
+```
+
+`write_dirty()` adds problems that only exist in files, such as notes above
+and below the data, semicolon delimiters with decimal commas, Latin-1 encoding
+and Windows line endings.
+
+```{r}
+path <- file.path(tempdir(), "dat_european_export.csv")
+write_dirty(dat_real, path,
+            headers = "Exported from the lab PC, 2025-07-01",
+            footers = "End of export",
+            delim = ";", decimal_mark = ",", encoding = "latin1",
+            eol = "\r\n")
+
+# correct import: skip the note, use ';' and ',' and drop the footer line
+readr::read_delim(path, delim = ";", skip = 1,
+                  locale = readr::locale(decimal_mark = ",", encoding = "latin1"),
+                  n_max = nrow(dat_real), show_col_types = FALSE) |>
+  head(3) |>
+  kable()
+
+unlink(path)
+```
+
 # Snuffle functions to help find truffles
 
 `snuffle_` functions help the user find truffles (underlying effects) among the
