@@ -1,9 +1,9 @@
 ---
-title: "Exercises, solutions and grading"
+title: "Exercises and grading"
 author: "Ian Hussey"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Exercises, solutions and grading}
+  %\VignetteIndexEntry{Exercises and grading}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -18,7 +18,6 @@ knitr::opts_chunk$set(
 
 ```{r setup}
 library(truffle)
-library(dplyr)
 ```
 
 The `truffle_` and `dirt_` functions give fine control over a dataset. For
@@ -66,77 +65,24 @@ truffle_exercise(n_per_condition = 50, difficulty = "medium", seed = 2024,
                  dir = "exercise_1")
 ```
 
-## A worked solution
-
-Import everything as text first, so that nothing is silently converted or
-lost.
-
-```{r}
-raw <- readr::read_csv(file.path(dir, "data.csv"),
-                       col_types = readr::cols(.default = "c"))
-codebook <- readr::read_csv(file.path(dir, "codebook.csv"),
-                            show_col_types = FALSE)
-```
-
-The column names are a mess, but the columns are in the same order as in the codebook.
-Check that each one corresponds, then rename them.
-
-```{r}
-data.frame(file = names(raw), codebook = codebook$variable)
-names(raw) <- codebook$variable
-items <- grep("_item", names(raw), value = TRUE)
-```
-
-Look at the values in each column, e.g. with `table(raw$gender)` and
-`unique(raw$X1_item1)`, to decide how to recode them. Here, some ages are
-written in words, some are birth years or out of range, and gender has
-typos and different wordings. The items contain missing-value codes (such as
-`-99` and `"missing"`) and values outside the 1 to 5 range, which cannot be
-recovered and become `NA`.
-
-```{r}
-words <- c(eighteen = 18, nineteen = 19, twenty = 20, thirty = 30, forty = 40,
-           one = 1, two = 2, three = 3, four = 4, five = 5, six = 6,
-           seven = 7, eight = 8, nine = 9)
-word_to_number <- function(x) {
-  vapply(strsplit(x, " "), function(w) {
-    if (all(w %in% names(words))) sum(words[w]) else NA_real_
-  }, numeric(1))
-}
-
-cleaned <- raw |>
-  distinct() |>
-  mutate(
-    id = as.integer(id),
-    age = ifelse(grepl("^[0-9]+$", age), suppressWarnings(as.numeric(age)),
-                 word_to_number(age)),
-    age = ifelse(age >= 18 & age <= 45, age, NA),
-    gender = tolower(trimws(gender)),
-    gender = case_when(
-      gender %in% c("female", "f", "woman", "femle", "femlae") ~ "female",
-      gender %in% c("male", "m", "man", "mle") ~ "male",
-      gender %in% c("nonbinary", "non-binary", "nobinary") ~ "nonbinary",
-      .default = NA
-    ),
-    condition = tolower(trimws(condition)),
-    across(all_of(items), ~ {
-      x <- suppressWarnings(as.numeric(.x))
-      ifelse(x %in% 1:5, x, NA)
-    })
-  )
-```
-
 ## Grade it
 
+The package deliberately contains no worked solutions, because students (and
+their AI tools) would find and reuse them. To see what a report looks like,
+grade the dirty data itself, with only the column names restored:
+
 ```{r}
-truffle_grade(cleaned, ex)
+attempt <- ex$dirty
+map <- dirt_log(attempt)$name_map
+names(attempt) <- map$old[match(names(attempt), map$new)]
+truffle_grade(attempt, ex)
 ```
 
 The report lists participants that are missing or should have been excluded,
 missing and extra columns, and for each column the cells that are wrong.
 Values set to `NA` where the solution has a value are counted separately,
-because that can be a defensible choice: here a few ages and genders were
-recorded in the wrong column and could not be recovered with confidence.
+because that can be a defensible choice, e.g. for an age recorded in the
+wrong column that cannot be recovered with confidence.
 Finally, it compares the main results (sum scores computed from the answer
 key, Cohen's d, the t-test and Cronbach's alpha) with those from the
 solution.

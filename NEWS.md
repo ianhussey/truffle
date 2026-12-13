@@ -1,3 +1,9 @@
+# truffle 0.9.1
+
+* The exercises vignette no longer contains a worked solution, so students
+  (and AI tools) can't find and reuse one; it now shows a grading report for
+  an uncleaned attempt instead. The package contains no worked solutions.
+
 # truffle 0.9.0
 
 * New `truffle_prepost()` generates pre-post designs (one condition) and
