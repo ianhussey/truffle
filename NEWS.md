@@ -1,3 +1,9 @@
+# truffle 0.9.2
+
+* `dirt_colnames()` no longer adds the unit " (ms)" to column names, which
+  produced nonsense such as "Age (ms)"; it adds " (1)", as when a file is
+  saved twice, instead.
+
 # truffle 0.9.1
 
 * The exercises vignette no longer contains a worked solution, so students
