@@ -63,6 +63,8 @@ separately from a wrong value, because it may be a defensible choice.
 
 ## See also
 
+[`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
+to grade a whole class;
 [`truffle_exercise()`](https://ianhussey.github.io/truffle/reference/truffle_exercise.md),
 [`dirt_preset()`](https://ianhussey.github.io/truffle/reference/dirt_preset.md)
 

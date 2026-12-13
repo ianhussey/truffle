@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,8 +95,8 @@ the solution.</li>
 <span><span class="va">ex</span></span>
 <span><span class="co">#&gt; &lt;truffle exercise&gt; design: between, difficulty: easy, seed: 2024</span></span>
 <span><span class="co">#&gt;   dirty: 103 rows x 20 columns; solution: 100 rows x 20 columns</span></span>
-<span><span class="co">#&gt;   for students: /tmp/RtmpPKo1dt/practice/student/data.csv, /tmp/RtmpPKo1dt/practice/student/brief.md, /tmp/RtmpPKo1dt/practice/student/codebook.csv </span></span>
-<span><span class="co">#&gt;   for the instructor: /tmp/RtmpPKo1dt/practice/instructor/solution.csv, /tmp/RtmpPKo1dt/practice/instructor/key.rds, /tmp/RtmpPKo1dt/practice/instructor/exercise.rds </span></span>
+<span><span class="co">#&gt;   for students: /tmp/RtmpB8pvfU/practice/student/data.csv, /tmp/RtmpB8pvfU/practice/student/brief.md, /tmp/RtmpB8pvfU/practice/student/codebook.csv </span></span>
+<span><span class="co">#&gt;   for the instructor: /tmp/RtmpB8pvfU/practice/instructor/solution.csv, /tmp/RtmpB8pvfU/practice/instructor/key.rds, /tmp/RtmpB8pvfU/practice/instructor/exercise.rds </span></span>
 <span><span class="co">#&gt; Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "instructor/exercise.rds" "instructor/key.rds"     </span></span>
@@ -229,6 +229,16 @@ of truffle and lavaan (recorded in the answer key as
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"exercise_1/instructor/anna/exercise.rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/truffle_grade.html">truffle_grade</a></span><span class="op">(</span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"anna_cleaned.csv"</span><span class="op">)</span>, <span class="va">ex</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/truffle_grade_class.html">truffle_grade_class()</a></code> grades a whole class at once. Put
+the cleaned files in one folder, with the student’s id in each file name
+(e.g., <code>anna_cleaned.csv</code>) or in a subfolder per student, and
+it returns one row per student with the shares of correct rows, columns,
+cells and results, a score from 0 to 100 as a rough guide, and a note
+for missing or unreadable files:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">grades</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_grade_class.html">truffle_grade_class</a></span><span class="op">(</span><span class="st">"submissions"</span>, <span class="st">"exercise_1/instructor"</span><span class="op">)</span></span>
+<span><span class="va">grades</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grades</span>, <span class="st">"grades"</span><span class="op">)</span><span class="op">$</span><span class="va">anna</span>   <span class="co"># anna's full report</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="other-study-designs">Other study designs<a class="anchor" aria-label="anchor" href="#other-study-designs"></a>
@@ -254,7 +264,7 @@ participant left in the data. Error trials and implausible reaction
 times stay in the cleaned data: excluding them is part of the
 analysis.</li>
 </ul>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_exercise.html">truffle_exercise</a></span><span class="op">(</span><span class="st">"rt"</span>, n_per_condition <span class="op">=</span> <span class="fl">30</span>, difficulty <span class="op">=</span> <span class="st">"medium"</span>,</span>
 <span>                       seed <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">rt</span><span class="op">$</span><span class="va">dirty</span><span class="op">)</span></span>
@@ -285,7 +295,7 @@ analysis.</li>
 <p><code><a href="../reference/truffle_grade.html">truffle_grade()</a></code> matches trial-level data by participant
 and trial, and compares the effect on correct trials between 150 and
 2500 ms:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">attempt</span> <span class="op">&lt;-</span> <span class="va">rt</span><span class="op">$</span><span class="va">dirty</span></span>
 <span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="va">rt</span><span class="op">)</span><span class="op">$</span><span class="va">name_map</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">map</span><span class="op">$</span><span class="va">old</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span>, <span class="va">map</span><span class="op">$</span><span class="va">new</span><span class="op">)</span><span class="op">]</span></span>
@@ -324,7 +334,7 @@ semicolons, decimal commas and the Latin-1 encoding.</p>
 reaction-time dirt to data from <code><a href="../reference/truffle_rt_trials.html">truffle_rt_trials()</a></code>), and
 keeps the ideally cleaned version in its <code>"solution"</code>
 attribute:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">40</span>, n_items <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">messy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_preset.html">dirt_preset</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"hard"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>

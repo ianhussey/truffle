@@ -11,6 +11,8 @@ of dirt, and grade a student’s cleaned data.
   : Apply a Preset Mix of Dirt
 - [`truffle_grade()`](https://ianhussey.github.io/truffle/reference/truffle_grade.md)
   : Grade a Cleaned Dataset Against the Solution
+- [`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
+  : Grade a Whole Class at Once
 
 ## Generate data with known effects (truffles)
 

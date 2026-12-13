@@ -92,6 +92,15 @@ cleaned <- read.csv("anna_cleaned.csv")
 truffle_grade(cleaned, ex)
 ```
 
+For a class made with `student_ids` (and `dir = "exercise_1"`), put the
+cleaned files in one folder, with each student’s id in the file name
+(e.g. `anna_cleaned.csv`), and get one row and one score per student:
+
+``` r
+
+truffle_grade_class("submissions", "exercise_1/instructor")
+```
+
 Seeds reproduce the same data only with the same versions of truffle and
 lavaan (recorded in the answer key as `versions`), so keep the
 instructor folder rather than relying on regenerating an exercise later.

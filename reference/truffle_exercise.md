@@ -62,6 +62,8 @@ truffle_exercise(
   (`solution.csv`), the answer key (`key.rds`) and the whole exercise
   (`exercise.rds`, for grading with
   [`truffle_grade()`](https://ianhussey.github.io/truffle/reference/truffle_grade.md)
+  or
+  [`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
   later). With `student_ids`, each of the two has one subfolder per
   student, e.g. `student/anna/` and `instructor/anna/`, so the whole
   `student/` folder can be handed out.

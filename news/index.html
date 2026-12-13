@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,10 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.9" id="truffle-099">truffle 0.9.9<a class="anchor" aria-label="anchor" href="#truffle-099"></a></h2>
+<ul><li>New <code><a href="../reference/truffle_grade_class.html">truffle_grade_class()</a></code> grades a whole class at once: a folder of submissions (or a named list of data frames) against the versions from <code>truffle_exercise(student_ids = )</code>, or the <code>instructor</code> folder that it wrote. It returns one row per student with the shares of correct rows, columns, cells and results, a score from 0 to 100, and a note for missing, duplicated or unreadable submissions. Each student’s full report is kept in its <code>"grades"</code> attribute.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.8" id="truffle-098">truffle 0.9.8<a class="anchor" aria-label="anchor" href="#truffle-098"></a></h2>
 <ul><li>Exercises keep what students get apart from what the instructor keeps. <code>truffle_exercise(dir = )</code> writes two folders: <code>student/</code> (<code>data.csv</code>, <code>brief.md</code>, <code>codebook.csv</code>) to hand out, and <code>instructor/</code> (<code>solution.csv</code>, <code>key.rds</code> and the whole exercise as <code>exercise.rds</code>). With <code>student_ids</code>, each has one subfolder per student (<code>student/anna/</code>, <code>instructor/anna/</code>), so the whole <code>student/</code> folder can be handed out.</li>

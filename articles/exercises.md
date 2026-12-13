@@ -30,8 +30,8 @@ ex <- truffle_exercise(n_per_condition = 50, difficulty = "easy",
 ex
 #> <truffle exercise> design: between, difficulty: easy, seed: 2024
 #>   dirty: 103 rows x 20 columns; solution: 100 rows x 20 columns
-#>   for students: /tmp/RtmpPKo1dt/practice/student/data.csv, /tmp/RtmpPKo1dt/practice/student/brief.md, /tmp/RtmpPKo1dt/practice/student/codebook.csv 
-#>   for the instructor: /tmp/RtmpPKo1dt/practice/instructor/solution.csv, /tmp/RtmpPKo1dt/practice/instructor/key.rds, /tmp/RtmpPKo1dt/practice/instructor/exercise.rds 
+#>   for students: /tmp/RtmpB8pvfU/practice/student/data.csv, /tmp/RtmpB8pvfU/practice/student/brief.md, /tmp/RtmpB8pvfU/practice/student/codebook.csv 
+#>   for the instructor: /tmp/RtmpB8pvfU/practice/instructor/solution.csv, /tmp/RtmpB8pvfU/practice/instructor/key.rds, /tmp/RtmpB8pvfU/practice/instructor/exercise.rds 
 #> Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).
 list.files(dir, recursive = TRUE)
 #> [1] "instructor/exercise.rds" "instructor/key.rds"     
@@ -178,6 +178,20 @@ lavaan (recorded in the answer key as `versions`), so keep the
 
 ex <- readRDS("exercise_1/instructor/anna/exercise.rds")
 truffle_grade(readr::read_csv("anna_cleaned.csv"), ex)
+```
+
+[`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
+grades a whole class at once. Put the cleaned files in one folder, with
+the student’s id in each file name (e.g., `anna_cleaned.csv`) or in a
+subfolder per student, and it returns one row per student with the
+shares of correct rows, columns, cells and results, a score from 0 to
+100 as a rough guide, and a note for missing or unreadable files:
+
+``` r
+
+grades <- truffle_grade_class("submissions", "exercise_1/instructor")
+grades
+attr(grades, "grades")$anna   # anna's full report
 ```
 
 ## Other study designs

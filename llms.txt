@@ -92,6 +92,15 @@ cleaned <- read.csv("anna_cleaned.csv")
 truffle_grade(cleaned, ex)
 ```
 
+For a class made with `student_ids` (and `dir = "exercise_1"`), put the
+cleaned files in one folder, with each student’s id in the file name
+(e.g. `anna_cleaned.csv`), and get one row and one score per student:
+
+``` r
+
+truffle_grade_class("submissions", "exercise_1/instructor")
+```
+
 Seeds reproduce the same data only with the same versions of truffle and
 lavaan (recorded in the answer key as `versions`), so keep the
 instructor folder rather than relying on regenerating an exercise later.
@@ -364,6 +373,8 @@ of dirt, and grade a student’s cleaned data.
   : Apply a Preset Mix of Dirt
 - [`truffle_grade()`](https://ianhussey.github.io/truffle/reference/truffle_grade.md)
   : Grade a Cleaned Dataset Against the Solution
+- [`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
+  : Grade a Whole Class at Once
 
 ## Generate data with known effects (truffles)
 
