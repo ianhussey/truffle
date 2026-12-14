@@ -9,8 +9,11 @@
 Generate datasets with known statistical effects (truffles) that students
 must rediscover, then bury them in realistic data-processing challenges
 (dirt) that must be cleaned first. See \code{\link[=truffle_likert]{truffle_likert()}} for the main data
-generator and the package README and vignette for worked examples:
-\code{vignette("truffle", package = "truffle")}.
+generator. The vignettes cover exercises and grading
+(\code{vignette("truffle", package = "truffle")}), running an exercise with a
+class (\code{vignette("class", package = "truffle")}), generating data
+(\code{vignette("generate", package = "truffle")}) and adding dirt
+(\code{vignette("dirt", package = "truffle")}).
 }
 \section{Argument conventions}{
 
@@ -41,6 +44,7 @@ they changed (see \code{\link[=dirt_log]{dirt_log()}}).
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://ianhussey.github.io/truffle/}
   \item \url{https://github.com/ianhussey/truffle}
   \item \doi{10.5281/zenodo.21441764}
   \item Report bugs at \url{https://github.com/ianhussey/truffle/issues}

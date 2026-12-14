@@ -3,8 +3,11 @@
 #' Generate datasets with known statistical effects (truffles) that students
 #' must rediscover, then bury them in realistic data-processing challenges
 #' (dirt) that must be cleaned first. See [truffle_likert()] for the main data
-#' generator and the package README and vignette for worked examples:
-#' `vignette("truffle", package = "truffle")`.
+#' generator. The vignettes cover exercises and grading
+#' (`vignette("truffle", package = "truffle")`), running an exercise with a
+#' class (`vignette("class", package = "truffle")`), generating data
+#' (`vignette("generate", package = "truffle")`) and adding dirt
+#' (`vignette("dirt", package = "truffle")`).
 #'
 #' @section Argument conventions:
 #' The same argument names mean the same thing in every function:

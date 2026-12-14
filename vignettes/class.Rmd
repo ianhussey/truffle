@@ -1,0 +1,128 @@
+---
+title: "Running an exercise with a class"
+author: "Ian Hussey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Running an exercise with a class}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE
+)
+```
+
+```{r setup}
+library(truffle)
+```
+
+This article follows one exercise through a course: give every student their
+own version, hand out the right files, keep the answers private, and grade
+everyone at once. `vignette("truffle", package = "truffle")` covers a single
+exercise.
+
+## One version per student
+
+With `student_ids`, `truffle_exercise()` makes a different version of the same
+exercise for every student. All versions share the design and difficulty, but
+each has its own data, scales, effect sizes and dirt, so students can help each other
+without copying answers. Each version's seed is derived from the exercise
+seed and the student's id.
+
+```{r}
+dir <- file.path(tempdir(), "exercise_1")
+exs <- truffle_exercise(n_per_condition = 30, difficulty = "medium",
+                        seed = 81623947,
+                        student_ids = c("anna", "ben", "chloe"),
+                        dir = dir)
+list.files(dir, recursive = TRUE)
+```
+
+Without `student_ids`, everyone who uses the same seed gets the same data,
+which suits a demonstration in class or work in pairs. For practice at home,
+students can run `truffle_exercise()` themselves: each new seed is a new
+study, with no solution files they could not have made themselves.
+
+## What to hand out
+
+Give each student their own `student/<id>/` folder: `data.csv`, `brief.md`
+and `codebook.csv`. Upload these folders (or zip them one by one) to your
+learning platform. The `instructor/` folder holds each version's solution,
+answer key and the whole exercise object (`exercise.rds`). Never put it, or a
+zip of the whole `exercise_1/` folder, where students can reach it.
+
+`brief.md` is a starting point: edit it to add your course's rules, a
+deadline, or how to submit. If you change what counts as correct cleaning
+(for example, a different exclusion rule), grade by hand or adjust the
+solution to match, because `truffle_grade()` compares against the solution
+as written.
+
+## Keeping the answers private
+
+The package contains no worked solutions, and nothing in the student files
+reveals the answer: the data are plain data, and the brief and codebook do
+not include the seed. The seed is what needs protecting. Because truffle is
+public, anyone who knows the exercise seed and a student's id can regenerate
+that student's solution. So:
+
+- use a seed that is hard to guess (not `1`, `123` or the year), and
+  keep it out of the brief, the course website and shared scripts;
+- keep the `instructor/` folder, which records the seeds, off shared drives
+  that students can read;
+- use a new seed for each exercise and each year.
+
+## Collect and grade
+
+Ask students to save their cleaned data with the column names from the
+codebook, and to put their id in the file name (e.g., `anna_cleaned.csv`).
+Put all submissions in one folder, then grade them against the `instructor`
+folder. Here two students hand in the dirty data with only the column names
+fixed, and one hands in nothing:
+
+```{r}
+subs <- file.path(tempdir(), "submissions")
+dir.create(subs, showWarnings = FALSE)
+for (id in c("anna", "ben")) {
+  attempt <- exs[[id]]$dirty
+  map <- dirt_log(exs[[id]])$name_map
+  names(attempt) <- map$old[match(names(attempt), map$new)]
+  write.csv(attempt, file.path(subs, paste0(id, "_cleaned.csv")),
+            row.names = FALSE)
+}
+
+grades <- truffle_grade_class(subs, file.path(dir, "instructor"))
+grades
+```
+
+The `score` (0 to 100) is a rough guide, not a mark: the mean of the shares
+of correct rows, columns, cells and main results (see `?truffle_grade_class`).
+Each student's full report shows what went wrong, which is the useful part for
+feedback:
+
+```{r}
+attr(grades, "grades")$anna
+```
+
+To keep a record, or to import the scores into a gradebook, write the table
+out with `write.csv(grades, "grades.csv", row.names = FALSE)`.
+
+## Reproducibility
+
+An exercise can be regenerated from its seed, but the same seed gives the same
+data only with the same versions of truffle and lavaan, which the answer key
+records:
+
+```{r}
+exs$anna$key$versions
+```
+
+So keep the `instructor/` folder for as long as you may need to grade or
+regrade, rather than relying on regenerating the exercise after an update.
+
+```{r, include = FALSE}
+unlink(c(dir, subs), recursive = TRUE)
+```
