@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,16 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/exercises.html">Exercises and grading</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Teaching with truffle</h6></li>
+    <li><a class="dropdown-item" href="articles/class.html">Running an exercise with a class</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building your own datasets</h6></li>
+    <li><a class="dropdown-item" href="articles/generate.html">Generate data with known effects</a></li>
+    <li><a class="dropdown-item" href="articles/dirt.html">Add dirt</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="articles/effects.html">Are the effects right?</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -97,7 +106,7 @@
 <p>For a class made with <code>student_ids</code> (and <code>dir = "exercise_1"</code>), put the cleaned files in one folder, with each student’s id in the file name (e.g. <code>anna_cleaned.csv</code>), and get one row and one score per student:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/truffle_grade_class.html">truffle_grade_class</a></span><span class="op">(</span><span class="st">"submissions"</span>, <span class="st">"exercise_1/instructor"</span><span class="op">)</span></span></code></pre></div>
-<p>Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as <code>versions</code>), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can’t find and reuse them. See <code><a href="articles/exercises.html">vignette("exercises", package = "truffle")</a></code> for more.</p>
+<p>Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as <code>versions</code>), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can’t find and reuse them. See the <a href="https://ianhussey.github.io/truffle/articles/truffle.html">Get started</a> guide and <a href="https://ianhussey.github.io/truffle/articles/class.html">Running an exercise with a class</a> for more.</p>
 </div>
 <div class="section level2">
 <h2 id="what-is-in-the-package">What is in the package<a class="anchor" aria-label="anchor" href="#what-is-in-the-package"></a>
@@ -128,7 +137,7 @@
 <div class="section level2">
 <h2 id="build-your-own-dataset">Build your own dataset<a class="anchor" aria-label="anchor" href="#build-your-own-dataset"></a>
 </h2>
-<p>The exercises are built from two families of functions, which give fine control over a dataset. <code><a href="articles/truffle.html">vignette("truffle", package = "truffle")</a></code> walks through them.</p>
+<p>The exercises are built from two families of functions, which give fine control over a dataset. The articles <a href="https://ianhussey.github.io/truffle/articles/generate.html">Generate data with known effects</a> and <a href="https://ianhussey.github.io/truffle/articles/dirt.html">Add dirt</a> walk through them, and <a href="https://ianhussey.github.io/truffle/articles/effects.html">Are the effects right?</a> shows how closely the generated effects match the targets.</p>
 <p>Generate data for the following experiment design (between groups factorial design with two groups):</p>
 <ul>
 <li>Item level Likert data (no choice)</li>
@@ -194,7 +203,7 @@ truffle_check(dat_truffle)</code></pre>
 <li>
 <code><a href="reference/write_dirty.html">write_dirty()</a></code> writes files with notes above and below the data, <code>;</code> delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.</li>
 </ul>
-<p>See <code><a href="articles/truffle.html">vignette("truffle", package = "truffle")</a></code> for a worked example.</p>
+<p>See <a href="https://ianhussey.github.io/truffle/articles/dirt.html">Add dirt</a> for a worked example.</p>
 </div>
 </div>
 <div class="section level2">

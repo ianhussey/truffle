@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Introduction to truffle • truffle</title>
+<title>Get started: exercises and grading • truffle</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to truffle">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Get started: exercises and grading">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,16 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/exercises.html">Exercises and grading</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Teaching with truffle</h6></li>
+    <li><a class="dropdown-item" href="../articles/class.html">Running an exercise with a class</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building your own datasets</h6></li>
+    <li><a class="dropdown-item" href="../articles/generate.html">Generate data with known effects</a></li>
+    <li><a class="dropdown-item" href="../articles/dirt.html">Add dirt</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/effects.html">Are the effects right?</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -55,7 +64,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Introduction to truffle</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Get started: exercises and grading</h1>
                         <h4 data-toc-skip class="author">Ian Hussey</h4>
             
       
@@ -65,1974 +74,277 @@
 
     
     
-<p>{truffle} is an R package for teaching data processing. It lets you
-create datasets with known effects to be rediscovered
-(<em>truffles</em>, via <code>truffle_</code> functions), and then
-create data-processing headaches that have to be solved (<em>dirt</em>,
-via <code>dirt_</code> functions). Students then search for truffles
-among the dirt.</p>
-<p>Generated datasets can include demographics and item-level Likert
-responses. Known effects (truffles) can be buried in the data, including
-differences in sum-score means between conditions, known correlations
-between outcomes’ sum scores, and known Cronbach’s alpha values for each
-scale. Data can also be made messy, given impossible values, or given
-missingness, to create data-processing challenges.</p>
-<p>The package is intentionally narrow: it is designed for a specific
-teaching use case. The <code>truffle_</code> functions generate
-between-groups experiments (two or more conditions, equal or unequal
-group sizes) and single-group cross-sectional data.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ianhussey.github.io/truffle/">truffle</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yihui.org/knitr/" class="external-link">knitr</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span></code></pre></div>
-<div class="section level2">
-<h2 id="create-a-truffle">Create a truffle<a class="anchor" aria-label="anchor" href="#create-a-truffle"></a>
-</h2>
-<div class="section level3">
-<h3 id="generate-clean-data">Generate clean data<a class="anchor" aria-label="anchor" href="#generate-clean-data"></a>
-</h3>
-<p>The <code><a href="../reference/truffle_likert.html">truffle_likert()</a></code> function generates item-level
-Likert data for a between-groups experiment with:</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ianhussey.github.io/truffle/">truffle</a></span><span class="op">)</span></span></code></pre></div>
+<p>The <code>truffle_</code> and <code>dirt_</code> functions give fine
+control over a dataset. For teaching, three functions put them
+together:</p>
 <ul>
-<li>Two conditions (control vs. treatment, renameable)</li>
-<li>An arbitrary number of outcome scales</li>
-<li>A known Cronbach’s alpha for each scale</li>
-<li>A known number of items per scale</li>
-<li>A known number of Likert response options (<code>1:k</code>)</li>
-<li>Known correlations between the latent scale scores</li>
-<li>A known <em>approximate</em> Cohen’s <em>d</em> between the two
-conditions (the recovered value differs from the requested one because
-of reliability, and distortion when converting continuous data to
-Likert)</li>
+<li>
+<code><a href="../reference/dirt_preset.html">dirt_preset()</a></code> applies a sensible chain of dirt at one
+of three difficulties (<code>"easy"</code>, <code>"medium"</code>,
+<code>"hard"</code>).</li>
+<li>
+<code><a href="../reference/truffle_exercise.html">truffle_exercise()</a></code> makes a whole exercise in one call:
+the dirty data, a brief, a codebook, the ideally cleaned solution and
+the answer key, for a between-subjects, cross-sectional, pre-post or
+reaction-time study. It can write the student’s files to a folder, and
+make a different version for every student.</li>
+<li>
+<code><a href="../reference/truffle_grade.html">truffle_grade()</a></code> compares a student’s cleaned data with
+the solution.</li>
 </ul>
+<p>This article makes and grades one exercise. The other articles go
+further: <code><a href="../articles/class.html">vignette("class", package = "truffle")</a></code> runs an
+exercise with a whole class,
+<code><a href="../articles/generate.html">vignette("generate", package = "truffle")</a></code> shows the designs
+and options for the clean data, and
+<code><a href="../articles/dirt.html">vignette("dirt", package = "truffle")</a></code> lists every kind of
+dirt and what it trains.</p>
+<div class="section level2">
+<h2 id="make-an-exercise">Make an exercise<a class="anchor" aria-label="anchor" href="#make-an-exercise"></a>
+</h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_truffle</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>study_design <span class="op">=</span> <span class="st">"factorial_between2"</span>,</span>
-<span>                 n_per_condition <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="st">"X1_latent"</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="st">"X1_item"</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fl">.70</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fl">0.50</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_truffle</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">condition</th>
-<th align="right">X1_item1</th>
-<th align="right">X1_item2</th>
-<th align="right">X1_item3</th>
-<th align="right">X1_item4</th>
-<th align="right">X1_item5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">control</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">6</td>
-<td align="right">2</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">control</td>
-<td align="right">3</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">3</td>
-<td align="right">2</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">control</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="left">control</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">3</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="left">control</td>
-<td align="right">4</td>
-<td align="right">5</td>
-<td align="right">3</td>
-<td align="right">2</td>
-<td align="right">4</td>
-</tr>
-<tr class="even">
-<td align="right">6</td>
-<td align="left">control</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">5</td>
-<td align="right">2</td>
-<td align="right">3</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="add-demographics">Add demographics<a class="anchor" aria-label="anchor" href="#add-demographics"></a>
-</h3>
+<code class="sourceCode R"><span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"practice"</span><span class="op">)</span></span>
+<span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_exercise.html">truffle_exercise</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">50</span>, difficulty <span class="op">=</span> <span class="st">"easy"</span>,</span>
+<span>                       seed <span class="op">=</span> <span class="fl">2024</span>, dir <span class="op">=</span> <span class="va">dir</span><span class="op">)</span></span>
+<span><span class="va">ex</span></span>
+<span><span class="co">#&gt; &lt;truffle exercise&gt; design: between, difficulty: easy, seed: 2024</span></span>
+<span><span class="co">#&gt;   dirty: 103 rows x 20 columns; solution: 100 rows x 20 columns</span></span>
+<span><span class="co">#&gt;   for students: /tmp/Rtmp1tds0m/practice/student/data.csv, /tmp/Rtmp1tds0m/practice/student/brief.md, /tmp/Rtmp1tds0m/practice/student/codebook.csv </span></span>
+<span><span class="co">#&gt;   for the instructor: /tmp/Rtmp1tds0m/practice/instructor/solution.csv, /tmp/Rtmp1tds0m/practice/instructor/key.rds, /tmp/Rtmp1tds0m/practice/instructor/exercise.rds </span></span>
+<span><span class="co">#&gt; Use $dirty, $brief, $codebook; grade with truffle_grade(cleaned, x).</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "instructor/exercise.rds" "instructor/key.rds"     </span></span>
+<span><span class="co">#&gt; [3] "instructor/solution.csv" "student/brief.md"       </span></span>
+<span><span class="co">#&gt; [5] "student/codebook.csv"    "student/data.csv"</span></span></code></pre></div>
+<p>The <code>student</code> folder holds everything the students get:
+<code>data.csv</code>, <code>brief.md</code> and
+<code>codebook.csv</code>. The <code>instructor</code> folder holds the
+solution, the answer key and the whole exercise
+(<code>exercise.rds</code>); keep it to yourself. The answers are not
+hidden anywhere in the student files: <code>ex$dirty</code> and
+<code>data.csv</code> are plain data, and the brief does not give the
+seed (which would regenerate the solution). The record of the dirt is in
+<code>ex$log</code> (or <code>dirt_log(ex)</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_truffle</span> <span class="op">&lt;-</span> <span class="va">dat_truffle</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_truffle</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="4%">
-<col width="5%">
-<col width="10%">
-<col width="14%">
-<col width="13%">
-<col width="13%">
-<col width="13%">
-<col width="13%">
-<col width="13%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="right">age</th>
-<th align="left">gender</th>
-<th align="left">condition</th>
-<th align="right">X1_item1</th>
-<th align="right">X1_item2</th>
-<th align="right">X1_item3</th>
-<th align="right">X1_item4</th>
-<th align="right">X1_item5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="right">25</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">6</td>
-<td align="right">2</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="right">21</td>
-<td align="left">male</td>
-<td align="left">control</td>
-<td align="right">3</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">3</td>
-<td align="right">2</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="right">23</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="right">27</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">3</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="right">45</td>
-<td align="left">male</td>
-<td align="left">control</td>
-<td align="right">4</td>
-<td align="right">5</td>
-<td align="right">3</td>
-<td align="right">2</td>
-<td align="right">4</td>
-</tr>
-<tr class="even">
-<td align="right">6</td>
-<td align="right">44</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">5</td>
-<td align="right">2</td>
-<td align="right">3</td>
-</tr>
-</tbody>
-</table>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">ex</span><span class="op">$</span><span class="va">brief</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # Data-cleaning exercise</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Participants were randomly assigned to one of 2 conditions (placebo, drug) and answered 2 questionnaires (X1 with 8 items; X2 with 8 items).</span></span>
+<span><span class="co">#&gt; The data are messy. Clean them so that they match the codebook, then analyze them.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Difficulty: easy.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ## Steps</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; 1. Import the data file. Check that every row and column was read correctly.</span></span>
+<span><span class="co">#&gt; 2. Give the columns the names in the codebook.</span></span>
+<span><span class="co">#&gt; 3. Remove duplicated participants and any rows that are not real participants.</span></span>
+<span><span class="co">#&gt; 4. Recode the demographics (age, gender) to clean values.</span></span>
+<span><span class="co">#&gt; 5. Recode values that are impossible or that code missing data as NA.</span></span>
+<span><span class="co">#&gt; 6. Check that every item has the range given in the codebook.</span></span>
+<span><span class="co">#&gt; 7. Compute the sum score of each scale (X1, X2) and compare the conditions (Cohen's d and a t-test).</span></span>
+<span><span class="va">ex</span><span class="op">$</span><span class="va">codebook</span></span>
+<span><span class="co">#&gt;     variable            description                                      values</span></span>
+<span><span class="co">#&gt; 1         id         Participant id                        whole number, unique</span></span>
+<span><span class="co">#&gt; 2        age           Age in years                                    18 to 45</span></span>
+<span><span class="co">#&gt; 3     gender                 Gender                     male, female, nonbinary</span></span>
+<span><span class="co">#&gt; 4  condition Experimental condition                               placebo, drug</span></span>
+<span><span class="co">#&gt; 5   X1_item1       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 6   X1_item2       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 7   X1_item3       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 8   X1_item4       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 9   X1_item5       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 10  X1_item6       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 11  X1_item7       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 12  X1_item8       Item of scale X1 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 13  X2_item1       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 14  X2_item2       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 15  X2_item3       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 16  X2_item4       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 17  X2_item5       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 18  X2_item6       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 19  X2_item7       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span>
+<span><span class="co">#&gt; 20  X2_item8       Item of scale X2 1 (strongly disagree) to 5 (strongly agree)</span></span></code></pre></div>
+<p>With <code>randomize = TRUE</code> (the default) each seed gives a
+different study: the number of scales and items, response options,
+condition names, effect sizes (sometimes zero), and which kinds of dirt
+appear are drawn at random. So a student can practice on as many
+exercises as they like, and a cleaning script written for one exercise
+will not simply solve the next.</p>
+<p>To give every student their own version, and to grade the whole class
+at once, see <code><a href="../articles/class.html">vignette("class", package = "truffle")</a></code>.</p>
 </div>
-<div class="section level3">
-<h3 id="calculate-sum-scores-by-scale">Calculate sum scores by scale<a class="anchor" aria-label="anchor" href="#calculate-sum-scores-by-scale"></a>
-</h3>
+<div class="section level2">
+<h2 id="grade-it">Grade it<a class="anchor" aria-label="anchor" href="#grade-it"></a>
+</h2>
+<p>The package deliberately contains no worked solutions, because
+students (and their AI tools) would find and reuse them. To see what a
+report looks like, grade the dirty data itself, with only the column
+names restored:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_truffle_sumscores</span> <span class="op">&lt;-</span> <span class="va">dat_truffle</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_sum_scores_by_scale.html">truffle_sum_scores_by_scale</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">condition</span>, <span class="va">X1_sum</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># N, M, SD per condition</span></span>
-<span><span class="va">dat_truffle_sumscores</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"X"</span><span class="op">)</span>,</span>
-<span>               names_to <span class="op">=</span> <span class="st">"scale"</span>,</span>
-<span>               values_to <span class="op">=</span> <span class="st">"sum_score"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">scale</span>, <span class="va">condition</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>            mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sum_score</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>            sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">sum_score</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="left">condition</th>
-<th align="right">n</th>
-<th align="right">mean</th>
-<th align="right">sd</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">X1_sum</td>
-<td align="left">control</td>
-<td align="right">30</td>
-<td align="right">19.53</td>
-<td align="right">4.24</td>
-</tr>
-<tr class="even">
-<td align="left">X1_sum</td>
-<td align="left">treatment</td>
-<td align="right">30</td>
-<td align="right">21.80</td>
-<td align="right">4.48</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="check-the-generated-data">Check the generated data<a class="anchor" aria-label="anchor" href="#check-the-generated-data"></a>
-</h3>
-<p><code><a href="../reference/truffle_check.html">truffle_check()</a></code> recovers Cohen’s <em>d</em> per scale,
-the correlation matrix among sum scores, Cronbach’s alpha, and
-item-level histograms by condition. It also works for cross-sectional
-data, where it skips Cohen’s <em>d</em>.</p>
+<code class="sourceCode R"><span><span class="va">attempt</span> <span class="op">&lt;-</span> <span class="va">ex</span><span class="op">$</span><span class="va">dirty</span></span>
+<span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="va">ex</span><span class="op">)</span><span class="op">$</span><span class="va">name_map</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">map</span><span class="op">$</span><span class="va">old</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span>, <span class="va">map</span><span class="op">$</span><span class="va">new</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/truffle_grade.html">truffle_grade</a></span><span class="op">(</span><span class="va">attempt</span>, <span class="va">ex</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Rows: 103 rows submitted, 100 expected</span></span>
+<span><span class="co">#&gt;   duplicated ids (3): 37, 54, 79</span></span>
+<span><span class="co">#&gt; Columns:</span></span>
+<span><span class="co">#&gt;   all correct</span></span>
+<span><span class="co">#&gt; Values (in shared rows and columns):</span></span>
+<span><span class="co">#&gt;    column compared match set_na filled_na wrong</span></span>
+<span><span class="co">#&gt;       age      100    95      1         0     4</span></span>
+<span><span class="co">#&gt;    gender      100    91      0         0     9</span></span>
+<span><span class="co">#&gt;  X1_item1      100    98      0         2     0</span></span>
+<span><span class="co">#&gt;  X1_item2      100    97      0         3     0</span></span>
+<span><span class="co">#&gt;  X1_item3      100    96      0         4     0</span></span>
+<span><span class="co">#&gt;  X1_item4      100    96      0         4     0</span></span>
+<span><span class="co">#&gt;  X1_item5      100    99      0         1     0</span></span>
+<span><span class="co">#&gt;  X1_item6      100    97      0         3     0</span></span>
+<span><span class="co">#&gt;  X1_item7      100    96      0         4     0</span></span>
+<span><span class="co">#&gt;  X1_item8      100    94      0         6     0</span></span>
+<span><span class="co">#&gt;  X2_item1      100    94      0         6     0</span></span>
+<span><span class="co">#&gt;  X2_item2      100    97      0         3     0</span></span>
+<span><span class="co">#&gt;  X2_item3      100    96      0         4     0</span></span>
+<span><span class="co">#&gt;  X2_item4      100    98      0         2     0</span></span>
+<span><span class="co">#&gt;  X2_item5      100    98      0         2     0</span></span>
+<span><span class="co">#&gt;  X2_item6      100    95      0         5     0</span></span>
+<span><span class="co">#&gt;  X2_item7      100    95      0         5     0</span></span>
+<span><span class="co">#&gt;  X2_item8      100    94      0         6     0</span></span>
+<span><span class="co">#&gt; Results:</span></span>
+<span><span class="co">#&gt;  scale statistic solution submission difference</span></span>
+<span><span class="co">#&gt;     X1         n 67.00000    91.0000    24.0000</span></span>
+<span><span class="co">#&gt;     X1         d  0.27100     0.2090    -0.0618</span></span>
+<span><span class="co">#&gt;     X1         t  1.11000     0.9960    -0.1120</span></span>
+<span><span class="co">#&gt;     X1         p  0.27200     0.3220     0.0498</span></span>
+<span><span class="co">#&gt;     X1     alpha  0.82500     0.2120    -0.6140</span></span>
+<span><span class="co">#&gt;     X2         n 68.00000    95.0000    27.0000</span></span>
+<span><span class="co">#&gt;     X2         d  0.72000     0.3170    -0.4030</span></span>
+<span><span class="co">#&gt;     X2         t  2.97000     1.5400    -1.4300</span></span>
+<span><span class="co">#&gt;     X2         p  0.00416     0.1260     0.1220</span></span>
+<span><span class="co">#&gt;     X2     alpha  0.81800    -0.0468    -0.8650</span></span></code></pre></div>
+<p>The report lists participants that are missing or should have been
+excluded, missing and extra columns, and for each column the cells that
+are wrong. Values set to <code>NA</code> where the solution has a value
+are counted separately, because that can be a defensible choice,
+e.g. for an age recorded in the wrong column that cannot be recovered
+with confidence. Finally, it compares the main results (sum scores
+computed from the answer key, Cohen’s d, the t-test and Cronbach’s
+alpha) with those from the solution.</p>
+<p>To grade a student’s cleaned file later, read the exercise back from
+the <code>instructor</code> folder:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_check.html">truffle_check</a></span><span class="op">(</span><span class="va">dat_truffle</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">check</span><span class="op">$</span><span class="va">cohens_d</span></span>
-<span><span class="co">#&gt;   X1 </span></span>
-<span><span class="co">#&gt; 0.52</span></span>
-<span><span class="va">check</span><span class="op">$</span><span class="va">r</span></span>
-<span><span class="co">#&gt;    X1</span></span>
-<span><span class="co">#&gt; X1  1</span></span>
-<span><span class="va">check</span><span class="op">$</span><span class="va">alpha</span></span>
-<span><span class="co">#&gt;   X1 </span></span>
-<span><span class="co">#&gt; 0.55</span></span>
-<span><span class="va">check</span><span class="op">$</span><span class="va">item_histograms</span></span></code></pre></div>
-<p><img src="truffle_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
+<code class="sourceCode R"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"practice/instructor/exercise.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/truffle_grade.html">truffle_grade</a></span><span class="op">(</span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"cleaned.csv"</span><span class="op">)</span>, <span class="va">ex</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="the-answer-key">The answer key<a class="anchor" aria-label="anchor" href="#the-answer-key"></a>
-</h3>
-<p>Every dataset from <code><a href="../reference/truffle_likert.html">truffle_likert()</a></code> carries an answer
-key. <code><a href="../reference/truffle_key.html">truffle_key()</a></code> returns the values the data were
-generated from (<code>targets</code>, <code>target_r</code>), which
-items belong to which scale (<code>items</code>), and the results a
-correct analysis of this exact clean dataset gives
-(<code>results</code>, <code>r</code>): N, M and SD per condition,
-Cohen’s <em>d</em> with a 95% confidence interval, Student’s
-<em>t</em>-test, and Cronbach’s alpha. Students should match the sample
-results, not the population targets.</p>
+<div class="section level2">
+<h2 id="other-study-designs">Other study designs<a class="anchor" aria-label="anchor" href="#other-study-designs"></a>
+</h2>
+<p>The default exercise is a between-subjects experiment.
+<code>design</code> gives three more, each with its own brief and
+codebook, and dirt that suits it:</p>
+<ul>
+<li>
+<code>"crosssectional"</code>: a survey with two or three
+questionnaires and no conditions. The analysis is the correlations
+between the scales.</li>
+<li>
+<code>"prepost"</code>: a randomized pre-post (mixed) design, with
+each questionnaire answered before and after the intervention. The
+analysis compares the change between the conditions.</li>
+<li>
+<code>"rt"</code>: a reaction-time experiment with one row per
+trial. The dirt is in the reaction times (units, values in seconds,
+missing-value codes, impossible values), the accuracy coding, the
+condition labels, duplicated trials and, at <code>"hard"</code>, a pilot
+participant left in the data. Error trials and implausible reaction
+times stay in the cleaned data: excluding them is part of the
+analysis.</li>
+</ul>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_truffle</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">key</span><span class="op">$</span><span class="va">targets</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="left">prefix</th>
-<th align="right">n_items</th>
-<th align="right">n_levels</th>
-<th align="right">alpha</th>
-<th align="right">approx_d</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">X1</td>
-<td align="left">X1_item</td>
-<td align="right">5</td>
-<td align="right">7</td>
-<td align="right">0.7</td>
-<td align="right">0.5</td>
-</tr></tbody>
-</table>
+<code class="sourceCode R"><span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_exercise.html">truffle_exercise</a></span><span class="op">(</span><span class="st">"rt"</span>, n_per_condition <span class="op">=</span> <span class="fl">30</span>, difficulty <span class="op">=</span> <span class="st">"medium"</span>,</span>
+<span>                       seed <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">rt</span><span class="op">$</span><span class="va">dirty</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   0 id_old trial condition     rt correct</span></span>
+<span><span class="co">#&gt; 1        1     1    repeat 614 ms       1</span></span>
+<span><span class="co">#&gt; 2        1     2    switch 927 ms       1</span></span>
+<span><span class="co">#&gt; 3        1     3    repeat 571 ms       1</span></span>
+<span><span class="co">#&gt; 4        1     4    switch 605 ms       1</span></span>
+<span><span class="co">#&gt; 5        1     5    switch 591 ms       1</span></span>
+<span><span class="co">#&gt; 6        1     6    switch 921 ms       1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">rt</span><span class="op">$</span><span class="va">brief</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # Data-cleaning exercise</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Each participant did 30 trials in each of two conditions (repeat, switch), in random order. There is one row per trial.</span></span>
+<span><span class="co">#&gt; The data are messy. Clean them so that they match the codebook, then analyze them.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Difficulty: medium.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ## Steps</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; 1. Import the data file. Check that every row and column was read correctly.</span></span>
+<span><span class="co">#&gt; 2. Give the columns the names in the codebook.</span></span>
+<span><span class="co">#&gt; 3. Remove duplicated trials and any rows that are not from real participants.</span></span>
+<span><span class="co">#&gt; 4. Recode reaction times to numbers in milliseconds, and recode values that are impossible or that code missing data as NA.</span></span>
+<span><span class="co">#&gt; 5. Keep every real trial in the cleaned data, including errors and very fast or slow responses.</span></span>
+<span><span class="co">#&gt; 6. Harmonize the condition labels and recode accuracy to 1 (correct) and 0 (error).</span></span>
+<span><span class="co">#&gt; 7. For the analysis, use correct trials with reaction times from 150 to 2500 ms. Compute each participant's mean reaction time per condition and compare the conditions (switch minus repeat) with a paired t-test and Cohen's d_z.</span></span></code></pre></div>
+<p><code><a href="../reference/truffle_grade.html">truffle_grade()</a></code> matches trial-level data by participant
+and trial, and compares the effect on correct trials between 150 and
+2500 ms:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">key</span><span class="op">$</span><span class="va">results</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="4%">
-<col width="2%">
-<col width="7%">
-<col width="10%">
-<col width="8%">
-<col width="9%">
-<col width="11%">
-<col width="10%">
-<col width="3%">
-<col width="8%">
-<col width="8%">
-<col width="3%">
-<col width="2%">
-<col width="3%">
-<col width="4%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="right">n</th>
-<th align="right">n_control</th>
-<th align="right">mean_control</th>
-<th align="right">sd_control</th>
-<th align="right">n_treatment</th>
-<th align="right">mean_treatment</th>
-<th align="right">sd_treatment</th>
-<th align="right">d</th>
-<th align="right">d_ci_lower</th>
-<th align="right">d_ci_upper</th>
-<th align="right">t</th>
-<th align="right">df</th>
-<th align="right">p</th>
-<th align="right">alpha</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">X1</td>
-<td align="right">60</td>
-<td align="right">30</td>
-<td align="right">19.53</td>
-<td align="right">4.24</td>
-<td align="right">30</td>
-<td align="right">21.8</td>
-<td align="right">4.48</td>
-<td align="right">0.52</td>
-<td align="right">0.01</td>
-<td align="right">1.03</td>
-<td align="right">2.01</td>
-<td align="right">58</td>
-<td align="right">0.05</td>
-<td align="right">0.55</td>
-</tr></tbody>
-</table>
-<p>Extract the key right after generating the data: some operations,
-such as <code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows()</a></code> or writing to a file, drop it.</p>
+<code class="sourceCode R"><span><span class="va">attempt</span> <span class="op">&lt;-</span> <span class="va">rt</span><span class="op">$</span><span class="va">dirty</span></span>
+<span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="va">rt</span><span class="op">)</span><span class="op">$</span><span class="va">name_map</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">map</span><span class="op">$</span><span class="va">old</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">attempt</span><span class="op">)</span>, <span class="va">map</span><span class="op">$</span><span class="va">new</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/truffle_grade.html">truffle_grade</a></span><span class="op">(</span><span class="va">attempt</span>, <span class="va">rt</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Rows: 1827 rows submitted, 1800 expected</span></span>
+<span><span class="co">#&gt;   duplicated ids (27): 2/33, 4/56, 5/9, 5/14, 5/33, 9/12, 14/1, 14/53, 14/58, 15/40, ...</span></span>
+<span><span class="co">#&gt; Columns:</span></span>
+<span><span class="co">#&gt;   all correct</span></span>
+<span><span class="co">#&gt; Values (in shared rows and columns):</span></span>
+<span><span class="co">#&gt;     column compared match set_na filled_na wrong</span></span>
+<span><span class="co">#&gt;  condition     1800  1759      0         0    41</span></span>
+<span><span class="co">#&gt;         rt     1800    41   1743        16     0</span></span>
+<span><span class="co">#&gt;    correct     1800  1320    480         0     0</span></span>
+<span><span class="co">#&gt; Results:</span></span>
+<span><span class="co">#&gt;  scale      statistic solution submission difference</span></span>
+<span><span class="co">#&gt;     rt n_participants 3.00e+01     2.0000    -28.000</span></span>
+<span><span class="co">#&gt;     rt      effect_ms 6.25e+01   -17.5000    -80.000</span></span>
+<span><span class="co">#&gt;     rt            d_z 1.46e+00    -0.0617     -1.520</span></span>
+<span><span class="co">#&gt;     rt              t 7.98e+00    -0.0873     -8.070</span></span>
+<span><span class="co">#&gt;     rt              p 8.42e-09     0.9450      0.945</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="reverse-keyed-items">Reverse-keyed items<a class="anchor" aria-label="anchor" href="#reverse-keyed-items"></a>
-</h3>
-<p>Most real questionnaires include negatively worded items that must be
-reversed before scoring. <code>reverse_items</code> reverse-keys either
-a number of randomly chosen items per scale or the named items. The key
-records which ones, and its results are computed on correctly keyed
-scores.</p>
+<div class="section level2">
+<h2 id="harder-exercises">Harder exercises<a class="anchor" aria-label="anchor" href="#harder-exercises"></a>
+</h2>
+<p>At <code>"medium"</code>, the data also contain careless responders,
+attention and manipulation checks (which the codebook explains),
+inconsistent condition labels, near-duplicates, completion times with
+mixed units and formats, dates in several formats, and dirt drawn at
+random per dataset. The file has a few lines of notes above the header.
+At <code>"hard"</code>, missing data are not missing at random,
+condition and gender are merged into one column, some items are given as
+text labels, researcher test rows are left in, and the file uses
+semicolons, decimal commas and the Latin-1 encoding.</p>
+<p><code><a href="../reference/dirt_preset.html">dirt_preset()</a></code> applies the same dirt to any dataset from
+<code><a href="../reference/truffle_likert.html">truffle_likert()</a></code> or <code><a href="../reference/truffle_prepost.html">truffle_prepost()</a></code> (and its
+reaction-time dirt to data from <code><a href="../reference/truffle_rt_trials.html">truffle_rt_trials()</a></code>), and
+keeps the ideally cleaned version in its <code>"solution"</code>
+attribute:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_rev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>                          n_items <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>                          n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                          approx_d_between_groups <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>                          reverse_items <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                          seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_rev</span><span class="op">)</span><span class="op">$</span><span class="va">items</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">item</th>
-<th align="left">scale</th>
-<th align="left">reversed</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">X1_item1</td>
-<td align="left">X1</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item2</td>
-<td align="left">X1</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">X1_item3</td>
-<td align="left">X1</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item4</td>
-<td align="left">X1</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="odd">
-<td align="left">X1_item5</td>
-<td align="left">X1</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item6</td>
-<td align="left">X1</td>
-<td align="left">FALSE</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># forgetting to reverse them lowers alpha and attenuates d</span></span>
-<span><span class="va">dat_rev</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X1_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>mean_naive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">X1_sumscore</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
-<span><span class="co">#&gt;   condition mean_naive</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> control         23.9</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> treatment       24.8</span></span>
-<span></span>
-<span><span class="va">reversed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_rev</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">$</span><span class="va">item</span><span class="op">[</span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_rev</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">$</span><span class="va">reversed</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">dat_rev</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X1_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">7</span>, reverse <span class="op">=</span> <span class="va">reversed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>mean_correct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">X1_sumscore</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
-<span><span class="co">#&gt;   condition mean_correct</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> control           23.5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> treatment         26.0</span></span></code></pre></div>
-<p><code><a href="../reference/truffle_sum_scores_by_scale.html">truffle_sum_scores_by_scale()</a></code> reads the key too, so for
-the instructor it reverses these items automatically (and gives the same
-means as <code>mean_correct</code>). Once the data have lost their key,
-for example after being written to a file, nothing tells it which items
-to reverse.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="add-dirt">Add dirt<a class="anchor" aria-label="anchor" href="#add-dirt"></a>
-</h2>
-<p>Now generate data for the same study, but add dirt step by step.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="st">"X1_latent"</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="st">"X1_item"</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fl">.70</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fl">0.50</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># messy demographics with misspellings and erroneous entries</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_demographics.html">dirt_demographics</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># impossible values beyond the scale range</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_impossible_values.html">dirt_impossible_values</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.04</span>, replacement_value <span class="op">=</span> <span class="fl">8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># reaction times, then format them with thousands separators and units</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>completion_time <span class="op">=</span> <span class="fu"><a href="../reference/truffle_reaction_times.html">truffle_reaction_times</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_numbers.html">dirt_numbers</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="st">"completion_time"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># mixed date formats</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_dates.html">dirt_dates</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"date"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># missingness with irregular codings</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_missingness.html">dirt_missingness</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># a column holding more than one variable (block and trial)</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_untidy.html">dirt_untidy</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"block_trial"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># duplicate rows</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_duplicates.html">dirt_duplicates</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># move some columns before mangling the names makes it hard</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/relocate.html" class="external-link">relocate</a></span><span class="op">(</span><span class="va">date</span>, .after <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/relocate.html" class="external-link">relocate</a></span><span class="op">(</span><span class="va">completion_time</span>, .after <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/relocate.html" class="external-link">relocate</a></span><span class="op">(</span><span class="va">block_trial</span>, .after <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># poorly named columns that disagree with R</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_colnames.html">dirt_colnames</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="2%">
-<col width="13%">
-<col width="16%">
-<col width="11%">
-<col width="3%">
-<col width="5%">
-<col width="9%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">blocktrial</th>
-<th align="left">completionTime_old</th>
-<th align="left">date</th>
-<th align="left">age</th>
-<th align="left">gender</th>
-<th align="left">Condit ion</th>
-<th align="left">X1_item1</th>
-<th align="left">X1_item2</th>
-<th align="left">X1_item3</th>
-<th align="left">X1_item4</th>
-<th align="left">X1_item5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">block3_trial001</td>
-<td align="left">1,464 ms</td>
-<td align="left">25 Sep 2023</td>
-<td align="left">25</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="left">6</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">8</td>
-<td align="left">2</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">block2_trial002</td>
-<td align="left">1,128 ms</td>
-<td align="left">28.02.2023</td>
-<td align="left">21</td>
-<td align="left">male</td>
-<td align="left">control</td>
-<td align="left">3</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">3</td>
-<td align="left">8</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">block3_trial003</td>
-<td align="left">860 ms</td>
-<td align="left">2025-11-27</td>
-<td align="left">23</td>
-<td align="left">femle</td>
-<td align="left">control</td>
-<td align="left">5</td>
-<td align="left">6</td>
-<td align="left">5</td>
-<td align="left">6</td>
-<td align="left">5</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="left">block2_trial004</td>
-<td align="left">1,230 ms</td>
-<td align="left">Mar 10, 2025</td>
-<td align="left">27</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">6</td>
-<td align="left">6</td>
-<td align="left">3</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="left">block3_trial005</td>
-<td align="left">1,049 ms</td>
-<td align="left">19.12.2022</td>
-<td align="left">45</td>
-<td align="left">male</td>
-<td align="left">control</td>
-<td align="left">4</td>
-<td align="left">5</td>
-<td align="left">8</td>
-<td align="left">2</td>
-<td align="left">4</td>
-</tr>
-<tr class="even">
-<td align="right">6</td>
-<td align="left">block5_trial006</td>
-<td align="left">1,651 ms</td>
-<td align="left">20 Nov 2025</td>
-<td align="left">44</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="left">3</td>
-<td align="left">1</td>
-<td align="left">5</td>
-<td align="left">2</td>
-<td align="left">3</td>
-</tr>
-</tbody>
-</table>
-<p>Header rows can also be prepended, so that reading the file into R
-requires skipping them. Here we write to a temporary file and read it
-back both naively and correctly.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_with_header</span> <span class="op">&lt;-</span> <span class="va">dat</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_header_rows.html">dirt_header_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"dat_truffle_and_dirt.csv"</span><span class="op">)</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="va">dat_with_header</span>, <span class="va">path</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># naive import: the header rows corrupt the parse</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup><col width="100%"></colgroup>
-<thead><tr class="header">
-<th align="left">Study: depression RCT</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Data collected: 2025-08-17</td>
-</tr>
-<tr class="even">
-<td align="left">id,blocktrial,completionTime_old,date,age,gender,Condit
-ion,X1_item1,X1_item2,X1_item3,X1_item4,X1_item5</td>
-</tr>
-<tr class="odd">
-<td align="left">1,block3_trial001,“1,464 ms”,25 Sep
-2023,25,female,control,6,5,4,8,2</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># correct import: skip the two header rows</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, skip <span class="op">=</span> <span class="fl">2</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="2%">
-<col width="13%">
-<col width="16%">
-<col width="10%">
-<col width="3%">
-<col width="5%">
-<col width="9%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-<col width="7%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">blocktrial</th>
-<th align="left">completionTime_old</th>
-<th align="left">date</th>
-<th align="left">age</th>
-<th align="left">gender</th>
-<th align="left">Condit ion</th>
-<th align="left">X1_item1</th>
-<th align="right">X1_item2</th>
-<th align="left">X1_item3</th>
-<th align="right">X1_item4</th>
-<th align="left">X1_item5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">block3_trial001</td>
-<td align="left">1,464 ms</td>
-<td align="left">25 Sep 2023</td>
-<td align="left">25</td>
-<td align="left">female</td>
-<td align="left">control</td>
-<td align="left">6</td>
-<td align="right">5</td>
-<td align="left">4</td>
-<td align="right">8</td>
-<td align="left">2</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">block2_trial002</td>
-<td align="left">1,128 ms</td>
-<td align="left">28.02.2023</td>
-<td align="left">21</td>
-<td align="left">male</td>
-<td align="left">control</td>
-<td align="left">3</td>
-<td align="right">5</td>
-<td align="left">4</td>
-<td align="right">3</td>
-<td align="left">8</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">block3_trial003</td>
-<td align="left">860 ms</td>
-<td align="left">2025-11-27</td>
-<td align="left">23</td>
-<td align="left">femle</td>
-<td align="left">control</td>
-<td align="left">5</td>
-<td align="right">6</td>
-<td align="left">5</td>
-<td align="right">6</td>
-<td align="left">5</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="more-realistic-dirt">More realistic dirt<a class="anchor" aria-label="anchor" href="#more-realistic-dirt"></a>
-</h3>
-<p>Most <code>dirt_</code> functions have options that make the mess
-closer to what real studies produce, and that change the answer if the
-data are not cleaned. All of them are off by default, so existing code
-gives the same data as before.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_real</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="st">"X1_latent"</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="st">"X1_item"</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fl">.70</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fl">0.50</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># known demographics, then dirtied in place: typos and birth years in age</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_demographics.html">dirt_demographics</a></span><span class="op">(</span>p_age_typo <span class="op">=</span> <span class="fl">.05</span>, p_birth_year <span class="op">=</span> <span class="fl">.05</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># out-of-range values that look plausible: 0, 8 and 77 on a 7-point scale</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_impossible_values.html">dirt_impossible_values</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.03</span>, n_levels <span class="op">=</span> <span class="fl">7</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># high scorers skip items more often (missing not at random), and</span></span>
-<span>  <span class="co"># different missing codes in items and demographics</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_missingness.html">dirt_missingness</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.05</span>, mechanism <span class="op">=</span> <span class="st">"MNAR"</span>,</span>
-<span>                   cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"X1_item"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, <span class="st">"age"</span><span class="op">)</span>,</span>
-<span>                   pool <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prefer not to say"</span>, <span class="st">""</span><span class="op">)</span>,</span>
-<span>                               .default <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">99</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                   seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># hand-typed completion times in mixed formats</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>completion_time <span class="op">=</span> <span class="fu"><a href="../reference/truffle_reaction_times.html">truffle_reaction_times</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_numbers.html">dirt_numbers</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="st">"completion_time"</span>, p_mixed <span class="op">=</span> <span class="fl">.2</span>, p_approx <span class="op">=</span> <span class="fl">.05</span>,</span>
-<span>               p_range <span class="op">=</span> <span class="fl">.05</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># dates outside the study period, ambiguous day/month order, timezones</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_dates.html">dirt_dates</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"date"</span>, start <span class="op">=</span> <span class="st">"2025-03-01"</span>, end <span class="op">=</span> <span class="st">"2025-06-30"</span>,</span>
-<span>             p_outside <span class="op">=</span> <span class="fl">.05</span>, p_ambiguous <span class="op">=</span> <span class="fl">.1</span>, p_tz_shift <span class="op">=</span> <span class="fl">.05</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># condition and gender stored in one column</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_untidy.html">dirt_untidy</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"condition"</span>, <span class="st">"gender"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># resubmissions with changed answers, and abandoned first attempts</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_duplicates.html">dirt_duplicates</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">0</span>, prop_near <span class="op">=</span> <span class="fl">.05</span>, prop_partial <span class="op">=</span> <span class="fl">.05</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># column names as in a survey-platform export</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_colnames.html">dirt_colnames</a></span><span class="op">(</span>style <span class="op">=</span> <span class="st">"platform"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_real</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="3%">
-<col width="3%">
-<col width="18%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="11%">
-<col width="32%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">Q1</th>
-<th align="left">Q2</th>
-<th align="left">Q3_1</th>
-<th align="left">Q3_2</th>
-<th align="left">Q3_3</th>
-<th align="left">Q3_4</th>
-<th align="left">Q3_5</th>
-<th align="left">Q4</th>
-<th align="left">Q5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">25</td>
-<td align="left">control/female</td>
-<td align="left">6</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">NA</td>
-<td align="left">2</td>
-<td align="left">1.11 s</td>
-<td align="left">2025-06-29T01:57:12+05:30</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">21</td>
-<td align="left">control/male</td>
-<td align="left">3</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">NA</td>
-<td align="left">2</td>
-<td align="left">1,359 ms</td>
-<td align="left">05/07/2025</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">23</td>
-<td align="left">control/female</td>
-<td align="left">5</td>
-<td align="left">6</td>
-<td align="left">5</td>
-<td align="left">6</td>
-<td align="left">5</td>
-<td align="left">1,053 ms</td>
-<td align="left">08 Apr 2025</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="left">27</td>
-<td align="left">control/female</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">6</td>
-<td align="left">6</td>
-<td align="left">3</td>
-<td align="left">1970 ms</td>
-<td align="left">03/01/2025</td>
-</tr>
-<tr class="odd">
-<td align="right">4</td>
-<td align="left">27</td>
-<td align="left">control/female</td>
-<td align="left">5</td>
-<td align="left">4</td>
-<td align="left">6</td>
-<td align="left">6</td>
-<td align="left">3</td>
-<td align="left">1970 ms</td>
-<td align="left">03/01/2025</td>
-</tr>
-<tr class="even">
-<td align="right">5</td>
-<td align="left">45</td>
-<td align="left">control/male</td>
-<td align="left">4</td>
-<td align="left">5</td>
-<td align="left">3</td>
-<td align="left">2</td>
-<td align="left">4</td>
-<td align="left">1,411 ms</td>
-<td align="left">03.04.2025</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># what each platform-style column holds</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">dat_real</span>, <span class="st">"name_map"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">old</th>
-<th align="left">new</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">id</td>
-<td align="left">id</td>
-</tr>
-<tr class="even">
-<td align="left">age</td>
-<td align="left">Q1</td>
-</tr>
-<tr class="odd">
-<td align="left">condition_gender</td>
-<td align="left">Q2</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item1</td>
-<td align="left">Q3_1</td>
-</tr>
-<tr class="odd">
-<td align="left">X1_item2</td>
-<td align="left">Q3_2</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item3</td>
-<td align="left">Q3_3</td>
-</tr>
-<tr class="odd">
-<td align="left">X1_item4</td>
-<td align="left">Q3_4</td>
-</tr>
-<tr class="even">
-<td align="left">X1_item5</td>
-<td align="left">Q3_5</td>
-</tr>
-<tr class="odd">
-<td align="left">completion_time</td>
-<td align="left">Q4</td>
-</tr>
-<tr class="even">
-<td align="left">date</td>
-<td align="left">Q5</td>
-</tr>
-</tbody>
-</table>
-<p><code><a href="../reference/write_dirty.html">write_dirty()</a></code> adds problems that only exist in files,
-such as notes above and below the data, semicolon delimiters with
-decimal commas, Latin-1 encoding and Windows line endings.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"dat_european_export.csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/write_dirty.html">write_dirty</a></span><span class="op">(</span><span class="va">dat_real</span>, <span class="va">path</span>,</span>
-<span>            headers <span class="op">=</span> <span class="st">"Exported from the lab PC, 2025-07-01"</span>,</span>
-<span>            footers <span class="op">=</span> <span class="st">"End of export"</span>,</span>
-<span>            delim <span class="op">=</span> <span class="st">";"</span>, decimal_mark <span class="op">=</span> <span class="st">","</span>, encoding <span class="op">=</span> <span class="st">"latin1"</span>,</span>
-<span>            eol <span class="op">=</span> <span class="st">"\r\n"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># correct import: skip the note, use ';' and ',' and drop the footer line</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_delim</a></span><span class="op">(</span><span class="va">path</span>, delim <span class="op">=</span> <span class="st">";"</span>, skip <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                  locale <span class="op">=</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/locale.html" class="external-link">locale</a></span><span class="op">(</span>decimal_mark <span class="op">=</span> <span class="st">","</span>, encoding <span class="op">=</span> <span class="st">"latin1"</span><span class="op">)</span>,</span>
-<span>                  n_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dat_real</span><span class="op">)</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="3%">
-<col width="3%">
-<col width="18%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="11%">
-<col width="32%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">Q1</th>
-<th align="left">Q2</th>
-<th align="right">Q3_1</th>
-<th align="right">Q3_2</th>
-<th align="right">Q3_3</th>
-<th align="right">Q3_4</th>
-<th align="right">Q3_5</th>
-<th align="left">Q4</th>
-<th align="left">Q5</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">25</td>
-<td align="left">control/female</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">NA</td>
-<td align="right">2</td>
-<td align="left">1.11 s</td>
-<td align="left">2025-06-29T01:57:12+05:30</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">21</td>
-<td align="left">control/male</td>
-<td align="right">3</td>
-<td align="right">5</td>
-<td align="right">4</td>
-<td align="right">NA</td>
-<td align="right">2</td>
-<td align="left">1,359 ms</td>
-<td align="left">05/07/2025</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">23</td>
-<td align="left">control/female</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="left">1,053 ms</td>
-<td align="left">08 Apr 2025</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="dirt-that-changes-the-answer">Dirt that changes the answer<a class="anchor" aria-label="anchor" href="#dirt-that-changes-the-answer"></a>
-</h3>
-<p>Some dirt does more than break the code: left in, it gives a wrong
-but plausible answer. <code><a href="../reference/dirt_careless.html">dirt_careless()</a></code> replaces some
-participants’ responses with straight-lining, midpoint, alternating or
-random patterns. <code><a href="../reference/dirt_checks.html">dirt_checks()</a></code> adds attention checks and a
-manipulation check, which careless participants mostly fail.
-<code><a href="../reference/dirt_test_rows.html">dirt_test_rows()</a></code> adds the rows researchers leave behind
-when testing their survey. <code>by_condition</code> concentrates
-careless responders, impossible values or duplicates in one condition,
-where they bias the group difference.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_bias</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">150</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fl">.85</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fl">0.6</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_careless.html">dirt_careless</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.2</span>, types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"midpoint"</span>, <span class="st">"random"</span><span class="op">)</span>,</span>
-<span>                by_condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>control <span class="op">=</span> <span class="fl">1</span>, treatment <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_checks.html">dirt_checks</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_test_rows.html">dirt_test_rows</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">dat_bias</span>, <span class="st">"checks"</span><span class="op">)</span><span class="op">$</span><span class="va">attention</span></span>
-<span><span class="va">checks</span></span>
-<span><span class="co">#&gt;              column instructed</span></span>
-<span><span class="co">#&gt; 1 attention_check_1          1</span></span>
-<span><span class="co">#&gt; 2 attention_check_2          5</span></span>
-<span></span>
-<span><span class="va">passed</span> <span class="op">&lt;-</span> <span class="va">dat_bias</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">999</span>, <span class="fl">9999</span><span class="op">)</span>,</span>
-<span>         <span class="va">attention_check_1</span> <span class="op">==</span> <span class="va">checks</span><span class="op">$</span><span class="va">instructed</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>         <span class="va">attention_check_2</span> <span class="op">==</span> <span class="va">checks</span><span class="op">$</span><span class="va">instructed</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>         <span class="va">manipulation_check</span> <span class="op">==</span> <span class="va">condition</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>clean <span class="op">=</span> <span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_bias</span><span class="op">)</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">d</span>,</span>
-<span>  all_rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="../reference/truffle_check.html">truffle_check</a></span><span class="op">(</span><span class="va">dat_bias</span><span class="op">)</span><span class="op">$</span><span class="va">cohens_d</span><span class="op">)</span>,</span>
-<span>  after_exclusions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="../reference/truffle_check.html">truffle_check</a></span><span class="op">(</span><span class="va">passed</span><span class="op">)</span><span class="op">$</span><span class="va">cohens_d</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            clean         all_rows after_exclusions </span></span>
-<span><span class="co">#&gt;             0.66             0.43             0.58</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="more-types-of-dirt">More types of dirt<a class="anchor" aria-label="anchor" href="#more-types-of-dirt"></a>
-</h3>
-<p>Further <code>dirt_</code> functions reproduce problems from real
-data collection:</p>
-<ul>
-<li>
-<code><a href="../reference/dirt_categories.html">dirt_categories()</a></code>: inconsistent labels in a categorical
-column (<code>"control "</code>, <code>"CONTROL"</code>,
-<code>"cont"</code>, typos, synonyms).</li>
-<li>
-<code><a href="../reference/dirt_value_labels.html">dirt_value_labels()</a></code>: responses as text labels
-(<code>"Somewhat agree"</code>) that must be recoded in the right
-order.</li>
-<li>
-<code><a href="../reference/dirt_long.html">dirt_long()</a></code>: items in long format, one row per
-participant and item.</li>
-<li>
-<code><a href="../reference/dirt_split.html">dirt_split()</a></code>: demographics in a separate table, with
-ids written differently (<code>"P007"</code>, <code>" p012"</code>) and
-a few participants in only one table.</li>
-<li>
-<code><a href="../reference/dirt_free_text.html">dirt_free_text()</a></code>: a comments column with commas,
-quotes, line breaks and accented characters.</li>
-<li>
-<code><a href="../reference/dirt_pii.html">dirt_pii()</a></code>: names, email and IP addresses (all
-fictional) that must be removed before sharing.</li>
-<li>
-<code><a href="../reference/dirt_survey_export.html">dirt_survey_export()</a></code>: metadata columns, preview rows,
-unfinished responses and two extra header rows, as in survey-platform
-exports.</li>
-</ul>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_types</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">20</span>, n_items <span class="op">=</span> <span class="fl">4</span>, n_levels <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_categories.html">dirt_categories</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_value_labels.html">dirt_value_labels</a></span><span class="op">(</span>p_inconsistent <span class="op">=</span> <span class="fl">.05</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dat_types</span><span class="op">$</span><span class="va">condition</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     control     CONTROL    control    treatment   Treatment   TREATMENT </span></span>
-<span><span class="co">#&gt;          16           3           1          16           2           1 </span></span>
-<span><span class="co">#&gt; treatment   </span></span>
-<span><span class="co">#&gt;           1</span></span>
-<span></span>
-<span><span class="va">dat_types</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">condition</span>, <span class="va">X1_item1</span>, <span class="va">X1_item2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">condition</th>
-<th align="left">X1_item1</th>
-<th align="left">X1_item2</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">CONTROL</td>
-<td align="left">Agree</td>
-<td align="left">Neither agree nor disagree</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">control</td>
-<td align="left">Disagree</td>
-<td align="left">Strongly disagree</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">control</td>
-<td align="left">Agree</td>
-<td align="left">Neither agree nor disagree</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="left">CONTROL</td>
-<td align="left">Agree</td>
-<td align="left">Strongly agree</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="left">control</td>
-<td align="left">Neither agree nor disagree</td>
-<td align="left">Strongly agree</td>
-</tr>
-<tr class="even">
-<td align="right">6</td>
-<td align="left">control</td>
-<td align="left">Neither agree nor disagree</td>
-<td align="left">Neither agree nor disagree</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">parts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_split.html">dirt_split</a></span><span class="op">(</span><span class="va">dat_types</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">parts</span><span class="op">$</span><span class="va">second</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">id</th>
-<th align="right">age</th>
-<th align="left">gender</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">P018</td>
-<td align="right">21</td>
-<td align="left">female</td>
-</tr>
-<tr class="even">
-<td align="left">P034</td>
-<td align="right">26</td>
-<td align="left">male</td>
-</tr>
-<tr class="odd">
-<td align="left">P021</td>
-<td align="right">24</td>
-<td align="left">female</td>
-</tr>
-<tr class="even">
-<td align="left">P038</td>
-<td align="right">26</td>
-<td align="left">female</td>
-</tr>
-<tr class="odd">
-<td align="left">P010</td>
-<td align="right">34</td>
-<td align="left">male</td>
-</tr>
-<tr class="even">
-<td align="left">P007</td>
-<td align="right">18</td>
-<td align="left">female</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="../reference/dirt_survey_export.html">dirt_survey_export</a></span><span class="op">(</span><span class="va">dat_types</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">9</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="13%">
-<col width="11%">
-<col width="12%">
-<col width="12%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="18%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">StartDate</th>
-<th align="left">Status</th>
-<th align="left">Progress</th>
-<th align="left">Finished</th>
-<th align="left">id</th>
-<th align="left">age</th>
-<th align="left">gender</th>
-<th align="left">condition</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Start Date</td>
-<td align="left">Response Type</td>
-<td align="left">Progress</td>
-<td align="left">Finished</td>
-<td align="left">Participant ID</td>
-<td align="left">What is your age?</td>
-<td align="left">What is your gender?</td>
-<td align="left">Condition (assigned by the survey)</td>
-</tr>
-<tr class="even">
-<td align="left">{“ImportId”:“startDate”}</td>
-<td align="left">{“ImportId”:“status”}</td>
-<td align="left">{“ImportId”:“progress”}</td>
-<td align="left">{“ImportId”:“finished”}</td>
-<td align="left">{“ImportId”:“QID1”}</td>
-<td align="left">{“ImportId”:“QID2”}</td>
-<td align="left">{“ImportId”:“QID3”}</td>
-<td align="left">{“ImportId”:“QID4”}</td>
-</tr>
-<tr class="odd">
-<td align="left">2025-02-24 13:43:33</td>
-<td align="left">Survey Preview</td>
-<td align="left">100</td>
-<td align="left">TRUE</td>
-<td align="left">4</td>
-<td align="left">19</td>
-<td align="left">female</td>
-<td align="left">CONTROL</td>
-</tr>
-<tr class="even">
-<td align="left">2025-02-27 04:50:27</td>
-<td align="left">Survey Preview</td>
-<td align="left">100</td>
-<td align="left">TRUE</td>
-<td align="left">39</td>
-<td align="left">28</td>
-<td align="left">female</td>
-<td align="left">Treatment</td>
-</tr>
-<tr class="odd">
-<td align="left">2025-03-03 12:09:11</td>
-<td align="left">IP Address</td>
-<td align="left">83</td>
-<td align="left">FALSE</td>
-<td align="left">1</td>
-<td align="left">28</td>
-<td align="left">nonbinary</td>
-<td align="left">CONTROL</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="different-dirt-in-every-dataset">Different dirt in every dataset<a class="anchor" aria-label="anchor" href="#different-dirt-in-every-dataset"></a>
-</h3>
-<p>If every dataset contains the same misspellings and the same missing
-codes, a cleaning script written once solves every later exercise.
-Several options draw the kind of dirt at random for each dataset
-instead, so students have to look at the data each time:</p>
-<ul>
-<li>
-<code>dirt_demographics(gender_coding = "random", typos = "generated")</code>:
-genders written as words, letters, numbers or in German, with newly
-generated typos.</li>
-<li>
-<code>dirt_missingness(pool = "random")</code>: 2 to 4 missing codes
-drawn from a larger pool.</li>
-<li>
-<code>dirt_dates(n_formats = 3)</code>: a different subset of date
-formats.</li>
-<li>
-<code>dirt_untidy(pattern = "random")</code>: a different
-block/trial format.</li>
-<li>
-<code>dirt_header_rows(headers = "random")</code>: a different
-number of lines to skip.</li>
-<li>
-<code>dirt_impossible_values(replacement_value = "random")</code>:
-different kinds of impossible value.</li>
-</ul>
-<p><code><a href="../reference/dirt_log.html">dirt_log()</a></code> collects what each step did into one list for
-the instructor.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">make_dataset</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">30</span>, n_items <span class="op">=</span> <span class="fl">4</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="../reference/dirt_demographics.html">dirt_demographics</a></span><span class="op">(</span>gender_coding <span class="op">=</span> <span class="st">"random"</span>, typos <span class="op">=</span> <span class="st">"generated"</span>,</span>
-<span>                      p_fmt_misspell <span class="op">=</span> <span class="fl">.15</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="../reference/dirt_missingness.html">dirt_missingness</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.05</span>, pool <span class="op">=</span> <span class="st">"random"</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="../reference/dirt_dates.html">dirt_dates</a></span><span class="op">(</span>n_formats <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">s</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">log</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_log.html">dirt_log</a></span><span class="op">(</span><span class="fu">make_dataset</span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Dataset"</span>, <span class="va">s</span>, <span class="st">"\n"</span>,</span>
-<span>      <span class="st">" gender coding:"</span>, <span class="va">log</span><span class="op">$</span><span class="va">demographics</span><span class="op">$</span><span class="va">gender_coding</span>, <span class="st">"\n"</span>,</span>
-<span>      <span class="st">" missing codes:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"'"</span>, <span class="va">log</span><span class="op">$</span><span class="va">missing_codes</span>, <span class="st">"'"</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span>, <span class="st">"\n"</span>,</span>
-<span>      <span class="st">" date formats: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">log</span><span class="op">$</span><span class="va">date_formats</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="co">#&gt; Dataset 1 </span></span>
-<span><span class="co">#&gt;   gender coding: numbers </span></span>
-<span><span class="co">#&gt;   missing codes: '-9', '' </span></span>
-<span><span class="co">#&gt;   date formats:  iso, dmy_dot, d_mon_yyyy </span></span>
-<span><span class="co">#&gt; Dataset 2 </span></span>
-<span><span class="co">#&gt;   gender coding: german </span></span>
-<span><span class="co">#&gt;   missing codes: ' ', '99' </span></span>
-<span><span class="co">#&gt;   date formats:  dmy_slash, dmy_dot, d_mon_yyyy</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="ready-made-exercises">Ready-made exercises<a class="anchor" aria-label="anchor" href="#ready-made-exercises"></a>
-</h3>
-<p><code><a href="../reference/dirt_preset.html">dirt_preset()</a></code> applies a sensible chain of dirt at one of
-three difficulties, and <code><a href="../reference/truffle_exercise.html">truffle_exercise()</a></code> makes a complete
-exercise (dirty data, brief, codebook, solution and answer key) in one
-call. <code><a href="../reference/truffle_grade.html">truffle_grade()</a></code> compares a student’s cleaned data
-with the solution. See
-<code><a href="../articles/exercises.html">vignette("exercises", package = "truffle")</a></code>.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="snuffle-functions-to-help-find-truffles">Snuffle functions to help find truffles<a class="anchor" aria-label="anchor" href="#snuffle-functions-to-help-find-truffles"></a>
-</h2>
-<p><code>snuffle_</code> functions help the user find truffles
-(underlying effects) among the dirt (data-processing issues).</p>
-<div class="section level3">
-<h3 id="sum-scores">Sum scores<a class="anchor" aria-label="anchor" href="#sum-scores"></a>
-</h3>
-<p>Calculating sum scores is a very common task, and yet there are a
-surprising number of ways to get it wrong given impossible scores,
-missingness, and reversed items. <code><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores()</a></code>
-computes sum scores (optionally imputing missing values from each
-participant’s mean), excludes out-of-range values, and returns
-diagnostics on missing and impossible items. It can also reverse-score
-specified items.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_snuffle</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">20</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="st">"X1_latent"</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="st">"X1_item"</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fl">.70</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fl">0.50</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_missingness.html">dirt_missingness</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.10</span>, dirtier <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/dirt_impossible_values.html">dirt_impossible_values</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">.04</span>, replacement_value <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_snuffle</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X1_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">7</span>, id_col <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">condition</span>, <span class="va">X1_sumscore</span>, <span class="va">X1_nonmissing_n</span>, <span class="va">X1_impossible_n</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">id</th>
-<th align="left">condition</th>
-<th align="right">X1_sumscore</th>
-<th align="right">X1_nonmissing_n</th>
-<th align="right">X1_impossible_n</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">3</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">1</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="left">control</td>
-<td align="right">25</td>
-<td align="right">5</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="right">6</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">3</td>
-<td align="right">1</td>
-</tr>
-<tr class="odd">
-<td align="right">7</td>
-<td align="left">control</td>
-<td align="right">22</td>
-<td align="right">5</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="right">8</td>
-<td align="left">control</td>
-<td align="right">22</td>
-<td align="right">5</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="right">9</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="right">10</td>
-<td align="left">control</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="section level2">
-<h2 id="more-complicated-truffles">More complicated truffles<a class="anchor" aria-label="anchor" href="#more-complicated-truffles"></a>
-</h2>
-<div class="section level3">
-<h3 id="multiple-correlated-outcomes">Multiple correlated outcomes<a class="anchor" aria-label="anchor" href="#multiple-correlated-outcomes"></a>
-</h3>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_complex</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1_latent"</span>, <span class="st">"X2_latent"</span>, <span class="st">"X3_latent"</span><span class="op">)</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1_item"</span>, <span class="st">"X2_item"</span>, <span class="st">"X3_item"</span><span class="op">)</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.70</span>, <span class="fl">.75</span>, <span class="fl">.80</span><span class="op">)</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>                 r_among_outcomes <span class="op">=</span> <span class="fl">0.50</span>,</span>
-<span>                 approx_d_between_groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.20</span>, <span class="fl">1.00</span><span class="op">)</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">complex_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_check.html">truffle_check</a></span><span class="op">(</span><span class="va">dat_complex</span><span class="op">)</span></span>
-<span><span class="va">complex_check</span><span class="op">$</span><span class="va">cohens_d</span></span>
-<span><span class="co">#&gt;   X1   X2   X3 </span></span>
-<span><span class="co">#&gt; 0.49 0.30 0.70</span></span>
-<span><span class="va">complex_check</span><span class="op">$</span><span class="va">r</span></span>
-<span><span class="co">#&gt;      X1   X2   X3</span></span>
-<span><span class="co">#&gt; X1 1.00 0.31 0.34</span></span>
-<span><span class="co">#&gt; X2 0.31 1.00 0.35</span></span>
-<span><span class="co">#&gt; X3 0.34 0.35 1.00</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="cross-sectional-data">Cross-sectional data<a class="anchor" aria-label="anchor" href="#cross-sectional-data"></a>
-</h3>
-<p>The cross-sectional design lets you specify a full latent correlation
-matrix among outcomes and recover it from the sum scores.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">1</span>, <span class="fl">.1</span>, <span class="fl">.3</span>,</span>
-<span>              <span class="fl">.1</span>,  <span class="fl">1</span>, <span class="fl">.5</span>,</span>
-<span>              <span class="fl">.3</span>, <span class="fl">.5</span>,  <span class="fl">1</span><span class="op">)</span>,</span>
-<span>            <span class="fl">3</span>, <span class="fl">3</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_cs</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>study_design <span class="op">=</span> <span class="st">"crosssectional"</span>,</span>
-<span>                 n_per_condition <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>                 factors  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1_latent"</span>, <span class="st">"X2_latent"</span>, <span class="st">"X3_latent"</span><span class="op">)</span>,</span>
-<span>                 prefixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1_item"</span>, <span class="st">"X2_item"</span>, <span class="st">"X3_item"</span><span class="op">)</span>,</span>
-<span>                 alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.90</span>, <span class="fl">.90</span>, <span class="fl">.70</span><span class="op">)</span>,</span>
-<span>                 n_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">7</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>                 r_among_outcomes <span class="op">=</span> <span class="va">R</span>,</span>
-<span>                 n_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">7</span>, <span class="fl">7</span><span class="op">)</span>,</span>
-<span>                 seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X1_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">10</span>, id_col <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X2_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">7</span>,  id_col <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/snuffle_sum_scores.html">snuffle_sum_scores</a></span><span class="op">(</span><span class="st">"X3_"</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">7</span>,  id_col <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dat_cs</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">X1_sumscore</span>, <span class="va">X2_sumscore</span>, <span class="va">X3_sumscore</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">X1_sumscore</th>
-<th align="right">X2_sumscore</th>
-<th align="right">X3_sumscore</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">X1_sumscore</td>
-<td align="right">1.00</td>
-<td align="right">0.13</td>
-<td align="right">0.24</td>
-</tr>
-<tr class="even">
-<td align="left">X2_sumscore</td>
-<td align="right">0.13</td>
-<td align="right">1.00</td>
-<td align="right">0.33</td>
-</tr>
-<tr class="odd">
-<td align="left">X3_sumscore</td>
-<td align="right">0.24</td>
-<td align="right">0.33</td>
-<td align="right">1.00</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="more-than-two-conditions-and-unequal-group-sizes">More than two conditions and unequal group sizes<a class="anchor" aria-label="anchor" href="#more-than-two-conditions-and-unequal-group-sizes"></a>
-</h3>
-<p><code>condition_names</code> can name any number of conditions, and
-<code>n_per_condition</code> can give a different size for each. By
-default every condition after the first differs from it by
-<code>approx_d_between_groups</code>; <code>latent_means</code> sets
-each condition’s latent mean directly. With more than two conditions,
-the answer key reports a one-way ANOVA instead of a <em>t</em>-test.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_items <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>                        n_per_condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">45</span>, <span class="fl">45</span><span class="op">)</span>,</span>
-<span>                        condition_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"waitlist"</span>, <span class="st">"CBT"</span>, <span class="st">"ACT"</span><span class="op">)</span>,</span>
-<span>                        latent_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.6</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>                        seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_k</span><span class="op">)</span><span class="op">$</span><span class="va">results</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="4%">
-<col width="3%">
-<col width="9%">
-<col width="11%">
-<col width="9%">
-<col width="4%">
-<col width="7%">
-<col width="5%">
-<col width="4%">
-<col width="7%">
-<col width="5%">
-<col width="4%">
-<col width="3%">
-<col width="3%">
-<col width="4%">
-<col width="5%">
-<col width="4%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="right">n</th>
-<th align="right">n_waitlist</th>
-<th align="right">mean_waitlist</th>
-<th align="right">sd_waitlist</th>
-<th align="right">n_CBT</th>
-<th align="right">mean_CBT</th>
-<th align="right">sd_CBT</th>
-<th align="right">n_ACT</th>
-<th align="right">mean_ACT</th>
-<th align="right">sd_ACT</th>
-<th align="right">F</th>
-<th align="right">df1</th>
-<th align="right">df2</th>
-<th align="right">p</th>
-<th align="right">eta_sq</th>
-<th align="right">alpha</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">X1</td>
-<td align="right">150</td>
-<td align="right">60</td>
-<td align="right">23.52</td>
-<td align="right">5.05</td>
-<td align="right">45</td>
-<td align="right">26.76</td>
-<td align="right">6.84</td>
-<td align="right">45</td>
-<td align="right">24.18</td>
-<td align="right">5.24</td>
-<td align="right">4.41</td>
-<td align="right">2</td>
-<td align="right">147</td>
-<td align="right">0.01</td>
-<td align="right">0.06</td>
-<td align="right">0.69</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="questionnaire-like-scales">Questionnaire-like scales<a class="anchor" aria-label="anchor" href="#questionnaire-like-scales"></a>
-</h3>
-<p><code>scales</code> takes presets modeled on common questionnaires:
-the same number of items and response options, a typical alpha, and the
-same reverse-keyed item positions. Item columns are named after the
-scale (e.g., <code>RSES_item2</code>). No item wording is included.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/truffle_scale_presets.html">truffle_scale_presets</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="left">description</th>
-<th align="right">n_items</th>
-<th align="right">n_levels</th>
-<th align="right">alpha</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">PHQ9</td>
-<td align="left">Depression, PHQ-9-like</td>
-<td align="right">9</td>
-<td align="right">4</td>
-<td align="right">0.89</td>
-</tr>
-<tr class="even">
-<td align="left">GAD7</td>
-<td align="left">Generalised anxiety, GAD-7-like</td>
-<td align="right">7</td>
-<td align="right">4</td>
-<td align="right">0.92</td>
-</tr>
-<tr class="odd">
-<td align="left">BDI2</td>
-<td align="left">Depression, BDI-II-like</td>
-<td align="right">21</td>
-<td align="right">4</td>
-<td align="right">0.91</td>
-</tr>
-<tr class="even">
-<td align="left">RSES</td>
-<td align="left">Self-esteem, Rosenberg-like</td>
-<td align="right">10</td>
-<td align="right">4</td>
-<td align="right">0.88</td>
-</tr>
-<tr class="odd">
-<td align="left">PSS10</td>
-<td align="left">Perceived stress, PSS-10-like</td>
-<td align="right">10</td>
-<td align="right">5</td>
-<td align="right">0.85</td>
-</tr>
-<tr class="even">
-<td align="left">SWLS</td>
-<td align="left">Satisfaction with life, SWLS-like</td>
-<td align="right">5</td>
-<td align="right">7</td>
-<td align="right">0.87</td>
-</tr>
-<tr class="odd">
-<td align="left">BFIE</td>
-<td align="left">Extraversion, BFI-like</td>
-<td align="right">8</td>
-<td align="right">5</td>
-<td align="right">0.86</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">dat_q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ9"</span>, <span class="st">"RSES"</span><span class="op">)</span>,</span>
-<span>                        n_per_condition <span class="op">=</span> <span class="fl">80</span>,</span>
-<span>                        approx_d_between_groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.4</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>                        seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_q</span><span class="op">)</span><span class="op">$</span><span class="va">items</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">reversed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">item</th>
-<th align="left">scale</th>
-<th align="left">reversed</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">RSES_item2</td>
-<td align="left">RSES</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">RSES_item5</td>
-<td align="left">RSES</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">RSES_item6</td>
-<td align="left">RSES</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">RSES_item8</td>
-<td align="left">RSES</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">RSES_item9</td>
-<td align="left">RSES</td>
-<td align="left">TRUE</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="covariates-and-null-effects">Covariates and null effects<a class="anchor" aria-label="anchor" href="#covariates-and-null-effects"></a>
-</h3>
-<p><code>truffle_demographics(age_r = ...)</code> assigns ages so that
-age correlates with a scale’s sum score, giving students a covariate to
-adjust for. <code>p_null</code> in <code><a href="../reference/truffle_likert.html">truffle_likert()</a></code> gives
-each scale a chance of having no effect at all, so students cannot
-assume there is always something to find. Both are recorded in the
-answer key.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>                          n_per_condition <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>                          p_null <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>                          seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span>age_r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>X1 <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_cov</span><span class="op">)</span><span class="op">$</span><span class="va">targets</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="left">prefix</th>
-<th align="right">n_items</th>
-<th align="right">n_levels</th>
-<th align="right">alpha</th>
-<th align="right">approx_d</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">X1</td>
-<td align="left">X1_item</td>
-<td align="right">5</td>
-<td align="right">7</td>
-<td align="right">0.7</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">X2</td>
-<td align="left">X2_item</td>
-<td align="right">5</td>
-<td align="right">7</td>
-<td align="right">0.7</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_cov</span><span class="op">)</span><span class="op">$</span><span class="va">covariates</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">covariate</th>
-<th align="left">scale</th>
-<th align="right">target_r</th>
-<th align="right">observed_r</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">age</td>
-<td align="left">X1</td>
-<td align="right">0.3</td>
-<td align="right">0.29</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="floor-and-ceiling-effects">Floor and ceiling effects<a class="anchor" aria-label="anchor" href="#floor-and-ceiling-effects"></a>
-</h3>
-<p><code>response_shift</code> moves all responses on a scale up or down
-before they are cut into response options, giving the floor and ceiling
-effects and skewed distributions common for, e.g., symptom
-questionnaires in community samples. The latent effect is unchanged, but
-the observed effect can be attenuated.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_floor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_items <span class="op">=</span> <span class="fl">5</span>, n_levels <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>                            n_per_condition <span class="op">=</span> <span class="fl">200</span>,</span>
-<span>                            response_shift <span class="op">=</span> <span class="op">-</span><span class="fl">1.5</span>,</span>
-<span>                            seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dat_floor</span><span class="op">$</span><span class="va">X1_item1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   1   2   3   4 </span></span>
-<span><span class="co">#&gt; 265 105  25   5</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_floor</span><span class="op">)</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scale"</span>, <span class="st">"d"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="right">d</th>
-<th align="right">p</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">X1</td>
-<td align="right">0.35</td>
-<td align="right">0</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="pre-post-and-mixed-designs">Pre-post and mixed designs<a class="anchor" aria-label="anchor" href="#pre-post-and-mixed-designs"></a>
-</h3>
-<p><code><a href="../reference/truffle_prepost.html">truffle_prepost()</a></code> measures every scale twice. With one
-condition it is a pre-post design; with two or more it is a mixed design
-(e.g., a 2 x 2 randomized controlled trial), where
-<code>approx_d_change</code> is the condition-by-time interaction. The
-data are in wide format, so students may need to reshape them.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_rct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_prepost.html">truffle_prepost</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">60</span>,</span>
-<span>                           n_items <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>                           approx_d_change <span class="op">=</span> <span class="fl">0.6</span>,</span>
-<span>                           r_prepost <span class="op">=</span> <span class="fl">0.6</span>,</span>
-<span>                           seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat_rct</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "id"            "condition"     "X1_item1_pre"  "X1_item2_pre" </span></span>
-<span><span class="co">#&gt;  [5] "X1_item3_pre"  "X1_item4_pre"  "X1_item1_post" "X1_item2_post"</span></span>
-<span><span class="co">#&gt;  [9] "X1_item3_post" "X1_item4_post"</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_rct</span><span class="op">)</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scale"</span>, <span class="st">"mean_control_pre"</span>, <span class="st">"mean_control_post"</span>,</span>
-<span>                                 <span class="st">"mean_treatment_pre"</span>, <span class="st">"mean_treatment_post"</span>,</span>
-<span>                                 <span class="st">"d"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="6%">
-<col width="19%">
-<col width="20%">
-<col width="21%">
-<col width="22%">
-<col width="5%">
-<col width="3%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">scale</th>
-<th align="right">mean_control_pre</th>
-<th align="right">mean_control_post</th>
-<th align="right">mean_treatment_pre</th>
-<th align="right">mean_treatment_post</th>
-<th align="right">d</th>
-<th align="right">p</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">X1</td>
-<td align="right">16.22</td>
-<td align="right">16.18</td>
-<td align="right">15.08</td>
-<td align="right">18.22</td>
-<td align="right">0.64</td>
-<td align="right">0</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="trial-level-reaction-times">Trial-level reaction times<a class="anchor" aria-label="anchor" href="#trial-level-reaction-times"></a>
-</h3>
-<p><code><a href="../reference/truffle_rt_trials.html">truffle_rt_trials()</a></code> simulates a reaction time task
-(e.g., Stroop) at the level of single trials, with errors, anticipations
-and lapses of attention. The answer depends on how trials are excluded
-and aggregated, and the key gives the results for three common
-pipelines.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat_rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_rt_trials.html">truffle_rt_trials</a></span><span class="op">(</span>n_participants <span class="op">=</span> <span class="fl">40</span>, n_trials <span class="op">=</span> <span class="fl">60</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat_rt</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id trial   condition  rt correct</span></span>
-<span><span class="co">#&gt; 1  1     1 incongruent 778       0</span></span>
-<span><span class="co">#&gt; 2  1     2   congruent 721       0</span></span>
-<span><span class="co">#&gt; 3  1     3 incongruent 600       1</span></span>
-<span><span class="co">#&gt; 4  1     4   congruent 751       1</span></span>
-<span><span class="co">#&gt; 5  1     5 incongruent 621       1</span></span>
-<span><span class="co">#&gt; 6  1     6 incongruent 554       1</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/truffle_key.html">truffle_key</a></span><span class="op">(</span><span class="va">dat_rt</span><span class="op">)</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pipeline"</span>, <span class="st">"n_trials"</span>, <span class="st">"effect_ms"</span>, <span class="st">"d_z"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">pipeline</th>
-<th align="right">n_trials</th>
-<th align="right">effect_ms</th>
-<th align="right">d_z</th>
-<th align="right">p</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">all trials</td>
-<td align="right">4800</td>
-<td align="right">33.18</td>
-<td align="right">0.28</td>
-<td align="right">0.09</td>
-</tr>
-<tr class="even">
-<td align="left">correct trials</td>
-<td align="right">4573</td>
-<td align="right">28.39</td>
-<td align="right">0.22</td>
-<td align="right">0.16</td>
-</tr>
-<tr class="odd">
-<td align="left">correct trials, 150-2500 ms</td>
-<td align="right">4477</td>
-<td align="right">55.02</td>
-<td align="right">1.40</td>
-<td align="right">0.00</td>
-</tr>
-</tbody>
-</table>
-</div>
+<code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truffle_likert.html">truffle_likert</a></span><span class="op">(</span>n_per_condition <span class="op">=</span> <span class="fl">40</span>, n_items <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/truffle_demographics.html">truffle_demographics</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">messy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dirt_preset.html">dirt_preset</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"hard"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">messy</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "id"                 "Age"                "condition_gender"  </span></span>
+<span><span class="co">#&gt;  [4] "X1_item1"           "attention_chck_1"   "X1_item2"          </span></span>
+<span><span class="co">#&gt;  [7] "X1_item3"           "attention_check_2"  "x1Ite4"            </span></span>
+<span><span class="co">#&gt; [10] "X1_item5"           "completion_time"    "0 date v2"         </span></span>
+<span><span class="co">#&gt; [13] "manipulation_check"</span></span>
+<span><span class="va">solution</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">messy</span>, <span class="st">"solution"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">solution</span>, <span class="st">"excluded_ids"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] 16 19 34 35 44 47 52 57 64 69 74</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

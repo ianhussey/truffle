@@ -1,5 +1,25 @@
 # Changelog
 
+## truffle 0.9.12
+
+- The documentation is reorganized into shorter articles. “Get started”
+  ([`vignette("truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md))
+  makes and grades one exercise; the new
+  [`vignette("class")`](https://ianhussey.github.io/truffle/articles/class.md)
+  runs an exercise with a whole class (one version per student, what to
+  hand out, keeping the seed private, grading everyone,
+  reproducibility); the old introduction is split into
+  [`vignette("generate")`](https://ianhussey.github.io/truffle/articles/generate.md)
+  (data with known effects) and
+  [`vignette("dirt")`](https://ianhussey.github.io/truffle/articles/dirt.md)
+  (with a catalog of every kind of dirt, what it trains and which
+  difficulty includes it). `vignette("exercises")` is now
+  [`vignette("truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md).
+- New website article “Are the effects right?” simulates many datasets
+  to show how closely observed effects match the targets: alpha is
+  lowered by cutting responses into few response options, and observed
+  Cohen’s d and correlations are attenuated by measurement error.
+
 ## truffle 0.9.11
 
 - The documentation site is live at

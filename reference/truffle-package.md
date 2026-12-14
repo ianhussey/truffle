@@ -4,9 +4,14 @@ Generate datasets with known statistical effects (truffles) that
 students must rediscover, then bury them in realistic data-processing
 challenges (dirt) that must be cleaned first. See
 [`truffle_likert()`](https://ianhussey.github.io/truffle/reference/truffle_likert.md)
-for the main data generator and the package README and vignette for
-worked examples:
-[`vignette("truffle", package = "truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md).
+for the main data generator. The vignettes cover exercises and grading
+([`vignette("truffle", package = "truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md)),
+running an exercise with a class
+([`vignette("class", package = "truffle")`](https://ianhussey.github.io/truffle/articles/class.md)),
+generating data
+([`vignette("generate", package = "truffle")`](https://ianhussey.github.io/truffle/articles/generate.md))
+and adding dirt
+([`vignette("dirt", package = "truffle")`](https://ianhussey.github.io/truffle/articles/dirt.md)).
 
 ## Argument conventions
 
@@ -52,6 +57,8 @@ and the `dirt_` functions record what they changed (see
 ## See also
 
 Useful links:
+
+- <https://ianhussey.github.io/truffle/>
 
 - <https://github.com/ianhussey/truffle>
 

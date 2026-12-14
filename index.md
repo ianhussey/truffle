@@ -105,9 +105,11 @@ Seeds reproduce the same data only with the same versions of truffle and
 lavaan (recorded in the answer key as `versions`), so keep the
 instructor folder rather than relying on regenerating an exercise later.
 The package contains no worked solutions to exercises, so students (and
-their AI tools) can’t find and reuse them. See
-[`vignette("exercises", package = "truffle")`](https://ianhussey.github.io/truffle/articles/exercises.md)
-for more.
+their AI tools) can’t find and reuse them. See the [Get
+started](https://ianhussey.github.io/truffle/articles/truffle.html)
+guide and [Running an exercise with a
+class](https://ianhussey.github.io/truffle/articles/class.html) for
+more.
 
 ## What is in the package
 
@@ -159,9 +161,12 @@ remotes::install_github("ianhussey/truffle")
 ## Build your own dataset
 
 The exercises are built from two families of functions, which give fine
-control over a dataset.
-[`vignette("truffle", package = "truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md)
-walks through them.
+control over a dataset. The articles [Generate data with known
+effects](https://ianhussey.github.io/truffle/articles/generate.html) and
+[Add dirt](https://ianhussey.github.io/truffle/articles/dirt.html) walk
+through them, and [Are the effects
+right?](https://ianhussey.github.io/truffle/articles/effects.html) shows
+how closely the generated effects match the targets.
 
 Generate data for the following experiment design (between groups
 factorial design with two groups):
@@ -301,8 +306,7 @@ closer to real data and change the answer if it is not cleaned:
   decimal commas, Latin-1 encoding, a byte order mark or Windows line
   endings.
 
-See
-[`vignette("truffle", package = "truffle")`](https://ianhussey.github.io/truffle/articles/truffle.md)
+See [Add dirt](https://ianhussey.github.io/truffle/articles/dirt.html)
 for a worked example.
 
 ## Existing R packages
