@@ -1,3 +1,13 @@
+# truffle 0.9.14
+
+* `cran-comments.md` records the local macOS `devtools::check(remote = TRUE,
+  manual = TRUE)` and `urlchecker::url_check()` results, and notes
+  `run_app()`.
+* `inst/WORDLIST` adds "dataset's", so `spelling::spell_check_package()` is
+  clean.
+* `CITATION.cff` version matches DESCRIPTION.
+* R-CMD-check CI no longer runs R-devel.
+
 # truffle 0.9.13
 
 * The Shiny app now ships with the package: `run_app()` opens it, and

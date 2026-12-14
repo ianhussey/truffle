@@ -4,24 +4,18 @@ This is a new submission.
 
 ## Test environments
 
-- Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran` Status OK (without the PDF
-  manual and remote URL checks)
-- GitHub Actions: macOS, Windows, and Ubuntu (R-devel, release, oldrel-1)
-- local macOS (aarch64), R 4.5.2 (release): `devtools::check(remote = TRUE,
-  manual = TRUE)`, 1 NOTE (New submission); `urlchecker::url_check()` clean
-- win-builder (Windows), R-devel and R-release
+- local macOS Tahoe 26.6 (aarch64), R 4.5.2: `devtools::check(remote = TRUE,
+  manual = TRUE)`, 0 errors, 0 warnings, 1 NOTE (New submission);
+  `urlchecker::url_check()` clean (2026-12-14, truffle 0.9.13)
+- GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
+- win-builder (Windows), R-devel and R-release: to be run on the final
+  version before submission
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note.
+0 errors | 0 warnings | 1 note
 
-The one NOTE is from the CRAN incoming feasibility check:
-
-* "New submission".
-* "Possibly misspelled words in DESCRIPTION: Cronbach's, Hussey, Likert". These
-  are spelled correctly: Cronbach's alpha is a standard reliability statistic,
-  Hussey is the author's surname (in the reference), and Likert is a standard
-  type of rating scale.
+* This is a new submission.
 
 ## Notes for the reviewer
 
@@ -37,3 +31,6 @@ The one NOTE is from the CRAN incoming feasibility check:
 * All examples run (none are wrapped in `\dontrun{}` or `\donttest{}`); the
   slowest takes about one second. Examples and the vignette write only to
   `tempdir()` and delete what they write.
+* `run_app()` starts a bundled 'Shiny' app (in `inst/apps/`), so its example
+  runs only in interactive sessions; 'shiny' is in Suggests and the rest of
+  the package works without it.
