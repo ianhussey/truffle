@@ -1,5 +1,10 @@
 # Changelog
 
+## truffle 0.9.15
+
+- New test-coverage workflow: coverage is reported in the job summary
+  and, on main, as a README badge (written to a `badges` branch).
+
 ## truffle 0.9.14
 
 - `cran-comments.md` records the local macOS
