@@ -1,6 +1,6 @@
 Package: truffle
 Title: Messy Data with Known Effects for Teaching Data Wrangling
-Version: 0.9.12
+Version: 0.9.13
 Authors@R:
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch",
            role = c("aut", "cre", "cph"),
@@ -54,8 +54,10 @@ Suggests:
     ggplot2,
     knitr,
     rmarkdown,
+    shiny,
     spelling,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    zip
 VignetteBuilder: knitr
 Language: en-US
 Config/testthat/edition: 3
