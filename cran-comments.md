@@ -8,14 +8,20 @@ This is a new submission.
   manual = TRUE)`, 0 errors, 0 warnings, 1 NOTE (New submission);
   `urlchecker::url_check()` clean (2026-12-14, truffle 0.9.13)
 - GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
-- win-builder (Windows), R-devel and R-release: to be run on the final
-  version before submission
+- win-builder (Windows Server 2022), R-release 4.6.2: 1 NOTE (below)
+  (truffle 0.9.14)
+- win-builder (Windows), R-devel: result pending
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* "Possibly misspelled words in DESCRIPTION: Cronbach's, Hussey, Likert,
+  codebook, pre". These are spelled correctly: Cronbach's alpha is a standard
+  reliability statistic, Hussey is the author's surname (in the reference),
+  Likert is a standard type of rating scale, a codebook documents a
+  dataset's variables, and "pre" is part of "pre-post" (a study design).
 
 ## Notes for the reviewer
 
