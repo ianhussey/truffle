@@ -1,7 +1,7 @@
 # app.R: make truffle exercises in the browser
 #
-# Run with shiny::runApp("shiny"). Needs truffle >= 0.9.8:
-# devtools::install_github("ianhussey/truffle")
+# Run with truffle::run_app(). Online: https://errors.shinyapps.io/truffle/
+# Redeploy with rsconnect::deployApp("inst/apps/truffle", appName = "truffle").
 
 # ---- Packages ----
 library(shiny)

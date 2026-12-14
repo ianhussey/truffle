@@ -54,12 +54,17 @@ truffle_grade_class("submissions", "exercise_1/instructor")
 
 Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See the [Get started](https://ianhussey.github.io/truffle/articles/truffle.html) guide and [Running an exercise with a class](https://ianhussey.github.io/truffle/articles/class.html) for more.
 
+### Without writing code
+
+The same exercises can be made in a point-and-click app: use it online at <https://errors.shinyapps.io/truffle/>, or run it on your own computer with `truffle::run_app()`.
+
 ## What is in the package
 
 - `truffle_` functions generate data with known effects: item-level Likert data for between-groups, cross-sectional and pre-post designs (`truffle_likert()`, `truffle_prepost()`), trial-level reaction times (`truffle_rt_trials()`), and demographics (`truffle_demographics()`). Each attaches an answer key (`truffle_key()`) with the generating parameters and the results a correct analysis gives.
 - `dirt_` functions add one kind of mess each, and `dirt_preset()` applies a sensible mix at one of three difficulties. `dirt_log()` records what each step did.
 - `truffle_exercise()` and `truffle_grade()` turn these into exercises and grade them.
 - `snuffle_` functions help students find the truffles, e.g. `snuffle_sum_scores()`.
+- `run_app()` opens the Shiny app.
 
 All functions follow the same argument conventions (`prop`, `p_*`, `cols`, `col_pattern`, and `seed` last), described in `?truffle`.
 

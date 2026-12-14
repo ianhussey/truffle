@@ -6,7 +6,11 @@ template:
 navbar:
   structure:
     left: [intro, reference, articles, news]
-    right: [search, github]
+    right: [search, app, github]
+  components:
+    app:
+      text: Shiny app
+      href: https://errors.shinyapps.io/truffle/
 
 articles:
   - title: Teaching with truffle
@@ -33,6 +37,7 @@ reference:
       - dirt_preset
       - truffle_grade
       - truffle_grade_class
+      - run_app
   - title: Generate data with known effects (truffles)
     contents:
       - truffle_likert
