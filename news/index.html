@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.14</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,16 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.14" id="truffle-0914">truffle 0.9.14<a class="anchor" aria-label="anchor" href="#truffle-0914"></a></h2>
+<ul><li>
+<code>cran-comments.md</code> records the local macOS <code>devtools::check(remote = TRUE, manual = TRUE)</code> and <code>urlchecker::url_check()</code> results, and notes <code><a href="../reference/run_app.html">run_app()</a></code>.</li>
+<li>
+<code>inst/WORDLIST</code> adds “dataset’s”, so <code><a href="https://docs.ropensci.org/spelling/reference/spell_check_package.html" class="external-link">spelling::spell_check_package()</a></code> is clean.</li>
+<li>
+<code>CITATION.cff</code> version matches DESCRIPTION.</li>
+<li>R-CMD-check CI no longer runs R-devel.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.13" id="truffle-0913">truffle 0.9.13<a class="anchor" aria-label="anchor" href="#truffle-0913"></a></h2>
 <ul><li>The Shiny app now ships with the package: <code><a href="../reference/run_app.html">run_app()</a></code> opens it, and <code><a href="../reference/run_app.html">list_apps()</a></code> lists the apps available. ‘shiny’ and ‘zip’ are suggested packages, and <code><a href="../reference/run_app.html">run_app()</a></code> asks to install them if they are missing. The app’s source moved from <code>shiny/</code> to <code>inst/apps/truffle/</code>. The online version is unchanged at <a href="https://errors.shinyapps.io/truffle/" class="external-link uri">https://errors.shinyapps.io/truffle/</a>.</li>
