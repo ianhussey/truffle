@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://errors.shinyapps.io/truffle/">Shiny app</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/truffle/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -107,6 +108,11 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/truffle_grade_class.html">truffle_grade_class</a></span><span class="op">(</span><span class="st">"submissions"</span>, <span class="st">"exercise_1/instructor"</span><span class="op">)</span></span></code></pre></div>
 <p>Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as <code>versions</code>), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can’t find and reuse them. See the <a href="https://ianhussey.github.io/truffle/articles/truffle.html">Get started</a> guide and <a href="https://ianhussey.github.io/truffle/articles/class.html">Running an exercise with a class</a> for more.</p>
+<div class="section level3">
+<h3 id="without-writing-code">Without writing code<a class="anchor" aria-label="anchor" href="#without-writing-code"></a>
+</h3>
+<p>The same exercises can be made in a point-and-click app: use it online at <a href="https://errors.shinyapps.io/truffle/" class="external-link uri">https://errors.shinyapps.io/truffle/</a>, or run it on your own computer with <code><a href="reference/run_app.html">truffle::run_app()</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="what-is-in-the-package">What is in the package<a class="anchor" aria-label="anchor" href="#what-is-in-the-package"></a>
@@ -120,6 +126,8 @@
 <code><a href="reference/truffle_exercise.html">truffle_exercise()</a></code> and <code><a href="reference/truffle_grade.html">truffle_grade()</a></code> turn these into exercises and grade them.</li>
 <li>
 <code>snuffle_</code> functions help students find the truffles, e.g. <code><a href="reference/snuffle_sum_scores.html">snuffle_sum_scores()</a></code>.</li>
+<li>
+<code><a href="reference/run_app.html">run_app()</a></code> opens the Shiny app.</li>
 </ul>
 <p>All functions follow the same argument conventions (<code>prop</code>, <code>p_*</code>, <code>cols</code>, <code>col_pattern</code>, and <code>seed</code> last), described in <code><a href="reference/truffle-package.html">?truffle</a></code>.</p>
 </div>

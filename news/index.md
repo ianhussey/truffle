@@ -1,5 +1,18 @@
 # Changelog
 
+## truffle 0.9.13
+
+- The Shiny app now ships with the package:
+  [`run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  opens it, and
+  [`list_apps()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  lists the apps available. ‘shiny’ and ‘zip’ are suggested packages,
+  and
+  [`run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  asks to install them if they are missing. The app’s source moved from
+  `shiny/` to `inst/apps/truffle/`. The online version is unchanged at
+  <https://errors.shinyapps.io/truffle/>.
+
 ## truffle 0.9.12
 
 - The documentation is reorganized into shorter articles. “Get started”

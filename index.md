@@ -111,6 +111,13 @@ guide and [Running an exercise with a
 class](https://ianhussey.github.io/truffle/articles/class.html) for
 more.
 
+### Without writing code
+
+The same exercises can be made in a point-and-click app: use it online
+at <https://errors.shinyapps.io/truffle/>, or run it on your own
+computer with
+[`truffle::run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md).
+
 ## What is in the package
 
 - `truffle_` functions generate data with known effects: item-level
@@ -136,6 +143,8 @@ more.
   turn these into exercises and grade them.
 - `snuffle_` functions help students find the truffles,
   e.g. [`snuffle_sum_scores()`](https://ianhussey.github.io/truffle/reference/snuffle_sum_scores.md).
+- [`run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  opens the Shiny app.
 
 All functions follow the same argument conventions (`prop`, `p_*`,
 `cols`, `col_pattern`, and `seed` last), described in

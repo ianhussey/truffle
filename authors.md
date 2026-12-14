@@ -11,13 +11,13 @@ Source:
 [`DESCRIPTION`](https://github.com/ianhussey/truffle/blob/main/DESCRIPTION)
 
 Hussey I (2026). *truffle: Messy Data with Known Effects for Teaching
-Data Wrangling*. R package version 0.9.12,
+Data Wrangling*. R package version 0.9.13,
 <https://ianhussey.github.io/truffle/>.
 
     @Manual{,
       title = {truffle: Messy Data with Known Effects for Teaching Data Wrangling},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.9.12},
+      note = {R package version 0.9.13},
       url = {https://ianhussey.github.io/truffle/},
     }

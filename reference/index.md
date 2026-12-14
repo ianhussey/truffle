@@ -13,6 +13,9 @@ of dirt, and grade a student’s cleaned data.
   : Grade a Cleaned Dataset Against the Solution
 - [`truffle_grade_class()`](https://ianhussey.github.io/truffle/reference/truffle_grade_class.md)
   : Grade a Whole Class at Once
+- [`run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  [`list_apps()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  : Run the truffle Shiny app
 
 ## Generate data with known effects (truffles)
 

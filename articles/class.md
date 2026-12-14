@@ -164,7 +164,7 @@ the answer key records:
 
 exs$anna$key$versions
 #>        R  truffle   lavaan 
-#>  "4.6.2" "0.9.12"  "0.7.4"
+#>  "4.6.2" "0.9.13"  "0.7.4"
 ```
 
 So keep the `instructor/` folder for as long as you may need to grade or

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">truffle</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://errors.shinyapps.io/truffle/">Shiny app</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/truffle/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -45,6 +46,10 @@
       <small>Source: <a href="https://github.com/ianhussey/truffle/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.13" id="truffle-0913">truffle 0.9.13<a class="anchor" aria-label="anchor" href="#truffle-0913"></a></h2>
+<ul><li>The Shiny app now ships with the package: <code><a href="../reference/run_app.html">run_app()</a></code> opens it, and <code><a href="../reference/run_app.html">list_apps()</a></code> lists the apps available. ‘shiny’ and ‘zip’ are suggested packages, and <code><a href="../reference/run_app.html">run_app()</a></code> asks to install them if they are missing. The app’s source moved from <code>shiny/</code> to <code>inst/apps/truffle/</code>. The online version is unchanged at <a href="https://errors.shinyapps.io/truffle/" class="external-link uri">https://errors.shinyapps.io/truffle/</a>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.12" id="truffle-0912">truffle 0.9.12<a class="anchor" aria-label="anchor" href="#truffle-0912"></a></h2>
 <ul><li>The documentation is reorganized into shorter articles. “Get started” (<code><a href="../articles/truffle.html">vignette("truffle")</a></code>) makes and grades one exercise; the new <code><a href="../articles/class.html">vignette("class")</a></code> runs an exercise with a whole class (one version per student, what to hand out, keeping the seed private, grading everyone, reproducibility); the old introduction is split into <code><a href="../articles/generate.html">vignette("generate")</a></code> (data with known effects) and <code><a href="../articles/dirt.html">vignette("dirt")</a></code> (with a catalog of every kind of dirt, what it trains and which difficulty includes it). <code>vignette("exercises")</code> is now <code><a href="../articles/truffle.html">vignette("truffle")</a></code>.</li>
