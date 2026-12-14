@@ -52,7 +52,7 @@ For a class made with `student_ids` (and `dir = "exercise_1"`), put the cleaned 
 truffle_grade_class("submissions", "exercise_1/instructor")
 ```
 
-Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See `vignette("exercises", package = "truffle")` for more.
+Seeds reproduce the same data only with the same versions of truffle and lavaan (recorded in the answer key as `versions`), so keep the instructor folder rather than relying on regenerating an exercise later. The package contains no worked solutions to exercises, so students (and their AI tools) can't find and reuse them. See the [Get started](https://ianhussey.github.io/truffle/articles/truffle.html) guide and [Running an exercise with a class](https://ianhussey.github.io/truffle/articles/class.html) for more.
 
 ## What is in the package
 
@@ -80,7 +80,7 @@ remotes::install_github("ianhussey/truffle")
 
 ## Build your own dataset
 
-The exercises are built from two families of functions, which give fine control over a dataset. `vignette("truffle", package = "truffle")` walks through them.
+The exercises are built from two families of functions, which give fine control over a dataset. The articles [Generate data with known effects](https://ianhussey.github.io/truffle/articles/generate.html) and [Add dirt](https://ianhussey.github.io/truffle/articles/dirt.html) walk through them, and [Are the effects right?](https://ianhussey.github.io/truffle/articles/effects.html) shows how closely the generated effects match the targets.
 
 Generate data for the following experiment design (between groups factorial design with two groups):
 
@@ -204,7 +204,7 @@ Most `dirt_` functions have options, off by default, that make the mess closer t
 - Options such as `dirt_demographics(gender_coding = "random", typos = "generated")`, `dirt_missingness(pool = "random")`, `dirt_dates(n_formats = 3)`, `dirt_untidy(pattern = "random")` and `dirt_header_rows(headers = "random")` draw different dirt for every dataset, so students can practice repeatedly. `dirt_log()` collects what each dirt step did.
 - `write_dirty()` writes files with notes above and below the data, `;` delimiters and decimal commas, Latin-1 encoding, a byte order mark or Windows line endings.
 
-See `vignette("truffle", package = "truffle")` for a worked example.
+See [Add dirt](https://ianhussey.github.io/truffle/articles/dirt.html) for a worked example.
 
 ## Existing R packages
 

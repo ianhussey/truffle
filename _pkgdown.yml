@@ -9,11 +9,19 @@ navbar:
     right: [search, github]
 
 articles:
-  - title: Guides
-    navbar: ~
+  - title: Teaching with truffle
+    navbar: Teaching with truffle
     contents:
-      - exercises
-      - truffle
+      - class
+  - title: Building your own datasets
+    navbar: Building your own datasets
+    contents:
+      - generate
+      - dirt
+  - title: Background
+    navbar: Background
+    contents:
+      - articles/effects
 
 reference:
   - title: Ready-made exercises

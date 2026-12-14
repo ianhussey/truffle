@@ -1,9 +1,9 @@
 ---
-title: "Introduction to truffle"
+title: "Get started: exercises and grading"
 author: "Ian Hussey"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Introduction to truffle}
+  %\VignetteIndexEntry{Get started: exercises and grading}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -12,635 +12,152 @@ vignette: >
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  warning = FALSE,
-  message = FALSE,
-  fig.width = 7,
-  fig.height = 4
+  message = FALSE
 )
 ```
 
-{truffle} is an R package for teaching data processing. It lets you create
-datasets with known effects to be rediscovered (*truffles*, via `truffle_`
-functions), and then create data-processing headaches that have to be solved
-(*dirt*, via `dirt_` functions). Students then search for truffles among the
-dirt.
-
-Generated datasets can include demographics and item-level Likert responses.
-Known effects (truffles) can be buried in the data, including differences in
-sum-score means between conditions, known correlations between outcomes' sum
-scores, and known Cronbach's alpha values for each scale. Data can also be made
-messy, given impossible values, or given missingness, to create data-processing
-challenges.
-
-The package is intentionally narrow: it is designed for a specific teaching use
-case. The `truffle_` functions generate between-groups experiments (two or
-more conditions, equal or unequal group sizes) and single-group
-cross-sectional data.
-
 ```{r setup}
 library(truffle)
-library(dplyr)
-library(tidyr)
-library(knitr)
-
-set.seed(42)
 ```
 
-# Create a truffle
+The `truffle_` and `dirt_` functions give fine control over a dataset. For
+teaching, three functions put them together:
 
-## Generate clean data
+- `dirt_preset()` applies a sensible chain of dirt at one of three
+  difficulties (`"easy"`, `"medium"`, `"hard"`).
+- `truffle_exercise()` makes a whole exercise in one call: the dirty data, a
+  brief, a codebook, the ideally cleaned solution and the answer key, for a
+  between-subjects, cross-sectional, pre-post or reaction-time study. It can
+  write the student's files to a folder, and make a different version for
+  every student.
+- `truffle_grade()` compares a student's cleaned data with the solution.
 
-The `truffle_likert()` function generates item-level Likert data for a
-between-groups experiment with:
+This article makes and grades one exercise. The other articles go further:
+`vignette("class", package = "truffle")` runs an exercise with a whole class,
+`vignette("generate", package = "truffle")` shows the designs and options for
+the clean data, and `vignette("dirt", package = "truffle")` lists every kind
+of dirt and what it trains.
 
-- Two conditions (control vs. treatment, renameable)
-- An arbitrary number of outcome scales
-- A known Cronbach's alpha for each scale
-- A known number of items per scale
-- A known number of Likert response options (`1:k`)
-- Known correlations between the latent scale scores
-- A known *approximate* Cohen's *d* between the two conditions (the recovered
-  value differs from the requested one because of reliability, and distortion
-  when converting continuous data to Likert)
+## Make an exercise
 
 ```{r}
-dat_truffle <-
-  truffle_likert(study_design = "factorial_between2",
-                 n_per_condition = 30,
-                 factors  = "X1_latent",
-                 prefixes = "X1_item",
-                 alpha = .70,
-                 n_items = 5,
-                 n_levels = 7,
-                 approx_d_between_groups = 0.50,
-                 seed = 42)
-
-dat_truffle |>
-  head() |>
-  kable()
+dir <- file.path(tempdir(), "practice")
+ex <- truffle_exercise(n_per_condition = 50, difficulty = "easy",
+                       seed = 2024, dir = dir)
+ex
+list.files(dir, recursive = TRUE)
 ```
 
-## Add demographics
+The `student` folder holds everything the students get: `data.csv`,
+`brief.md` and `codebook.csv`. The `instructor` folder holds the solution,
+the answer key and the whole exercise (`exercise.rds`); keep it to yourself.
+The answers are not hidden anywhere in the student files: `ex$dirty` and
+`data.csv` are plain data, and the brief does not give the seed (which would
+regenerate the solution). The record of the dirt is in `ex$log` (or
+`dirt_log(ex)`).
 
 ```{r}
-dat_truffle <- dat_truffle |>
+cat(ex$brief, sep = "\n")
+ex$codebook
+```
+
+With `randomize = TRUE` (the default) each seed gives a different study: the
+number of scales and items, response options, condition names, effect sizes
+(sometimes zero), and which kinds of dirt appear are drawn at random. So a
+student can practice on as many exercises as they like, and a cleaning
+script written for one exercise will not simply solve the next.
+
+To give every student their own version, and to grade the whole class at
+once, see `vignette("class", package = "truffle")`.
+
+## Grade it
+
+The package deliberately contains no worked solutions, because students (and
+their AI tools) would find and reuse them. To see what a report looks like,
+grade the dirty data itself, with only the column names restored:
+
+```{r}
+attempt <- ex$dirty
+map <- dirt_log(ex)$name_map
+names(attempt) <- map$old[match(names(attempt), map$new)]
+truffle_grade(attempt, ex)
+```
+
+The report lists participants that are missing or should have been excluded,
+missing and extra columns, and for each column the cells that are wrong.
+Values set to `NA` where the solution has a value are counted separately,
+because that can be a defensible choice, e.g. for an age recorded in the
+wrong column that cannot be recovered with confidence.
+Finally, it compares the main results (sum scores computed from the answer
+key, Cohen's d, the t-test and Cronbach's alpha) with those from the
+solution.
+
+To grade a student's cleaned file later, read the exercise back from the
+`instructor` folder:
+
+```{r, eval = FALSE}
+ex <- readRDS("practice/instructor/exercise.rds")
+truffle_grade(readr::read_csv("cleaned.csv"), ex)
+```
+
+## Other study designs
+
+The default exercise is a between-subjects experiment. `design` gives three
+more, each with its own brief and codebook, and dirt that suits it:
+
+- `"crosssectional"`: a survey with two or three questionnaires and no
+  conditions. The analysis is the correlations between the scales.
+- `"prepost"`: a randomized pre-post (mixed) design, with each questionnaire
+  answered before and after the intervention. The analysis compares the
+  change between the conditions.
+- `"rt"`: a reaction-time experiment with one row per trial. The dirt is in
+  the reaction times (units, values in seconds, missing-value codes,
+  impossible values), the accuracy coding, the condition labels, duplicated
+  trials and, at `"hard"`, a pilot participant left in the data. Error trials
+  and implausible reaction times stay in the cleaned data: excluding them is
+  part of the analysis.
+
+```{r}
+rt <- truffle_exercise("rt", n_per_condition = 30, difficulty = "medium",
+                       seed = 2024)
+head(rt$dirty)
+cat(rt$brief, sep = "\n")
+```
+
+`truffle_grade()` matches trial-level data by participant and trial, and
+compares the effect on correct trials between 150 and 2500 ms:
+
+```{r}
+attempt <- rt$dirty
+map <- dirt_log(rt)$name_map
+names(attempt) <- map$old[match(names(attempt), map$new)]
+truffle_grade(attempt, rt)
+```
+
+## Harder exercises
+
+At `"medium"`, the data also contain careless responders, attention and
+manipulation checks (which the codebook explains), inconsistent condition
+labels, near-duplicates, completion times with mixed units and formats,
+dates in several formats, and dirt drawn at random per dataset. The file has
+a few lines of notes above the header. At `"hard"`, missing data are not
+missing at random, condition and gender are merged into one column, some
+items are given as text labels, researcher test rows are left in, and the
+file uses semicolons, decimal commas and the Latin-1 encoding.
+
+`dirt_preset()` applies the same dirt to any dataset from `truffle_likert()`
+or `truffle_prepost()` (and its reaction-time dirt to data from
+`truffle_rt_trials()`), and keeps the ideally cleaned version in its `"solution"` attribute:
+
+```{r}
+dat <- truffle_likert(n_per_condition = 40, n_items = 5, seed = 1) |>
   truffle_demographics()
-
-dat_truffle |>
-  head() |>
-  kable()
+messy <- dirt_preset(dat, "hard", seed = 1)
+names(messy)
+solution <- attr(messy, "solution")
+attr(solution, "excluded_ids")
 ```
 
-## Calculate sum scores by scale
-
-```{r}
-dat_truffle_sumscores <- dat_truffle |>
-  truffle_sum_scores_by_scale() |>
-  select(condition, X1_sum)
-
-# N, M, SD per condition
-dat_truffle_sumscores |>
-  pivot_longer(cols = starts_with("X"),
-               names_to = "scale",
-               values_to = "sum_score") |>
-  group_by(scale, condition) |>
-  summarize(n = n(),
-            mean = round(mean(sum_score, na.rm = TRUE), 2),
-            sd = round(sd(sum_score, na.rm = TRUE), 2),
-            .groups = "drop") |>
-  kable()
-```
-
-## Check the generated data
-
-`truffle_check()` recovers Cohen's *d* per scale, the correlation matrix among
-sum scores, Cronbach's alpha, and item-level histograms by condition. It also
-works for cross-sectional data, where it skips Cohen's *d*.
-
-```{r, fig.height = 5}
-check <- truffle_check(dat_truffle)
-
-check$cohens_d
-check$r
-check$alpha
-check$item_histograms
-```
-
-## The answer key
-
-Every dataset from `truffle_likert()` carries an answer key. `truffle_key()`
-returns the values the data were generated from (`targets`, `target_r`), which
-items belong to which scale (`items`), and the results a correct analysis of
-this exact clean dataset gives (`results`, `r`): N, M and SD per condition,
-Cohen's *d* with a 95% confidence interval, Student's *t*-test, and Cronbach's
-alpha. Students should match the sample results, not the population targets.
-
-```{r}
-key <- truffle_key(dat_truffle)
-
-key$targets |>
-  kable()
-
-key$results |>
-  kable(digits = 2)
-```
-
-Extract the key right after generating the data: some operations, such as
-`bind_rows()` or writing to a file, drop it.
-
-## Reverse-keyed items
-
-Most real questionnaires include negatively worded items that must be reversed
-before scoring. `reverse_items` reverse-keys either a number of randomly chosen
-items per scale or the named items. The key records which ones, and its results
-are computed on correctly keyed scores.
-
-```{r}
-dat_rev <- truffle_likert(n_per_condition = 100,
-                          n_items = 6,
-                          n_levels = 7,
-                          approx_d_between_groups = 0.5,
-                          reverse_items = 2,
-                          seed = 42)
-
-truffle_key(dat_rev)$items |>
-  kable()
-
-# forgetting to reverse them lowers alpha and attenuates d
-dat_rev |>
-  snuffle_sum_scores("X1_", min = 1, max = 7) |>
-  group_by(condition) |>
-  summarize(mean_naive = mean(X1_sumscore))
-
-reversed <- truffle_key(dat_rev)$items$item[truffle_key(dat_rev)$items$reversed]
-
-dat_rev |>
-  snuffle_sum_scores("X1_", min = 1, max = 7, reverse = reversed) |>
-  group_by(condition) |>
-  summarize(mean_correct = mean(X1_sumscore))
-```
-
-`truffle_sum_scores_by_scale()` reads the key too, so for the instructor it
-reverses these items automatically (and gives the same means as
-`mean_correct`). Once the data have lost their key, for example after being
-written to a file, nothing tells it which items to reverse.
-
-# Add dirt
-
-Now generate data for the same study, but add dirt step by step.
-
-```{r}
-dat <-
-  truffle_likert(n_per_condition = 30,
-                 factors  = "X1_latent",
-                 prefixes = "X1_item",
-                 alpha = .70,
-                 n_items = 5,
-                 n_levels = 7,
-                 approx_d_between_groups = 0.50,
-                 seed = 42) |>
-  # messy demographics with misspellings and erroneous entries
-  dirt_demographics() |>
-  # impossible values beyond the scale range
-  dirt_impossible_values(prop = .04, replacement_value = 8) |>
-  # reaction times, then format them with thousands separators and units
-  mutate(completion_time = truffle_reaction_times(n = n())) |>
-  dirt_numbers(cols = "completion_time") |>
-  # mixed date formats
-  dirt_dates(col = "date") |>
-  # missingness with irregular codings
-  dirt_missingness(prop = .05) |>
-  # a column holding more than one variable (block and trial)
-  dirt_untidy(col = "block_trial") |>
-  # duplicate rows
-  dirt_duplicates(prop = 0.05) |>
-  # move some columns before mangling the names makes it hard
-  relocate(date, .after = "id") |>
-  relocate(completion_time, .after = "id") |>
-  relocate(block_trial, .after = "id") |>
-  # poorly named columns that disagree with R
-  dirt_colnames()
-
-dat |>
-  head() |>
-  kable()
-```
-
-Header rows can also be prepended, so that reading the file into R requires
-skipping them. Here we write to a temporary file and read it back both naively
-and correctly.
-
-```{r}
-dat_with_header <- dat |>
-  dirt_header_rows()
-
-path <- file.path(tempdir(), "dat_truffle_and_dirt.csv")
-readr::write_lines(dat_with_header, path)
-
-# naive import: the header rows corrupt the parse
-readr::read_csv(path, show_col_types = FALSE) |>
-  head(3) |>
-  kable()
-
-# correct import: skip the two header rows
-readr::read_csv(path, skip = 2, show_col_types = FALSE) |>
-  head(3) |>
-  kable()
-
-unlink(path)
-```
-
-## More realistic dirt
-
-Most `dirt_` functions have options that make the mess closer to what real
-studies produce, and that change the answer if the data are not cleaned. All of
-them are off by default, so existing code gives the same data as before.
-
-```{r}
-dat_real <-
-  truffle_likert(n_per_condition = 30,
-                 factors  = "X1_latent",
-                 prefixes = "X1_item",
-                 alpha = .70,
-                 n_items = 5,
-                 n_levels = 7,
-                 approx_d_between_groups = 0.50,
-                 seed = 42) |>
-  # known demographics, then dirtied in place: typos and birth years in age
-  truffle_demographics() |>
-  dirt_demographics(p_age_typo = .05, p_birth_year = .05, seed = 1) |>
-  # out-of-range values that look plausible: 0, 8 and 77 on a 7-point scale
-  dirt_impossible_values(prop = .03, n_levels = 7, seed = 1) |>
-  # high scorers skip items more often (missing not at random), and
-  # different missing codes in items and demographics
-  dirt_missingness(prop = .05, mechanism = "MNAR",
-                   cols = c(paste0("X1_item", 1:5), "age"),
-                   pool = list(age = c("prefer not to say", ""),
-                               .default = c(-99, NA)),
-                   seed = 1) |>
-  # hand-typed completion times in mixed formats
-  mutate(completion_time = truffle_reaction_times(n = n(), seed = 1)) |>
-  dirt_numbers(cols = "completion_time", p_mixed = .2, p_approx = .05,
-               p_range = .05, seed = 1) |>
-  # dates outside the study period, ambiguous day/month order, timezones
-  dirt_dates(col = "date", start = "2025-03-01", end = "2025-06-30",
-             p_outside = .05, p_ambiguous = .1, p_tz_shift = .05, seed = 1) |>
-  # condition and gender stored in one column
-  dirt_untidy(cols = c("condition", "gender")) |>
-  # resubmissions with changed answers, and abandoned first attempts
-  dirt_duplicates(prop = 0, prop_near = .05, prop_partial = .05, seed = 1) |>
-  # column names as in a survey-platform export
-  dirt_colnames(style = "platform")
-
-dat_real |>
-  head() |>
-  kable()
-
-# what each platform-style column holds
-attr(dat_real, "name_map") |>
-  kable()
-```
-
-`write_dirty()` adds problems that only exist in files, such as notes above
-and below the data, semicolon delimiters with decimal commas, Latin-1 encoding
-and Windows line endings.
-
-```{r}
-path <- file.path(tempdir(), "dat_european_export.csv")
-write_dirty(dat_real, path,
-            headers = "Exported from the lab PC, 2025-07-01",
-            footers = "End of export",
-            delim = ";", decimal_mark = ",", encoding = "latin1",
-            eol = "\r\n")
-
-# correct import: skip the note, use ';' and ',' and drop the footer line
-readr::read_delim(path, delim = ";", skip = 1,
-                  locale = readr::locale(decimal_mark = ",", encoding = "latin1"),
-                  n_max = nrow(dat_real), show_col_types = FALSE) |>
-  head(3) |>
-  kable()
-
-unlink(path)
-```
-
-## Dirt that changes the answer
-
-Some dirt does more than break the code: left in, it gives a wrong but
-plausible answer. `dirt_careless()` replaces some participants' responses with
-straight-lining, midpoint, alternating or random patterns. `dirt_checks()` adds
-attention checks and a manipulation check, which careless participants mostly
-fail. `dirt_test_rows()` adds the rows researchers leave behind when testing
-their survey. `by_condition` concentrates careless responders, impossible values
-or duplicates in one condition, where they bias the group difference.
-
-```{r}
-dat_bias <-
-  truffle_likert(n_per_condition = 150,
-                 n_items = 6,
-                 alpha = .85,
-                 approx_d_between_groups = 0.6,
-                 seed = 42) |>
-  dirt_careless(prop = .2, types = c("midpoint", "random"),
-                by_condition = c(control = 1, treatment = 3), seed = 1) |>
-  dirt_checks(seed = 1) |>
-  dirt_test_rows(seed = 1)
-
-checks <- attr(dat_bias, "checks")$attention
-checks
-
-passed <- dat_bias |>
-  filter(!id %in% c(0, 999, 9999),
-         attention_check_1 == checks$instructed[1],
-         attention_check_2 == checks$instructed[2],
-         manipulation_check == condition)
-
-c(clean = truffle_key(dat_bias)$results$d,
-  all_rows = unname(truffle_check(dat_bias)$cohens_d),
-  after_exclusions = unname(truffle_check(passed)$cohens_d)) |>
-  round(2)
-```
-
-## More types of dirt
-
-Further `dirt_` functions reproduce problems from real data collection:
-
-- `dirt_categories()`: inconsistent labels in a categorical column (`"control "`, `"CONTROL"`, `"cont"`, typos, synonyms).
-- `dirt_value_labels()`: responses as text labels (`"Somewhat agree"`) that must be recoded in the right order.
-- `dirt_long()`: items in long format, one row per participant and item.
-- `dirt_split()`: demographics in a separate table, with ids written differently (`"P007"`, `" p012"`) and a few participants in only one table.
-- `dirt_free_text()`: a comments column with commas, quotes, line breaks and accented characters.
-- `dirt_pii()`: names, email and IP addresses (all fictional) that must be removed before sharing.
-- `dirt_survey_export()`: metadata columns, preview rows, unfinished responses and two extra header rows, as in survey-platform exports.
-
-```{r}
-dat_types <-
-  truffle_likert(n_per_condition = 20, n_items = 4, n_levels = 5, seed = 42) |>
-  truffle_demographics() |>
-  dirt_categories(prop = .2, seed = 1) |>
-  dirt_value_labels(p_inconsistent = .05, seed = 1)
-
-table(dat_types$condition)
-
-dat_types |>
-  select(id, condition, X1_item1, X1_item2) |>
-  head() |>
-  kable()
-
-parts <- dirt_split(dat_types, seed = 1)
-head(parts$second) |>
-  kable()
-
-dirt_survey_export(dat_types, seed = 1)[1:5, c(1, 3, 4, 6, 9:12)] |>
-  kable()
-```
-
-## Different dirt in every dataset
-
-If every dataset contains the same misspellings and the same missing codes, a
-cleaning script written once solves every later exercise. Several options draw
-the kind of dirt at random for each dataset instead, so students have to look
-at the data each time:
-
-- `dirt_demographics(gender_coding = "random", typos = "generated")`: genders written as words, letters, numbers or in German, with newly generated typos.
-- `dirt_missingness(pool = "random")`: 2 to 4 missing codes drawn from a larger pool.
-- `dirt_dates(n_formats = 3)`: a different subset of date formats.
-- `dirt_untidy(pattern = "random")`: a different block/trial format.
-- `dirt_header_rows(headers = "random")`: a different number of lines to skip.
-- `dirt_impossible_values(replacement_value = "random")`: different kinds of impossible value.
-
-`dirt_log()` collects what each step did into one list for the instructor.
-
-```{r}
-make_dataset <- function(seed) {
-  truffle_likert(n_per_condition = 30, n_items = 4, seed = seed) |>
-    truffle_demographics() |>
-    dirt_demographics(gender_coding = "random", typos = "generated",
-                      p_fmt_misspell = .15, seed = seed) |>
-    dirt_missingness(prop = .05, pool = "random", seed = seed) |>
-    dirt_dates(n_formats = 3, seed = seed)
-}
-
-for (s in 1:2) {
-  log <- dirt_log(make_dataset(s))
-  cat("Dataset", s, "\n",
-      " gender coding:", log$demographics$gender_coding, "\n",
-      " missing codes:", paste0("'", log$missing_codes, "'", collapse = ", "), "\n",
-      " date formats: ", paste(log$date_formats, collapse = ", "), "\n")
-}
-```
-
-## Ready-made exercises
-
-`dirt_preset()` applies a sensible chain of dirt at one of three
-difficulties, and `truffle_exercise()` makes a complete exercise (dirty data,
-brief, codebook, solution and answer key) in one call. `truffle_grade()`
-compares a student's cleaned data with the solution. See
-`vignette("exercises", package = "truffle")`.
-
-# Snuffle functions to help find truffles
-
-`snuffle_` functions help the user find truffles (underlying effects) among the
-dirt (data-processing issues).
-
-## Sum scores
-
-Calculating sum scores is a very common task, and yet there are a surprising
-number of ways to get it wrong given impossible scores, missingness, and
-reversed items. `snuffle_sum_scores()` computes sum scores (optionally imputing
-missing values from each participant's mean), excludes out-of-range values, and
-returns diagnostics on missing and impossible items. It can also reverse-score
-specified items.
-
-```{r}
-dat_snuffle <-
-  truffle_likert(n_per_condition = 20,
-                 factors  = "X1_latent",
-                 prefixes = "X1_item",
-                 alpha = .70,
-                 n_items = 5,
-                 n_levels = 7,
-                 approx_d_between_groups = 0.50,
-                 seed = 42) |>
-  truffle_demographics() |>
-  dirt_missingness(prop = .10, dirtier = FALSE) |>
-  dirt_impossible_values(prop = .04, replacement_value = 8)
-
-dat_snuffle |>
-  snuffle_sum_scores("X1_", min = 1, max = 7, id_col = "id") |>
-  select(id, condition, X1_sumscore, X1_nonmissing_n, X1_impossible_n) |>
-  head(10) |>
-  kable()
-```
-
-# More complicated truffles
-
-## Multiple correlated outcomes
-
-```{r, fig.height = 8, fig.width = 8}
-dat_complex <-
-  truffle_likert(n_per_condition = 100,
-                 factors  = c("X1_latent", "X2_latent", "X3_latent"),
-                 prefixes = c("X1_item", "X2_item", "X3_item"),
-                 alpha = c(.70, .75, .80),
-                 n_items = c(6, 5, 7),
-                 n_levels = 7,
-                 r_among_outcomes = 0.50,
-                 approx_d_between_groups = c(0.50, 0.20, 1.00),
-                 seed = 42)
-
-complex_check <- truffle_check(dat_complex)
-complex_check$cohens_d
-complex_check$r
-```
-
-## Cross-sectional data
-
-The cross-sectional design lets you specify a full latent correlation matrix
-among outcomes and recover it from the sum scores.
-
-```{r}
-R <- matrix(c( 1, .1, .3,
-              .1,  1, .5,
-              .3, .5,  1),
-            3, 3, byrow = TRUE)
-
-dat_cs <-
-  truffle_likert(study_design = "crosssectional",
-                 n_per_condition = 500,
-                 factors  = c("X1_latent", "X2_latent", "X3_latent"),
-                 prefixes = c("X1_item", "X2_item", "X3_item"),
-                 alpha = c(.90, .90, .70),
-                 n_items = c(10, 7, 15),
-                 r_among_outcomes = R,
-                 n_levels = c(10, 7, 7),
-                 seed = 42) |>
-  snuffle_sum_scores("X1_", min = 1, max = 10, id_col = "id") |>
-  snuffle_sum_scores("X2_", min = 1, max = 7,  id_col = "id") |>
-  snuffle_sum_scores("X3_", min = 1, max = 7,  id_col = "id")
-
-dat_cs |>
-  select(X1_sumscore, X2_sumscore, X3_sumscore) |>
-  cor() |>
-  round(2) |>
-  kable()
-```
-
-## More than two conditions and unequal group sizes
-
-`condition_names` can name any number of conditions, and `n_per_condition` can
-give a different size for each. By default every condition after the first
-differs from it by `approx_d_between_groups`; `latent_means` sets each
-condition's latent mean directly. With more than two conditions, the answer
-key reports a one-way ANOVA instead of a *t*-test.
-
-```{r}
-dat_k <- truffle_likert(n_items = 6,
-                        n_per_condition = c(60, 45, 45),
-                        condition_names = c("waitlist", "CBT", "ACT"),
-                        latent_means = c(0, 0.6, 0.3),
-                        seed = 42)
-
-truffle_key(dat_k)$results |>
-  kable(digits = 2)
-```
-
-## Questionnaire-like scales
-
-`scales` takes presets modeled on common questionnaires: the same number of
-items and response options, a typical alpha, and the same reverse-keyed item
-positions. Item columns are named after the scale (e.g., `RSES_item2`). No item
-wording is included.
-
-```{r}
-truffle_scale_presets()[, 1:5] |>
-  kable()
-
-dat_q <- truffle_likert(scales = c("PHQ9", "RSES"),
-                        n_per_condition = 80,
-                        approx_d_between_groups = c(-0.4, 0.3),
-                        seed = 42)
-
-truffle_key(dat_q)$items |>
-  filter(reversed) |>
-  kable()
-```
-
-## Covariates and null effects
-
-`truffle_demographics(age_r = ...)` assigns ages so that age correlates with a
-scale's sum score, giving students a covariate to adjust for. `p_null` in
-`truffle_likert()` gives each scale a chance of having no effect at all, so
-students cannot assume there is always something to find. Both are recorded in
-the answer key.
-
-```{r}
-dat_cov <- truffle_likert(n_items = c(5, 5),
-                          n_per_condition = 100,
-                          p_null = 0.5,
-                          seed = 1) |>
-  truffle_demographics(age_r = c(X1 = 0.3))
-
-truffle_key(dat_cov)$targets |>
-  kable()
-
-truffle_key(dat_cov)$covariates |>
-  kable(digits = 2)
-```
-
-## Floor and ceiling effects
-
-`response_shift` moves all responses on a scale up or down before they are
-cut into response options, giving the floor and ceiling effects and skewed
-distributions common for, e.g., symptom questionnaires in community samples.
-The latent effect is unchanged, but the observed effect can be attenuated.
-
-```{r}
-dat_floor <- truffle_likert(n_items = 5, n_levels = 4,
-                            n_per_condition = 200,
-                            response_shift = -1.5,
-                            seed = 1)
-
-table(dat_floor$X1_item1)
-
-truffle_key(dat_floor)$results[, c("scale", "d", "p")] |>
-  kable(digits = 2)
-```
-
-## Pre-post and mixed designs
-
-`truffle_prepost()` measures every scale twice. With one condition it is a
-pre-post design; with two or more it is a mixed design (e.g., a 2 x 2
-randomized controlled trial), where `approx_d_change` is the
-condition-by-time interaction. The data are in wide format, so students may
-need to reshape them.
-
-```{r}
-dat_rct <- truffle_prepost(n_per_condition = 60,
-                           n_items = 4,
-                           approx_d_change = 0.6,
-                           r_prepost = 0.6,
-                           seed = 1)
-
-names(dat_rct)
-
-truffle_key(dat_rct)$results[, c("scale", "mean_control_pre", "mean_control_post",
-                                 "mean_treatment_pre", "mean_treatment_post",
-                                 "d", "p")] |>
-  kable(digits = 2)
-```
-
-## Trial-level reaction times
-
-`truffle_rt_trials()` simulates a reaction time task (e.g., Stroop) at the
-level of single trials, with errors, anticipations and lapses of attention.
-The answer depends on how trials are excluded and aggregated, and the key
-gives the results for three common pipelines.
-
-```{r}
-dat_rt <- truffle_rt_trials(n_participants = 40, n_trials = 60, seed = 1)
-
-head(dat_rt)
-
-truffle_key(dat_rt)$results[, c("pipeline", "n_trials", "effect_ms", "d_z", "p")] |>
-  kable(digits = 2)
+```{r, include = FALSE}
+unlink(dir, recursive = TRUE)
 ```
