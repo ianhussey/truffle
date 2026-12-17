@@ -1,6 +1,7 @@
 # This script draws man/figures/logo.png and a larger copy for slides and print,
-# man/figures/logo-large.png; run from the package root. The name is drawn as
-# outlines, so no font is needed.
+# man/figures/logo-large.png; run from the package root. It also updates the
+# Shiny app's copy of logo.png. The name is drawn as outlines, so no font is
+# needed.
 #
 # A young pig trots across a meadow, nose first. Pigs sniff out truffles, and
 # the truffle is already there: it is the package name, buried in the dirt below
@@ -193,3 +194,10 @@ svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
 rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 240)
 rsvg::rsvg_png(svg_path, "man/figures/logo-large.png", width = 1040)
+
+# The Shiny app can only serve images from its own www folder
+file.copy(
+  "man/figures/logo.png",
+  "inst/apps/truffle/www/logo.png",
+  overwrite = TRUE
+)
