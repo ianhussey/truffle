@@ -15,8 +15,8 @@ skin <- "#d28447"
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 # Filled shapes have no outline of their own, and lines have no fill. That way,
@@ -176,15 +176,12 @@ svg <- c(
     )
   ),
   place(515.75, fill(name), 'fill-rule="evenodd"'),
-  "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 
