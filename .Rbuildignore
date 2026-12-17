@@ -21,6 +21,8 @@
 ^doc$
 ^Meta$
 ^CITATION\.cff$
+^man/figures/logo\.R$
+^man/figures/logo-large\.png$
 ^man/figures/logo_orig\.png$
 ^_pkgdown\.yml$
 ^docs$
