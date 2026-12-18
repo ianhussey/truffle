@@ -1,6 +1,4 @@
-<img src="man/figures/logo.png" width="30%" alt="truffle logo" />
-
-# truffle
+# truffle <a href="https://ianhussey.github.io/truffle/"><img src="man/figures/logo.png" align="right" height="139" alt="truffle website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/truffle/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/truffle/actions/workflows/R-CMD-check.yaml)
