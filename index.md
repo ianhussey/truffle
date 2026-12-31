@@ -112,8 +112,8 @@ more.
 ### Without writing code
 
 The same exercises can be made in a point-and-click app: use it online
-at <https://errors.shinyapps.io/truffle/>, or run it on your own
-computer with
+at <https://ianhussey.github.io/truffle/app/>, where it runs entirely in
+your browser, or run it on your own computer with
 [`truffle::run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md).
 
 ## What is in the package

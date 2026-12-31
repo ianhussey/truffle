@@ -1,5 +1,14 @@
 # Changelog
 
+## truffle 0.9.16
+
+- The Shiny app is now on the website, at
+  <https://ianhussey.github.io/truffle/app/>. It runs entirely in the
+  browser, so it needs neither R nor a server. The website workflow
+  builds and publishes it. The links in the README, website and
+  [`run_app()`](https://ianhussey.github.io/truffle/reference/run_app.md)
+  help now point there.
+
 ## truffle 0.9.15
 
 - New test-coverage workflow: coverage is reported in the job summary
