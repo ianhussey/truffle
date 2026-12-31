@@ -3,8 +3,9 @@
 #' Opens the point-and-click app that ships with truffle. The app makes a
 #' whole exercise with [truffle_exercise()]: pick a design, a difficulty and
 #' a seed, read the brief, codebook and messy data in the browser, and
-#' download the student files and, separately, the instructor files. An
-#' online version is at \url{https://errors.shinyapps.io/truffle/}.
+#' download the student files and, separately, the instructor files. The same
+#' app is online at \url{https://ianhussey.github.io/truffle/app/}, where it
+#' runs in your browser and does not need R.
 #'
 #' The app needs the 'shiny' and 'zip' packages, which truffle only
 #' suggests. `run_app()` asks to install them if they are missing.
