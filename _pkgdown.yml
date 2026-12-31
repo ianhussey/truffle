@@ -10,7 +10,7 @@ navbar:
   components:
     app:
       text: Shiny app
-      href: https://errors.shinyapps.io/truffle/
+      href: https://ianhussey.github.io/truffle/app/
 
 articles:
   - title: Teaching with truffle

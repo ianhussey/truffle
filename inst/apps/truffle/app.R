@@ -1,7 +1,7 @@
 # app.R: make truffle exercises in the browser
 #
-# Run with truffle::run_app(). Online: https://errors.shinyapps.io/truffle/
-# Redeploy with rsconnect::deployApp("inst/apps/truffle", appName = "truffle").
+# Run with truffle::run_app(). Online: https://ianhussey.github.io/truffle/app/
+# The pkgdown workflow publishes the online version, with .github/build-app.R.
 
 # ---- Packages ----
 library(shiny)
@@ -14,6 +14,15 @@ designs <- c(
   "Pre-post (mixed) design" = "prepost",
   "Reaction-time experiment (trial level)" = "rt"
 )
+
+# As in shiny, but also works if the app runs in the browser. There, Chrome
+# cancels downloads of links with the attribute `download`, because it does not
+# ask the service worker that has the file. Browsers save the file without it too.
+downloadButton <- function(...) {
+  button <- shiny::downloadButton(...)
+  button$attribs$download <- NULL
+  button
+}
 
 # ---- UI ----
 ui <- fluidPage(

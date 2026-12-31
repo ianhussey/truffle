@@ -33,7 +33,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          extra-packages: any::pkgdown, any::shinylive, local::.
           needs: website
 
       - name: Build site
@@ -47,3 +47,16 @@ jobs:
           clean: false
           branch: gh-pages
           folder: docs
+
+      # after the website, so that a problem with the app does not hold it back
+      - name: Build app
+        run: Rscript .github/build-app.R app-site
+
+      - name: Publish app
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          clean: true
+          branch: gh-pages
+          folder: app-site
+          target-folder: app

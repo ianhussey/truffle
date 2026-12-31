@@ -55,7 +55,7 @@ Seeds reproduce the same data only with the same versions of truffle and lavaan 
 
 ### Without writing code
 
-The same exercises can be made in a point-and-click app: use it online at <https://errors.shinyapps.io/truffle/>, or run it on your own computer with `truffle::run_app()`.
+The same exercises can be made in a point-and-click app: use it online at <https://ianhussey.github.io/truffle/app/>, where it runs entirely in your browser, or run it on your own computer with `truffle::run_app()`.
 
 ## What is in the package
 
