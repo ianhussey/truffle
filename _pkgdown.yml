@@ -3,6 +3,14 @@ url: https://ianhussey.github.io/truffle/
 template:
   bootstrap: 5
 
+home:
+  sidebar:
+    structure: [app, links, license, community, citation, authors, dev]
+    components:
+      app:
+        title: Web app
+        text: "[Open the app](https://ianhussey.github.io/truffle/app/)"
+
 navbar:
   structure:
     left: [intro, reference, articles, news]
